@@ -1,6 +1,6 @@
 {
   "note": "Last commit / App Store version that the blog has caught up with. Updated by each daily blog PR (see BLOG_SYNC.md).",
-  "checkedAt": "2026-11-27",
+  "checkedAt": "2026-11-29",
   "repos": {
     "naki0227/StudyReel": {
       "sha": "50a2bfff1a721ffba606d2c48df6acf0b3e0882b",
@@ -54,7 +54,7 @@
       ]
     },
     "naki0227/lp-anatomy": {
-      "sha": "9f346871109997dccd79488f95b44b29c88e0272",
+      "sha": "bdcdcb622ded1c98cbf9042f06dff8037cd147dc",
       "posts": [
         "lp-anatomy"
       ]
@@ -153,7 +153,7 @@
       "posts": []
     },
     "naki0227/encura": {
-      "sha": "4fee1ed59ac3fab1ee3f9dbb84c581f8a50476e2",
+      "sha": "0f904e77374cce5a16052cb76a0aff609a22c464",
       "posts": []
     },
     "naki0227/kiro": {
@@ -165,7 +165,7 @@
       "posts": []
     },
     "naki0227/low_polygon": {
-      "sha": "8388bf353c3bff5e60a6f46ad7da8d2c3c44991c",
+      "sha": "e39381b68983b8316fb204d109a687506d41b5ef",
       "posts": [
         "low-polygon"
       ]
