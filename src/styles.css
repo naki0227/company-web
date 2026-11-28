@@ -3,8 +3,10 @@
      paper A #f4efe8 / paper B (craft) #eadfd1   — backgrounds, alternating, never white
      white #fff                                  — cards and the header only
      text #33261e (burnt brown, not black) / label #8a766a
-     orange #c95424 (buttons, white text ≥ 4.5:1) · light orange #f08c4f (drawings)
-     sky #5bb8e6 · light sky #bfe6f8 · navy #1d2a3a (lines, footer)
+     orange #c65323 (buttons, white text 4.50:1 — same hue as the old #c95424, which was 4.40:1)
+     · light orange #f08c4f (drawings)
+     sky #5bb8e6 · light sky #bfe6f8 · navy #1d2a3a (lines, footer). White on sky is 2.22:1,
+     so sky tags use navy text (6.54:1).
    Type: Fredoka for Latin labels, numbers and dates; Zen Maru Gothic for Japanese and
    body text, tracking .025–.05em. Radii 20 / 30 / 40px, card tops are arches, section
    edges are ovals (border-radius 140vw 30vw). Shadows are brown, never grey.
@@ -17,7 +19,7 @@
   --white: #fff;
   --text: #33261e;
   --label: #8a766a;
-  --orange: #c95424;
+  --orange: #c65323;
   --orange-dark: #a3431a;
   --orange-l: #f08c4f;
   --sky: #5bb8e6;
@@ -194,7 +196,7 @@ button { font: inherit; color: inherit; }
 .ways { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: clamp(20px, 3vw, 32px); max-width: 1180px; margin: 0 auto; padding: 0; list-style: none; }
 .ways li { display: flex; flex-direction: column; align-items: flex-start; padding: 28px; border-radius: 30px; background: var(--white); box-shadow: 0 4px 0 rgba(73, 35, 29, 0.1); }
 .way-icon { width: 88px; height: 88px; filter: drop-shadow(1px 1px 2px var(--shadow)); }
-.way-tag { margin-top: 14px; padding: 2px 12px; border-radius: 14px; color: var(--white); background: var(--sky); font-size: 13px; font-weight: 600; }
+.way-tag { margin-top: 14px; padding: 2px 12px; border-radius: 14px; color: var(--navy); background: var(--sky); font-size: 13px; font-weight: 600; }
 .ways h3 { margin-top: 10px; font-size: 19px; line-height: 1.6; }
 .ways p { margin-top: 8px; color: #5a4a40; font-size: 14px; line-height: 1.9; }
 

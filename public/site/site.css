@@ -18,7 +18,7 @@
   --sub: #5a4a40;
   --label: #8a766a;
   --dot: #cdbdac;
-  --orange: #c95424;
+  --orange: #c65323;
   --orange-dark: #a3431a;
   --orange-l: #f08c4f;
   --orange-t: #fbe1cf;
@@ -175,7 +175,7 @@ button { font: inherit; color: inherit; }
 .work-name { font-family: var(--round); font-size: clamp(26px, 3.6vw, 44px); font-weight: 600; line-height: 1.1; }
 .work-name.is-ja { font-family: var(--body); font-size: clamp(20px, 2.6vw, 32px); font-weight: 700; letter-spacing: 0.02em; }
 .work-cat { color: var(--label); font-family: var(--round); font-size: 14px; font-weight: 600; }
-.work-status { justify-self: start; padding: 2px 12px; border-radius: 14px; color: var(--white); background: var(--sky); font-size: 12px; font-weight: 700; }
+.work-status { justify-self: start; padding: 2px 12px; border-radius: 14px; color: var(--navy); background: var(--sky); font-size: 12px; font-weight: 700; }
 .work-toggle { position: relative; width: 36px; height: 36px; border-radius: 50%; background: var(--orange); }
 .work-toggle::before, .work-toggle::after { content: ""; position: absolute; top: 50%; left: 50%; width: 14px; height: 2.5px; margin: -1.25px 0 0 -7px; border-radius: 2px; background: var(--white); }
 .work-toggle::after { transform: rotate(90deg); }
