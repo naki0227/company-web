@@ -16,7 +16,8 @@
         "studyreel-1-10",
         "studyreel-2-0",
         "studyreel-2-0-1",
-        "studyreel-2-1"
+        "studyreel-2-1",
+        "studyreel-2-2"
       ]
     },
     "naki0227/useful-map": {
@@ -55,7 +56,7 @@
       ]
     },
     "naki0227/lp-anatomy": {
-      "sha": "67bcfc78485f55ecb51e39ecd3f457935449f3a1",
+      "sha": "24416dce3345886c6df830d2fe0a67a90d6f1224",
       "posts": [
         "lp-anatomy"
       ]
@@ -154,7 +155,7 @@
       "posts": []
     },
     "naki0227/encura": {
-      "sha": "563989b354dc2cd4a90cf9ebf7662cac3ae91a4b",
+      "sha": "d95555660cd2422a4cbb3f332204041d7acc87a5",
       "posts": []
     },
     "naki0227/kiro": {
@@ -166,7 +167,7 @@
       "posts": []
     },
     "naki0227/low_polygon": {
-      "sha": "af146371259c4a95e402b481d35ae3c923e6ac59",
+      "sha": "742bc38eee88361110deb779b1828811102a7e41",
       "posts": [
         "low-polygon"
       ]
@@ -198,7 +199,7 @@
   "appStore": {
     "StudyReel": {
       "id": "6756177589",
-      "version": "2.1"
+      "version": "2.2"
     },
     "UsefulMap": {
       "id": "6801771854",
