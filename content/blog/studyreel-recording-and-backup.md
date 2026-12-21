@@ -4,7 +4,7 @@ date: 2026-10-19
 description: AVCaptureVideoDataOutput から AVAssetWriter へ、勉強していた時間だけで間引くタイムラプス。Vision で 0.2 秒おきに顔を追い、確認画面のあとで CIPixellate を楕円マスクで合成する非破壊のモザイク。SwiftData の CloudKit 同期で起動時に落ちた件と、iCloud Drive へのファイルバックアップ。
 tags: [StudyReel, Swift, iOS, AVFoundation, Vision, SwiftData]
 type: tech
-updated: 2026-11-13
+updated: 2026-12-22
 ---
 
 > これは技術編です。アプリの中で何をしているかを読みやすくまとめた読みもの版は「[StudyReel の「タイムラプス」と「バックアップ」の中身](/blog/studyreel-behind)」にあります。
@@ -14,7 +14,7 @@ StudyReel は、机にスマホを置いて勉強すると、その様子をタ�
 ## 全体の流れ
 
 ```text
-AVCaptureSession（前面カメラ）
+AVCaptureSession（前面・背面カメラ。2.3 から撮影中も切り替え）
   → AVCaptureVideoDataOutput（32BGRA、videoQueue）
   → captureOutput(_:didOutput:from:)
        ├ FaceTracker.process()      … 0.2 秒おきに顔の位置だけ記録
@@ -232,3 +232,7 @@ container = try ModelContainer(
 ## 更新（2026-11-13）
 
 「落ちても書きかけを拾う」に、控えを消すタイミングを足しました。2.0 までは録画を書き終えた時点で控えを消していたので、確認画面や書き出しの途中で落ちると動画が戻りませんでした。直した中身は「[StudyReel 2.0.1 の更新](/blog/studyreel-2-0-1)」に書いています。
+
+## 更新（2026-12-22）
+
+全体の流れの図の「前面カメラ」を「前面・背面カメラ」に直しました。2.3 から、撮影中でも `switchCamera(to:isLandscape:)` で入力をつけ替えられます。つけ替えると向きと鏡写しが既定に戻るので、`commitConfiguration()` の前に合わせ直しています。中身は「[StudyReel 2.3 の更新](/blog/studyreel-2-3)」に書きました。

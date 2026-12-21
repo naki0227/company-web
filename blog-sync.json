@@ -1,6 +1,6 @@
 {
   "note": "Last commit / App Store version that the blog has caught up with. Updated by each daily blog PR (see BLOG_SYNC.md).",
-  "checkedAt": "2026-12-21",
+  "checkedAt": "2026-12-22",
   "repos": {
     "naki0227/StudyReel": {
       "sha": "2593ba3c00895c6d2478b8e695820cdf770512a7",
@@ -17,7 +17,8 @@
         "studyreel-2-0",
         "studyreel-2-0-1",
         "studyreel-2-1",
-        "studyreel-2-2"
+        "studyreel-2-2",
+        "studyreel-2-3"
       ]
     },
     "naki0227/useful-map": {
@@ -56,7 +57,7 @@
       ]
     },
     "naki0227/lp-anatomy": {
-      "sha": "9e535be2adf65938ab1cb7fdea6293b9e3831586",
+      "sha": "7e8fc86d580020b41867a6ea34b45ea3be3e3e15",
       "posts": [
         "lp-anatomy"
       ]
@@ -155,7 +156,7 @@
       "posts": []
     },
     "naki0227/encura": {
-      "sha": "370d2aea57ad4ccadad455d7dd019dc589360fcf",
+      "sha": "c8d2d4deddd578f1e531359178c5882d7af19dda",
       "posts": []
     },
     "naki0227/kiro": {
@@ -167,7 +168,7 @@
       "posts": []
     },
     "naki0227/low_polygon": {
-      "sha": "b9c7c2b95ac64ed5e702432b1aa186369f23c611",
+      "sha": "1860aeadd73e37d56640e8bb29115f5f240c389a",
       "posts": [
         "low-polygon"
       ]
@@ -199,7 +200,7 @@
   "appStore": {
     "StudyReel": {
       "id": "6756177589",
-      "version": "2.2"
+      "version": "2.3"
     },
     "UsefulMap": {
       "id": "6801771854",
