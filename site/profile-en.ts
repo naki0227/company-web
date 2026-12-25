@@ -1,5 +1,5 @@
 // English version of site/profile.ts for /en/portfolio. Same facts, same order.
-import type { Work } from "./profile";
+import type { Jobs, Work } from "./profile";
 
 export const personEn = {
   name: "Ibuki Nagase",
@@ -160,6 +160,12 @@ export const aboutEn = [
   "Beyond APIs, I'm learning to build and run systems on AWS and Kubernetes, widening how much of a system I understand so I can lead from requirements through design.",
 ];
 
+export const jobsEn: Jobs = {
+  long: [],
+  short: [],
+  contract: [],
+};
+
 export const factsEn = [
   ["Osaka Electro-Communication University", "2024.04 — 2028.03 (expected)"],
   ["TOEIC L&R 750", "2026.07"],
@@ -168,7 +174,7 @@ export const factsEn = [
 
 export const activitiesEn = [
   ["OECU TECH", "A tech community I started at my university, where people bring what they've learned and share it."],
-  ["USJ / Tutor", "Area leader at Universal Studios Japan. Questions from students as a tutor led to learning apps like StudyReel."],
+  ["Theme park / Tutor", "Area leader at a theme park. Questions from students as a tutor led to learning apps like StudyReel."],
   ["Bouldering", "Captain of my high-school climbing club, 3rd at the prefectural tournament. I still love working out a problem on the wall."],
   ["Minecraft", "My favourite game. I like thinking freely and building things up a little at a time."],
 ] as const;

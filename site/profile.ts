@@ -187,6 +187,23 @@ export const about = [
   "いまは API の実装に加えて、AWS や Kubernetes を使った構築と運用も勉強しています。要件の整理から設計まで引っ張れるように、システム全体で分かる範囲を広げているところです。",
 ];
 
+/** `when`: free text, e.g. "2026.04 — 2026.11". */
+export type Job = { name: string; when: string; text: string };
+export type Jobs = {
+  /** Long and short internships. A group with nothing in it is not shown. */
+  long: Job[];
+  short: Job[];
+  /** Contract work. Add a client only after they have agreed to be named: this repository is public.
+      While it is empty, the page says that work is welcome. */
+  contract: Job[];
+};
+
+export const jobs: Jobs = {
+  long: [],
+  short: [],
+  contract: [],
+};
+
 export const facts = [
   ["大阪電気通信大学", "2024.04 — 2028.03 卒業予定"],
   ["TOEIC L&R 750", "2026.07"],
@@ -195,7 +212,7 @@ export const facts = [
 
 export const activities = [
   ["OECU TECH", "大学で立ち上げた技術コミュニティ。学んだことを持ち寄って、共有できる場を作っています。"],
-  ["USJ / 塾講師", "USJ ではエリアリーダーを経験しました。塾講師のときに受けた相談は、StudyReel を作るきっかけになりました。"],
+  ["テーマパーク / 塾講師", "テーマパークではエリアリーダーを経験しました。塾講師のときに受けた相談は、StudyReel を作るきっかけになりました。"],
   ["ボルダリング", "高校ではクライミング部の部長で、県大会 3 位。登り方を考えながら壁に向かう時間が、いまも好きです。"],
   ["Minecraft", "一番好きなゲームです。自由に考えて、少しずつ形にしていけるところが気に入っています。"],
 ] as const;

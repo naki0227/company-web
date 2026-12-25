@@ -62,7 +62,7 @@ Things that appear on more than one page exist once:
 | `src/blocks.tsx` | Headings, product rows and the list of posts, for the top and the portfolio |
 | `src/stickers.tsx` | Stickers, the logo, books, the fan of screens and the business card |
 
-The portfolio's facts live in `site/profile.ts` (Japanese) and `site/profile-en.ts` (English).
+The portfolio's facts live in `site/profile.ts` (Japanese) and `site/profile-en.ts` (English). Internships and contract work are the lists in `jobs` / `jobsEn`; name a client there only after they have agreed, because this repository is public. While `contract` is empty the page says that work is welcome.
 
 Shared by every page, in `public/site/`:
 

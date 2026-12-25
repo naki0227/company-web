@@ -12,15 +12,17 @@ import { SiteFooter, SiteHeader } from "../src/shell";
 import { BusinessCard, Mark, Sticker, StickerBody, StickerDefs } from "../src/stickers";
 import { SITE, esc, external, fontLinks, htmlDocument, type Lang } from "./pages";
 import type { Post } from "./posts";
-import { about, activities, capabilities, facts, person, skills, works, type Work } from "./profile";
-import { aboutEn, activitiesEn, capabilitiesEn, factsEn, personEn, skillsEn, worksEn } from "./profile-en";
+import { about, activities, capabilities, facts, jobs, person, skills, works, type Jobs, type Work } from "./profile";
+import { aboutEn, activitiesEn, capabilitiesEn, factsEn, jobsEn, personEn, skillsEn, worksEn } from "./profile-en";
 import { html } from "./shell";
 
 const COPY = {
   ja: {
     skip: "本文へ移動",
     navLabel: "このページの中",
-    nav: ["つくったもの", "書いたもの", "できること", "わたしについて", "お問い合わせ"],
+    nav: ["つくったもの", "書いたもの", "できること", "仕事とインターン", "わたしについて", "お問い合わせ"],
+    jobs: { long: "長期インターン", short: "短期インターン", contract: "業務委託" },
+    open: ["募集中です", "Web・iOS・バックエンドの開発をお受けします。まだ形が決まっていない段階でも、ご相談ください。", "相談する"],
     play: ["つくったものを飛ばす", "おしてみて"],
     more: ["つくり方", "つくり方と、学んだこと"],
     postsNote: "",
@@ -30,7 +32,9 @@ const COPY = {
   en: {
     skip: "Skip to content",
     navLabel: "On this page",
-    nav: ["Work", "Writing", "What I do", "About", "Contact"],
+    nav: ["Work", "Writing", "What I do", "Experience", "About", "Contact"],
+    jobs: { long: "Internships", short: "Short internships", contract: "Contract work" },
+    open: ["Open to work", "I take on web, iOS and backend development. It is fine if the idea has no fixed shape yet.", "Talk to me"],
     play: ["Scatter my work", "press me"],
     more: ["How I built it", "How I built it, and what I learned"],
     postsNote: "The blog is written in Japanese.",
@@ -60,6 +64,20 @@ function workRow(w: Work, lang: Lang, at: number) {
     el("p", { className: "w-why" }, w.problem),
     el("details", null, el("summary", null, COPY[lang].more[w.learning ? 1 : 0]), el("div", null, el("p", null, w.approach), w.learning && el("p", null, w.learning))),
   );
+}
+
+/** A term and what belongs to it: a name in bold and a line about it, once or several times. */
+const row = (term: string, items: (readonly [name: string, text: string, more?: string])[]) =>
+  `<div><dt>${esc(term)}</dt>${items.map(([name, text, more = ""]) => `<dd><strong>${esc(name)}</strong><span>${esc(text)}${more}</span></dd>`).join("")}</div>`;
+
+function jobRows(jobs: Jobs, lang: Lang) {
+  const { jobs: names, open } = COPY[lang];
+  return (["long", "short", "contract"] as const)
+    .map((k) => {
+      if (jobs[k].length) return row(names[k], jobs[k].map((j) => [j.name, j.text, `<small>${esc(j.when)}</small>`]));
+      return k === "contract" ? row(names[k], [[open[0], open[1], `<a class="pill main" href="#contact">${open[2]}</a>`]]) : "";
+    })
+    .join("");
 }
 
 /** The logo has three pieces and there are three things to say, so each one inks its own piece. */
@@ -94,7 +112,7 @@ ${html(el(SiteHeader, { lang, page: "portfolio" }))}
     <p class="intro-who"><strong${jp}>${esc(person.name)}</strong>${esc(p.role)}<br>${p.school.map(esc).join("<br>")}</p>
     <div>
       <p class="intro-lead">${esc(p.lead)}</p>
-      <nav class="index" aria-label="${t.navLabel}">${["works", "writing", "skills", "about"].map((id, i) => `<a href="#${id}">${t.nav[i]}</a>`).join("")}</nav>
+      <nav class="index" aria-label="${t.navLabel}">${["works", "writing", "skills", "jobs", "about"].map((id, i) => `<a href="#${id}">${t.nav[i]}</a>`).join("")}</nav>
     </div>
   </div>
 </section>
@@ -115,11 +133,16 @@ ${html(el(SiteHeader, { lang, page: "portfolio" }))}
   <ul class="caps">${(en ? capabilitiesEn : capabilities).map((c, i) => `
     <li><span data-piece="${i}">${html(el(Mark, { className: "cap-mark", on: PIECES[i] }))}</span><h3>${esc(c.title)}</h3><p>${esc(c.text)}</p></li>`).join("")}
   </ul>
-  <dl class="skills">${(en ? skillsEn : skills).map(([a, b, c]) => `<div><dt>${esc(a)}</dt><dd><strong>${esc(b)}</strong><span>${esc(c)}</span></dd></div>`).join("")}</dl>
+  <dl class="rows">${(en ? skillsEn : skills).map(([a, b, c]) => row(a, [[b, c]])).join("")}</dl>
+</section>
+
+<section class="sec" id="jobs" aria-labelledby="h-jobs">
+  ${heading("jobs", t.nav[3])}
+  <dl class="rows">${jobRows(en ? jobsEn : jobs, lang)}</dl>
 </section>
 
 <section class="sec" id="about" aria-labelledby="h-about">
-  ${heading("about", t.nav[3])}
+  ${heading("about", t.nav[4])}
   <div class="about">
     <div class="about-text">${(en ? aboutEn : about).map((x) => `<p>${esc(x)}</p>`).join("")}</div>
     <dl class="about-side">${[...(en ? factsEn : facts), ...(en ? activitiesEn : activities)].map(([a, b]) => `<div><dt>${esc(a)}</dt><dd>${esc(b)}</dd></div>`).join("")}</dl>
@@ -128,7 +151,7 @@ ${html(el(SiteHeader, { lang, page: "portfolio" }))}
 </section>
 
 <section class="sec contact" id="contact" aria-labelledby="h-contact">
-  ${heading("contact", t.nav[4])}
+  ${heading("contact", t.nav[5])}
   <p>${t.contact}</p>
   ${html(el(BusinessCard, { email: person.email, stickers: ["study", "kana", "stall"] }))}
   <p class="contact-links">${person.links.map((l) => `<a href="${l.href}"${external(l.href)}>${l.label}</a>`).join("")}</p>
