@@ -275,6 +275,7 @@ button { font: inherit; color: inherit; }
 .page-portfolio .curve.paper-a { --from: var(--paper-b); --to: var(--paper-a); }
 .page-portfolio .curve.paper-b { --from: var(--paper-a); --to: var(--paper-b); }
 .page-portfolio .band + .curve { --from: var(--orange); }
+.page-portfolio .band { min-height: calc(10.8vw + 40px); } /* the whole oval, so its foot meets the next section's edge */
 .page-portfolio .sh-side .ill { width: clamp(44px, 6vw, 72px); }
 /* Post rows: the tags go under the text, so the title gets the full width. */
 .page-portfolio .post-row { grid-template-columns: 7.5em minmax(0, 1fr) 28px; grid-template-areas: "date title arrow" "date desc arrow" "date tags arrow"; padding: 26px 8px; }
