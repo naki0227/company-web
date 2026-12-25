@@ -2,12 +2,11 @@ import { useEffect, useState } from "react";
 import latestPosts from "virtual:latest-posts";
 import { Heading, PostList, ProductRow } from "./blocks";
 import { LangContext, useCopy, useLang } from "./copy-context";
-import { PORTFOLIO, SHELL, type Lang } from "./i18n";
-import { homeStyle, latin } from "./look";
+import { ROUTES, SHELL, type Lang } from "./i18n";
+import { breakable, homeStyle, latin } from "./look";
 import { bookOf, fanOf, PRODUCTS, type ProductId } from "./products";
 import { SiteFooter, SiteHeader } from "./shell";
-import type { StickerId } from "./sticker-list";
-import { BookLink, BusinessCard, Fan, FanScreen, Sticker, StickerBody, StickerDefs } from "./stickers";
+import { BookLink, BusinessCard, Fan, FanScreen, StickerBody, StickerDefs } from "./stickers";
 
 // The company top: ink on white, colour only from the product screens. The hero is a fan of the
 // products' screens coming out of a book: a sticker, or a screen at the side, turns the fan and
@@ -30,7 +29,8 @@ const HERO: [ProductId, string][] = [
   ["logiscore", "8 76 72 7 9 76 46"],
   ["minesweeper", "22 90 86 6 20 94 54"],
 ];
-const WAYS: StickerId[] = ["camera", "window", "handoff"];
+/** This many products get a row of their own; the others are books on a shelf, and all are on /products. */
+const ROWS = 3;
 
 /** Five screens on one fan, three of them in sight. The one in front decides which book lies before it. */
 function Hero() {
@@ -76,31 +76,22 @@ function Products() {
   return (
     <section className="sec" id="products" aria-labelledby="h-products">
       <Heading id="h-products">{t.products.label}</Heading>
-      {t.products.items.map((p, i) => (
+      {t.products.items.slice(0, ROWS).map((p, i) => (
         <ProductRow key={p.id} {...p} lang={lang} at={i} />
       ))}
-    </section>
-  );
-}
-
-function Decisions() {
-  const t = useCopy();
-  return (
-    <section className="sec" aria-labelledby="h-ways">
-      <Heading id="h-ways">{t.decisions.label}</Heading>
-      <ol className="ways">
-        {t.decisions.items.map((d, i) => (
-          <li key={d.title}>
-            <div className="way-art">
-              <Sticker id={WAYS[i]} land />
-            </div>
-            <div>
-              <h3>{d.title}</h3>
-              <p>{d.body}</p>
-            </div>
-          </li>
-        ))}
-      </ol>
+      <div className="rest">
+        <ul>
+          {t.products.items.slice(ROWS).map((p) => (
+            <li key={p.id} id={p.id}>
+              <BookLink title={p.name} {...bookOf(p.id, lang)} land />
+              <p>{breakable(p.name)}</p>
+            </li>
+          ))}
+        </ul>
+        <a className="pill main" href={ROUTES.products[lang]}>
+          {t.products.all}
+        </a>
+      </div>
     </section>
   );
 }
@@ -123,6 +114,7 @@ function Journal() {
   );
 }
 
+/** What is always decided the same way, in three lines. The reasons are on /about. */
 function Company() {
   const t = useCopy();
   const lang = useLang();
@@ -130,15 +122,17 @@ function Company() {
     <section className="sec" id="company" aria-labelledby="h-company">
       <Heading id="h-company">{t.company.label}</Heading>
       <div className="company">
-        <BookLink href={PORTFOLIO[lang]} theme="t-card" title="Ibuki Nagase" label={SHELL[lang].portfolio} />
-        <dl>
-          {t.company.rows.map(([k, v]) => (
-            <div key={k}>
-              <dt>{k}</dt>
-              <dd>{v.includes("@") ? <a href={`mailto:${v}`}>{v}</a> : v}</dd>
-            </div>
-          ))}
-        </dl>
+        <BookLink href={ROUTES.portfolio[lang]} theme="t-card" title="Ibuki Nagase" label={SHELL[lang].portfolio} />
+        <div>
+          <ul>
+            {t.decisions.items.map((d) => (
+              <li key={d.title}>{d.title}</li>
+            ))}
+          </ul>
+          <a className="pill" href={ROUTES.about[lang]}>
+            {t.company.more}
+          </a>
+        </div>
       </div>
     </section>
   );
@@ -159,12 +153,11 @@ export default function App({ lang }: { lang: Lang }) {
   useEffect(() => window.Stickers?.mount(), []);
   return (
     <LangContext.Provider value={lang}>
-      <StickerDefs ids={[...HERO.map(([id]) => PRODUCTS[id].sticker), PRODUCTS.asobi.sticker, "pencil", ...WAYS]} />
+      <StickerDefs ids={[...HERO.map(([id]) => PRODUCTS[id].sticker), PRODUCTS.asobi.sticker, "pencil"]} />
       <SiteHeader lang={lang} page="home" />
       <main>
         <Hero />
         <Products />
-        <Decisions />
         <Journal />
         <Company />
         <Contact />

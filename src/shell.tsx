@@ -4,43 +4,43 @@
 // and the hand-written pages under public/ (site/shell.ts puts them in). The menu and the language
 // switch are worked by public/site/shell.js, so they behave the same everywhere.
 import type { CSSProperties, ReactNode } from "react";
-import { HOME, PORTFOLIO, SHELL, type Lang } from "./i18n";
+import { ROUTES, SHELL, type Lang } from "./i18n";
 import { Mark } from "./stickers";
 
-export type Page = "home" | "portfolio" | "blog" | "";
+export type Page = keyof typeof ROUTES | "blog" | "";
+/** `inside`: the page lies below the one named, as a post does below the blog. */
+type Where = { lang: Lang; page: Page; inside?: boolean };
 
-/** The pages that exist in both languages. */
-const PAIRS: Partial<Record<Page, Record<Lang, string>>> = { home: HOME, portfolio: PORTFOLIO };
+const menu = (lang: Lang) => [
+  { key: "products", href: ROUTES.products[lang] },
+  { key: "blog", href: "/blog" },
+  { key: "portfolio", href: ROUTES.portfolio[lang] },
+  { key: "about", href: ROUTES.about[lang] },
+] as const;
 
-/** A section of the top: an in-page link there, a link to the top from anywhere else. */
-const onTop = (lang: Lang, page: Page, section: string) => (page === "home" ? "" : HOME[lang]) + section;
-
-const menu = (lang: Lang, page: Page): { key: Page; href: string; label: string }[] => [
-  { key: "", href: onTop(lang, page, "#products"), label: SHELL[lang].products },
-  { key: "blog", href: "/blog", label: SHELL[lang].blog },
-  { key: "portfolio", href: PORTFOLIO[lang], label: SHELL[lang].portfolio },
-  { key: "", href: onTop(lang, page, "#company"), label: SHELL[lang].company },
-];
+/** "page" on the page itself, "true" on the section it belongs to. */
+const current = (key: Page, { page, inside }: Where) => (key !== page ? undefined : inside ? "true" : "page");
 
 function Brand({ lang, page }: { lang: Lang; page: Page }) {
   return (
-    <a className="hd-brand" href={page === "home" ? "#top" : HOME[lang]} aria-label={SHELL[lang].home}>
+    <a className="hd-brand" href={page === "home" ? "#top" : ROUTES.home[lang]} aria-label={SHELL[lang].home}>
       <Mark className="mark" />
       Enludus
     </a>
   );
 }
 
-export function SiteHeader({ lang, page }: { lang: Lang; page: Page }) {
+export function SiteHeader(where: Where) {
+  const { lang, page, inside } = where;
   const t = SHELL[lang];
-  const pair = PAIRS[page];
+  const pair = !inside && page in ROUTES ? ROUTES[page as keyof typeof ROUTES] : undefined;
   return (
     <header className="hd">
       <Brand lang={lang} page={page} />
       <nav className="hd-nav" id="menu" aria-label={t.menuLabel}>
-        {menu(lang, page).map(({ key, href, label }, i) => (
-          <a key={href} href={href} style={{ "--i": i } as CSSProperties} aria-current={key && key === page ? "page" : undefined}>
-            {label}
+        {menu(lang).map(({ key, href }, i) => (
+          <a key={key} href={href} style={{ "--i": i } as CSSProperties} aria-current={current(key, where)}>
+            {t[key]}
           </a>
         ))}
       </nav>
@@ -54,7 +54,7 @@ export function SiteHeader({ lang, page }: { lang: Lang; page: Page }) {
             ))}
           </div>
         )}
-        <a className="pill main" href={page === "portfolio" ? "#contact" : onTop(lang, page, "#contact")}>
+        <a className="pill main" href={ROUTES.contact[lang]} aria-current={current("contact", where)}>
           {t.contact}
         </a>
         <button className="burger" type="button" aria-expanded="false" aria-controls="menu" aria-label={t.menu} data-burger="">
@@ -73,11 +73,12 @@ export function SiteFooter({ lang, page, children }: { lang: Lang; page: Page; c
       <Brand lang={lang} page={page} />
       <nav aria-label={t.footerLabel}>
         {children}
-        {menu(lang, page).map(({ href, label }) => (
-          <a key={href} href={href}>
-            {label}
+        {menu(lang).map(({ key, href }) => (
+          <a key={key} href={href}>
+            {t[key]}
           </a>
         ))}
+        <a href={ROUTES.contact[lang]}>{t.contact}</a>
         {page === "blog" && <a href="/blog/feed.xml">RSS</a>}
         <a href="/privacy">{t.privacy}</a>
       </nav>

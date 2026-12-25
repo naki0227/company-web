@@ -2,7 +2,7 @@
 
 Official website for **Enludus**, the trade name under which Ibuki Nagase (sole proprietor) makes and runs software.
 
-Built with Vite, React and TypeScript: ink on white, thick die-cut stickers, and one accent that only shows on what is moving. Links into a product are closed books: pressing one opens it, riffles its pages and moves into the page, and going back shuts it again. Each page can have its own pale ground and accent, taken from the product's own screens. It presents five products:
+Built with Vite, React and TypeScript: ink on white, thick die-cut stickers, and one accent that only shows on what is moving. Links into a product are closed books: pressing one opens it, riffles its pages and moves into the page, and going back shuts it again. Each page can have its own pale ground and accent, taken from the product's own screens. The main products:
 
 - **StudyReel** — study recorder for iPhone and iPad
 - **UsefulMap** — travel-mode comparison for iPhone and iPad
@@ -41,13 +41,16 @@ No environment variables are required.
 |---|---|
 | `/` | English top page (`index.html` → `src/App.tsx`) |
 | `/ja` | Japanese top page (`ja.html` → same app, `lang="ja"`) |
+| `/products`, `/about`, `/contact` and `/en/…` | All products, what Enludus is, how to write. Static HTML from `site/company.tsx` |
 | `/portfolio`, `/en/portfolio` | Portfolio, static HTML from `site/profile.ts` and `site/profile-en.ts` |
 | `/blog`, `/blog/<slug>` | Blog, static HTML from `content/blog/*.md` |
 | `/blog/feed.xml`, `/sitemap.xml`, `/404` | Generated at build time |
 | `/og/*.png` | Open Graph cards for every page and post, generated at build time (`site/og.ts`) |
-| `/products/*`, `/privacy` | Hand-written pages in `public/`. The build fills in `<header data-site></header>` and `<footer data-site>…</footer>` (`site/shell.ts`) |
+| `/products/*`, `/privacy` | Hand-written pages in `public/`. The build fills in `<header data-site></header>` and `<footer data-site>…</footer>` and `<nav data-toc></nav>`, the contents (`site/shell.ts`) |
 
 A visitor whose browser prefers Japanese is sent from `/` to `/ja` on the first visit. The EN / JA switch in the header is remembered (`localStorage`) and always wins.
+
+Which page a thing belongs on, when a page gets contents, and what stays on screen while scrolling: `docs/page-structure.md`.
 
 ## Content
 
@@ -58,8 +61,8 @@ Things that appear on more than one page exist once:
 | File | What it holds |
 |---|---|
 | `src/products.ts` | Each product's sticker, the page its book opens, and that page's colours |
-| `src/shell.tsx` | Header and footer of every page. `public/site/shell.js` works the menu and remembers the language |
-| `src/blocks.tsx` | Headings, product rows and the list of posts, for the top and the portfolio |
+| `src/shell.tsx` | Header and footer of every page. `public/site/shell.js` works the menu, remembers the language, hides the header while reading on a phone and marks the current section in the contents |
+| `src/blocks.tsx` | Headings, product rows, the list of posts, and the contents of a page |
 | `src/stickers.tsx` | Stickers, the logo, books, the fan of screens and the business card |
 
 The portfolio's facts live in `site/profile.ts` (Japanese) and `site/profile-en.ts` (English). Internships and contract work are the lists in `jobs` / `jobsEn`; name a client there only after they have agreed, because this repository is public. While `contract` is empty the page says that work is welcome.
@@ -72,7 +75,7 @@ Shared by every page, in `public/site/`:
 | `stickers.js` | Stickers that are thrown and slapped down, letters that drop, the logo's pieces, the card. Off for reduced motion and Save-Data |
 | `paper.js` | Picks the page animation: open a book (`a.bk`), shut it, or turn one page. Uses cross-page view transitions; other browsers just load the page |
 
-Layout is per page type: `src/styles.css` (top), `portfolio.css`, `site.css` (blog, posts, 404) and `public/products/product.css`. Stickers are the drawings in `src/illustrations.tsx`, listed in `src/sticker-list.ts` and rendered by `src/stickers.tsx`; the product pages hold a pasted copy of that markup. Fonts are Montserrat and Noto Sans JP.
+Layout is per page type: `src/styles.css` (top), `portfolio.css`, `company.css` (products, about, contact), `site.css` (blog, posts, 404) and `public/products/product.css`. Stickers are the drawings in `src/illustrations.tsx`, listed in `src/sticker-list.ts` and rendered by `src/stickers.tsx`; the product pages hold a pasted copy of that markup. Fonts are Montserrat and Noto Sans JP.
 
 ## Self-introduction video
 

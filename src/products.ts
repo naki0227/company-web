@@ -1,17 +1,17 @@
 import type { Lang } from "./i18n";
 import type { StickerId } from "./sticker-list";
 
-/** One entry per product, for every page that shows it: its sticker, the page its book opens and the
+/** One entry per product, for every page that shows it: whether it is a tool or a game, its sticker, the page its book opens and the
     world that page is in (ink.css). The id is also its anchor, on the top and on the portfolio. */
 export const PRODUCTS = {
-  studyreel: { sticker: "study", guide: "/products/studyreel", theme: "t-study" },
-  usefulmap: { sticker: "map", guide: "/products/useful-map", theme: "t-map" },
-  career: { sticker: "career", guide: "/products/career", theme: "t-career" },
-  logiscore: { sticker: "sound", guide: "/products/logiscore", theme: "t-sound" },
-  minesweeper: { sticker: "kana", guide: "/products/gojuon-minesweeper", theme: "t-kana" },
-  asobi: { sticker: "stall", guide: "/blog/asobi-yokocho", theme: "t-blog" },
-  umeda: { sticker: "underground", guide: "/blog/umeda-underground-map", theme: "t-blog" },
-} as const satisfies Record<string, { sticker: StickerId; guide: string; theme: string }>;
+  studyreel: { kind: "use", sticker: "study", guide: "/products/studyreel", theme: "t-study" },
+  usefulmap: { kind: "use", sticker: "map", guide: "/products/useful-map", theme: "t-map" },
+  career: { kind: "use", sticker: "career", guide: "/products/career", theme: "t-career" },
+  logiscore: { kind: "use", sticker: "sound", guide: "/products/logiscore", theme: "t-sound" },
+  minesweeper: { kind: "play", sticker: "kana", guide: "/products/gojuon-minesweeper", theme: "t-kana" },
+  asobi: { kind: "play", sticker: "stall", guide: "/blog/asobi-yokocho", theme: "t-blog" },
+  umeda: { kind: "use", sticker: "underground", guide: "/blog/umeda-underground-map", theme: "t-blog" },
+} as const satisfies Record<string, { kind: "use" | "play"; sticker: StickerId; guide: string; theme: string }>;
 
 export type ProductId = keyof typeof PRODUCTS;
 

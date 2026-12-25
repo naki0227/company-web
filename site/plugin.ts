@@ -3,6 +3,7 @@ import { resolve } from "node:path";
 import type { Plugin } from "vite";
 import { copy, SHELL } from "../src/i18n";
 import { BOOK_LABEL } from "../src/products";
+import { companyCards, companyPages } from "./company";
 import { fillPages, withShell } from "./shell";
 import { renderCards, type Card } from "./og";
 import { loadPosts, type Post } from "./posts";
@@ -14,6 +15,7 @@ function pages(posts: Post[]) {
   const files = new Map<string, string>([
     ["portfolio.html", portfolioPage(posts)],
     ["en/portfolio.html", portfolioPage(posts, "en")],
+    ...companyPages(),
     ["blog.html", blogIndexPage(posts)],
     ["404.html", notFoundPage(posts)],
     ["blog/feed.xml", feed(posts.filter((p) => !p.draft))],
@@ -23,7 +25,7 @@ function pages(posts: Post[]) {
   return files;
 }
 
-/** Open Graph cards: the two company pages, the portfolio, the blog and every post. */
+/** Open Graph cards: the two tops, the portfolio, the other company pages, the blog and every post. */
 function cards(posts: Post[]): Card[] {
   const dot = (date: string) => date.replace(/-/g, ".");
   return [
@@ -31,6 +33,7 @@ function cards(posts: Post[]): Card[] {
     { file: "og/ja.png", kicker: "個人でつくるソフトウェア", title: "ワクワクをつくる。" },
     { file: "og/portfolio.png", kicker: "PORTFOLIO", title: "Ibuki Nagase", variant: "name" },
     { file: "og/blog.png", kicker: "BLOG", title: "つくっているもの、学んだこと、考えたことの記録。" },
+    ...companyCards(),
     ...posts.map((p) => ({ file: `og/blog/${p.slug}.png`, kicker: `BLOG — ${dot(p.date)}`, title: p.title })),
   ];
 }
@@ -43,7 +46,7 @@ function fileFor(url: string) {
 }
 
 /**
- * Builds /portfolio, /blog, /blog/<slug>, the 404 page, the RSS feed, the sitemap and
+ * Builds /portfolio, /products, /about, /contact, /blog, /blog/<slug>, the 404 page, the RSS feed, the sitemap and
  * the Open Graph images from site/profile.ts and content/blog/*.md. Drafts show up in
  * `npm run dev` only.
  */

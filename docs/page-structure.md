@@ -1,0 +1,37 @@
+# ページの構成・目次・固定表示のルール
+
+2026-12-25 に調べて決めたもの。数字は 1440×900 の画面で測る。
+
+## ページとURL
+
+- 日本語はルート直下、英語は `/en/` の下。例外はトップだけで、英語が `/`、日本語が `/ja`。公開済みのURLは変えない。
+- URLは、読める英単語をハイフンでつなぐ。言語の組は `src/i18n.ts` の `ROUTES` に足す。hreflang・言語の切り替え・サイトマップは、そこから作られる。
+- トップは入り口。製品は大きく3つと本の棚までにして、残りは `/products` に置く。
+- 製品を増やすときは `/products` にも載せる。どこからもリンクされていないページを作らない。
+- 製品ページのパンくずは `/products#<id>` に戻す。そこに同じ本があるので、本を閉じる演出がつながる。検索向けのデータは、ビルドがパンくずから作る。
+
+## 目次
+
+- h2 が3つ以上あり、かつ3画面より長いページに付ける。短いページには付けない。記事は h2 が3つ以上なら付ける。
+- 項目名は見出しと同じ文にする。長すぎるときだけ `data-toc="短い名前"` を h2 に書く。
+- 文章のページ（記事・製品ページ・規約）は `Toc`。大きな見出しで区切るページ（ポートフォリオ・Enludus について）は `PageIndex`。
+- 手書きのページは `<div class="with-toc"><nav data-toc></nav>…</div>` と書けば、ビルドが h2 から作る。
+
+## 画面に残すもの
+
+| | 広い画面 | 狭い画面 |
+|---|---|---|
+| ヘッダー | 常に残す | 読み進めると隠れ、少し戻すと出る（900px 以下） |
+| 目次 | 本文の横に残し、いまの節を示す（1081px 以上） | 本文の上に置き、残さない。戻すと「目次」ボタンが出る |
+| ポートフォリオなどの目次 | 目次が見えなくなったら右端に見出しタブ（1181px 以上） | 同じ「目次」ボタン |
+
+- ほかのものは固定しない。
+- 固定ヘッダーの分は `html` の `scroll-padding-top` で一度だけ空ける。見出しごとに `scroll-margin-top` を書かない。
+
+## 参考にしたもの
+
+- 目次を付ける長さ: [USWDS In-page navigation](https://designsystem.digital.gov/components/in-page-navigation/)、[NN/g Table of Contents](https://www.nngroup.com/articles/table-of-contents/)
+- 固定ヘッダー: [NN/g Sticky Headers](https://www.nngroup.com/articles/sticky-headers/)
+- 固定表示で隠さない: [WCAG 2.4.11](https://www.w3.org/WAI/WCAG22/Understanding/focus-not-obscured-minimum.html)
+- パンくず: [NN/g Breadcrumbs](https://www.nngroup.com/articles/breadcrumbs/)、[Google BreadcrumbList](https://developers.google.com/search/docs/appearance/structured-data/breadcrumb)
+- 言語ごとのURL: [Google 多言語サイト](https://developers.google.com/search/docs/specialty/international/managing-multi-regional-sites)

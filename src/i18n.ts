@@ -2,8 +2,15 @@ import type { ProductId } from "./products";
 
 export type Lang = "en" | "ja";
 
-export const HOME: Record<Lang, string> = { ja: "/ja", en: "/" };
-export const PORTFOLIO: Record<Lang, string> = { ja: "/portfolio", en: "/en/portfolio" };
+/** The pages that exist in both languages: Japanese at the root, English under /en. Only the top is
+    the other way round, because those two addresses were there first. */
+export const ROUTES = {
+  home: { ja: "/ja", en: "/" },
+  products: { ja: "/products", en: "/en/products" },
+  portfolio: { ja: "/portfolio", en: "/en/portfolio" },
+  about: { ja: "/about", en: "/en/about" },
+  contact: { ja: "/contact", en: "/en/contact" },
+} as const satisfies Record<string, Record<Lang, string>>;
 
 /** The header and footer (src/shell.tsx), on every page. */
 export const SHELL = {
@@ -16,9 +23,12 @@ export const SHELL = {
     products: "製品",
     blog: "ブログ",
     portfolio: "ポートフォリオ",
-    company: "運営者情報",
+    about: "Enludus について",
     contact: "お問い合わせ",
     privacy: "プライバシーポリシー",
+    toc: "目次",
+    onPage: "このページの中",
+    skip: "本文へ移動",
   },
   en: {
     home: "Enludus home",
@@ -29,9 +39,12 @@ export const SHELL = {
     products: "Products",
     blog: "Blog",
     portfolio: "Portfolio",
-    company: "About Enludus",
+    about: "About Enludus",
     contact: "Contact",
     privacy: "Privacy",
+    toc: "Contents",
+    onPage: "On this page",
+    skip: "Skip to content",
   },
 } as const;
 
@@ -53,6 +66,7 @@ const en = {
   },
   products: {
     label: "Products",
+    all: "All products",
     items: [
       {
         id: "studyreel",
@@ -140,13 +154,7 @@ const en = {
   },
   company: {
     label: "About Enludus",
-    rows: [
-      ["Name", "Enludus (trade name)"],
-      ["Run by", "Ibuki Nagase, sole proprietor"],
-      ["Work", "Planning, building and running iOS apps and web services"],
-      ["Name origin", "Enlightenment + Ludus (Latin for play)"],
-      ["Contact", "contact@enludus.com"],
-    ] as [string, string][],
+    more: "Why, and who runs it",
   },
   contact: {
     label: "Contact",
@@ -163,6 +171,7 @@ const ja: Copy = {
   },
   products: {
     label: "製品",
+    all: "製品をすべて見る",
     items: [
       {
         id: "studyreel",
@@ -247,14 +256,8 @@ const ja: Copy = {
     note: "",
   },
   company: {
-    label: "運営者情報",
-    rows: [
-      ["屋号", "Enludus"],
-      ["運営", "長瀬 唯楓（個人事業主）"],
-      ["事業内容", "iOS アプリ・Web サービスの企画、開発、運営"],
-      ["名前の由来", "Enlightenment（啓蒙）＋ Ludus（ラテン語で「遊び」）"],
-      ["連絡先", "contact@enludus.com"],
-    ],
+    label: "Enludus について",
+    more: "その理由と、運営者情報",
   },
   contact: {
     label: "お問い合わせ",

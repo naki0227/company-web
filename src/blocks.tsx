@@ -2,15 +2,13 @@
 /** @jsxImportSource react */
 // Blocks that the company top and the portfolio both have. Styles: public/site/ink.css.
 import type { ReactNode } from "react";
-import type { Lang } from "./i18n";
-import { latin } from "./look";
+import { SHELL, type Lang } from "./i18n";
+import { breakable, latin } from "./look";
 import { bookOf, fanOf, type ProductId } from "./products";
 import { Shelf } from "./stickers";
 
 export type Link = { label: string; href: string };
 
-/** Where a name may break. */
-const breakable = (name: string) => name.replace("五十音", "五十音\u200b");
 const isProduct = ({ href }: Link) => href.startsWith("https:") && !href.startsWith("https://github.com/");
 const away = (href: string) => (href.startsWith("http") ? { target: "_blank", rel: "noopener noreferrer" } : undefined);
 
@@ -69,5 +67,59 @@ export function PostList({ posts, lang }: { posts: { slug: string; title: string
         </li>
       ))}
     </ul>
+  );
+}
+
+export type TocItem = { id: string; text: string };
+
+/** Leads back to the contents once they are out of sight (public/site/shell.js). */
+export const ToToc = ({ lang }: { lang: Lang }) => (
+  <a className="to-toc" href="#toc">
+    {SHELL[lang].toc}
+  </a>
+);
+
+/** Contents of a page that is read from top to bottom: a post, a guide, a policy. It goes first inside
+    a `.with-toc`: beside the text it stays in view and shows where the reader is; on a narrow screen it
+    lies above the text, folded up if it is long. `children`: links to other pages. */
+export function Toc({ items, lang, children }: { items: TocItem[]; lang: Lang; children?: ReactNode }) {
+  return (
+    <>
+      <nav className="toc" id="toc" aria-label={SHELL[lang].toc}>
+        <details open={items.length <= 7}>
+          <summary>{SHELL[lang].toc}</summary>
+          <ol>
+            {items.map(({ id, text }) => (
+              <li key={id}>
+                <a href={`#${id}`}>{text}</a>
+              </li>
+            ))}
+          </ol>
+        </details>
+        {children}
+      </nav>
+      <ToToc lang={lang} />
+    </>
+  );
+}
+
+/** Contents of a wide page, which has no room beside it: links near its top and, once those are out of
+    sight, index tabs on the right edge. */
+export function PageIndex({ items, lang }: { items: TocItem[]; lang: Lang }) {
+  const links = items.map(({ id, text }) => (
+    <a key={id} href={`#${id}`}>
+      {text}
+    </a>
+  ));
+  return (
+    <>
+      <nav className="index" id="toc" aria-label={SHELL[lang].onPage}>
+        {links}
+      </nav>
+      <nav className="tabs" aria-label={SHELL[lang].toc}>
+        {links}
+      </nav>
+      <ToToc lang={lang} />
+    </>
   );
 }

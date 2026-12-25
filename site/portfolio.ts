@@ -3,8 +3,8 @@
 // a real button: it throws the products out as die-cut stickers. Facts are the ones in
 // site/profile.ts and site/profile-en.ts.
 import { createElement as el } from "react";
-import { Heading, PostList, ProductRow } from "../src/blocks";
-import { PORTFOLIO } from "../src/i18n";
+import { Heading, PageIndex, PostList, ProductRow } from "../src/blocks";
+import { ROUTES, SHELL } from "../src/i18n";
 import { LOGO, LOGO_BOX } from "../src/logo";
 import { homeStyle } from "../src/look";
 import { PRODUCTS, type ProductId } from "../src/products";
@@ -18,8 +18,6 @@ import { html } from "./shell";
 
 const COPY = {
   ja: {
-    skip: "本文へ移動",
-    navLabel: "このページの中",
     nav: ["つくったもの", "書いたもの", "できること", "仕事とインターン", "わたしについて", "お問い合わせ"],
     jobs: { long: "長期インターン", short: "短期インターン", contract: "業務委託" },
     open: ["募集中です", "Web・iOS・バックエンドの開発をお受けします。まだ形が決まっていない段階でも、ご相談ください。", "相談する"],
@@ -31,8 +29,6 @@ const COPY = {
     contact: "お仕事のご相談、インターンや採用のお話、技術の雑談も歓迎です。",
   },
   en: {
-    skip: "Skip to content",
-    navLabel: "On this page",
     nav: ["Work", "Writing", "What I do", "Experience", "About", "Contact"],
     jobs: { long: "Internships", short: "Short internships", contract: "Contract work" },
     open: ["Open to work", "I take on web, iOS and backend development. It is fine if the idea has no fixed shape yet.", "Talk to me"],
@@ -95,7 +91,7 @@ export function portfolioPage(posts: Post[], lang: Lang = "ja") {
   const heading = (id: string, text: string) => html(el(Heading, { id: `h-${id}`, children: text }));
   const body = `<body>
 ${html(el(StickerDefs, { ids: [...list.map((w) => PRODUCTS[w.id].sticker), "mug"] }))}
-<a class="skip" href="#main">${t.skip}</a>
+<a class="skip" href="#main">${SHELL[lang].skip}</a>
 ${html(el(SiteHeader, { lang, page: "portfolio" }))}
 <main id="main">
 <section class="hero" aria-labelledby="name">
@@ -114,7 +110,7 @@ ${html(el(SiteHeader, { lang, page: "portfolio" }))}
     <p class="intro-who"><strong${jp}>${esc(person.name)}</strong>${esc(p.role)}<br>${p.school.map(esc).join("<br>")}</p>
     <div>
       <p class="intro-lead">${esc(p.lead)}</p>
-      <nav class="index" aria-label="${t.navLabel}">${["works", "writing", "skills", "jobs", "about"].map((id, i) => `<a href="#${id}">${t.nav[i]}</a>`).join("")}</nav>
+      ${html(el(PageIndex, { lang, items: ["works", "writing", "skills", "jobs", "about", "contact"].map((id, i) => ({ id, text: t.nav[i] })) }))}
     </div>
   </div>
 </section>
@@ -167,10 +163,10 @@ ${html(el(SiteFooter, { lang, page: "portfolio" }))}
       description: en
         ? `Portfolio of Ibuki Nagase. ${personEn.lead} StudyReel, job match, Useful Map, Logiscore and more — what I've made and how I think.`
         : `${person.name}（Ibuki Nagase）のポートフォリオ。${person.lead}StudyReel・job match・Useful Map・Logiscore など、つくったものと考え方をまとめています。`,
-      path: PORTFOLIO[lang],
+      path: ROUTES.portfolio[lang],
       image: "/og/portfolio.png",
       lang,
-      alternates: PORTFOLIO,
+      alternates: ROUTES.portfolio,
       jsonLd: {
         "@context": "https://schema.org",
         "@type": "ProfilePage",

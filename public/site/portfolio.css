@@ -20,9 +20,6 @@ h1 { font-size: clamp(60px, 9.2vw, 140px); line-height: 0.92; }
 .intro { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.35fr); gap: 24px 64px; max-width: 1160px; margin: 0 auto; padding: 36px var(--gutter) 0; }
 .intro-who { color: var(--sub); font-size: 15px; line-height: 1.9; }
 .intro-who strong { display: block; color: var(--ink); font-size: 24px; letter-spacing: 0.08em; }
-.index { display: flex; flex-wrap: wrap; gap: 0 26px; margin-top: 18px; font-size: 15px; font-weight: 700; }
-.index a { display: inline-flex; align-items: center; gap: 9px; min-height: 44px; text-decoration: none; }
-.index a::before { content: ""; width: 11px; height: 9px; background: var(--ink); clip-path: polygon(0 0, 100% 0, 50% 100%); }
 .intro-lead { font-size: clamp(19px, 1.7vw, 24px); font-weight: 700; line-height: 1.85; }
 
 /* Works: the rows are in ink.css. Here the text goes on: why, and how behind a triangle. */
@@ -66,7 +63,6 @@ h1 { font-size: clamp(60px, 9.2vw, 140px); line-height: 0.92; }
 .about-side dd { color: var(--sub); font-size: 16px; line-height: 1.8; }
 
 @media (hover: hover) and (pointer: fine) {
-  .index a:hover { text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: 6px; }
   .play:hover path { fill: var(--hot); }
 }
 @media (prefers-reduced-motion: no-preference) {

@@ -1,6 +1,7 @@
 import { createElement as el } from "react";
-import type { Lang } from "../src/i18n";
-import { SiteFooter, SiteHeader } from "../src/shell";
+import { Toc } from "../src/blocks";
+import { ROUTES, SHELL, type Lang } from "../src/i18n";
+import { SiteFooter, SiteHeader, type Page } from "../src/shell";
 import type { StickerId } from "../src/sticker-list";
 import { Mark, Sticker, StickerDefs } from "../src/stickers";
 import { lazyCss } from "./fonts";
@@ -11,10 +12,7 @@ import { html } from "./shell";
 export const SITE = "https://enludus.com";
 
 const STATIC_PATHS = [
-  "/",
-  "/ja",
-  "/portfolio",
-  "/en/portfolio",
+  ...Object.values(ROUTES).flatMap((route) => Object.values(route)),
   "/blog",
   "/privacy",
   "/products/studyreel",
@@ -94,7 +92,7 @@ ${lazyCss(`https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@400;700&di
 /** One sticker for a page's heading. stickers.js slaps it on. */
 const postSticker = (post: Post): StickerId => (post.kind === "tech" ? "pencil" : "mug");
 const onSheet = (id: StickerId) => html(el(Sticker, { id, className: "sheet-st", land: true }));
-const sticker = (id: StickerId) => html(el(StickerDefs, { ids: [id] })) + html(el(Sticker, { id, className: "head-st", land: true }));
+const sticker = (id: StickerId) => html(el(Sticker, { id, className: "head-st", land: true }));
 
 /** The head every static page shares: title, canonical, hreflang, Open Graph, analytics, JSON-LD. */
 export function htmlDocument(head: Head, assets: { theme?: string; ground?: string; fonts: string; css: string[]; js: string[]; /** The page throws stickers on load. */ motion?: boolean }, body: string) {
@@ -134,22 +132,34 @@ ${body}
 `;
 }
 
-/** Header and footer of the blog, posts and 404. */
-function layout(head: Head, current: "blog" | "", main: string) {
+type Place = {
+  page: Page;
+  /** The page lies below the one named in `page`. */
+  inside?: boolean;
+  /** A world of ink.css and its ground. White without one. */
+  theme?: string;
+  ground?: string;
+  css: string[];
+  js?: string[];
+  stickers?: StickerId[];
+};
+
+/** Everything around the content of a generated page. The portfolio's is its own: its hero waits for the stickers. */
+export function layout(head: Head, { page, inside, theme, ground, css, js = [], stickers }: Place, main: string) {
+  const lang = head.lang ?? "ja";
   const body = `<body>
-<a class="skip" href="#main">本文へ移動</a>
-${html(el(SiteHeader, { lang: "ja", page: current }))}
+${stickers ? html(el(StickerDefs, { ids: [...new Set(stickers)] })) : ""}
+<a class="skip" href="#main">${SHELL[lang].skip}</a>
+${html(el(SiteHeader, { lang, page, inside }))}
 <main id="main">
 ${main}
 </main>
-${html(el(SiteFooter, { lang: "ja", page: current }))}
+${html(el(SiteFooter, { lang, page }))}
 </body>`;
-  return htmlDocument(
-    head,
-    { ...(current ? { theme: "t-blog", ground: "#f8f3e9" } : { theme: "t-lost", ground: "#efefef" }), fonts: fontLinks(`${head.title} ${body}`), css: ["/site/ink.css", "/site/site.css"], js: ["/site/shell.js", "/site/site.js", "/site/stickers.js"] },
-    body,
-  );
+  return htmlDocument(head, { theme, ground, fonts: fontLinks(`${head.title} ${body}`), css: ["/site/ink.css", ...css], js: ["/site/shell.js", ...js, "/site/stickers.js"] }, body);
 }
+
+const BLOG: Place = { page: "blog", theme: "t-blog", ground: "#f8f3e9", css: ["/site/site.css"], js: ["/site/site.js"] };
 
 const kindLabel = (post: Post) => (post.kind === "tech" ? "技術記事" : "読みもの");
 
@@ -203,7 +213,7 @@ export function blogIndexPage(posts: Post[]) {
         author: { "@type": "Person", name: person.name },
       },
     },
-    "blog",
+    { ...BLOG, stickers: ["pencil"] },
     main,
   );
 }
@@ -227,12 +237,7 @@ export function postPage(post: Post, all: Post[]) {
   const url = `${SITE}/blog/${post.slug}`;
   const share = `https://x.com/intent/post?text=${encodeURIComponent(post.title)}&url=${encodeURIComponent(url)}`;
   const more = related(post, all);
-  const toc =
-    post.toc.length >= 3
-      ? `<nav class="toc" aria-label="目次"><p>目次</p><ol>${post.toc
-          .map((h) => `<li><a href="#${h.id}">${esc(h.text)}</a></li>`)
-          .join("")}</ol></nav>`
-      : "";
+  const toc = post.toc.length >= 3 ? html(el(Toc, { items: post.toc, lang: "ja" })) : "";
   const pager = [
     older && `<a class="sheet is-prev" href="/blog/${older.slug}"><small>前の記事</small><strong>${esc(older.title)}</strong>${onSheet(postSticker(older))}</a>`,
     newer && `<a class="sheet" href="/blog/${newer.slug}"><small>次の記事</small><strong>${esc(newer.title)}</strong>${onSheet(postSticker(newer))}</a>`,
@@ -247,7 +252,7 @@ export function postPage(post: Post, all: Post[]) {
     ${post.description ? `<p class="post-lead">${esc(post.description)}</p>` : ""}
     ${post.tags.length ? `<ul class="tags">${post.tags.map((t) => `<li><a href="/blog?tag=${encodeURIComponent(t)}">#${esc(t)}</a></li>`).join("")}</ul>` : ""}
   </header>
-  <div class="post-body${toc ? " has-toc" : ""}">
+  <div class="post-body${toc ? " with-toc" : ""}">
     ${toc}
     <div class="prose">
 ${post.html}
@@ -263,7 +268,7 @@ ${post.html}
       <button class="pill" type="button" data-copy="${url}" hidden>リンクをコピー</button>
     </div>
   </footer>
-  ${pager ? `${html(el(StickerDefs, { ids: ["pencil", "mug"] }))}<nav class="sheets" aria-label="前後の記事">${pager}</nav>` : ""}
+  ${pager ? `<nav class="sheets" aria-label="前後の記事">${pager}</nav>` : ""}
   ${more.length ? `<section class="related" aria-labelledby="related-title">
     <h2 id="related-title">関連する記事</h2>
     ${postRows(more)}
@@ -291,7 +296,7 @@ ${post.html}
         keywords: post.tags.join(", "),
       },
     },
-    "blog",
+    { ...BLOG, inside: true, stickers: ["pencil", "mug"] },
     main,
   );
 }
@@ -308,6 +313,7 @@ export function notFoundPage(posts: Post[]) {
     ${[
       ["/ja", "Enludus トップ", "Enludus とプロダクトの紹介"],
       ["/", "Enludus (English)", "The top page in English"],
+      ["/products", "製品", "つくって、運営しているもの"],
       ["/portfolio", "Portfolio", "長瀬 唯楓のポートフォリオ"],
       ["/blog", "Blog", posts[0] ? `最新：${posts[0].title}` : "記事の一覧"],
     ]
@@ -319,7 +325,7 @@ export function notFoundPage(posts: Post[]) {
 </section>`;
   return layout(
     { title: "ページが見つかりません | Enludus", description: "お探しのページは見つかりませんでした。", path: "/404", image: "/og/blog.png", noindex: true },
-    "",
+    { ...BLOG, page: "", theme: "t-lost", ground: "#efefef", stickers: ["handoff"] },
     main,
   );
 }
