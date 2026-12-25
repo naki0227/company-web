@@ -37,6 +37,8 @@ button { font: inherit; color: inherit; }
 .t-sound { --bg: #eeebfa; --ink: #262138; --hot: #8b80d8; }
 .t-kana { --bg: #dff1ef; --ink: #14262f; --hot: #2f86ad; }
 .t-town { --bg: #eef5da; --ink: #232d17; --hot: #e5573f; }
+/* The portfolio stays white; only its book is black, like the business card. */
+.t-card { --bg: #fcfcfc; --ink: #232323; --hot: #f08c4f; }
 .t-blog { --bg: #f8f3e9; --ink: #2a2320; --hot: #f08c4f; }
 .t-lost { --bg: #efefef; --ink: #232323; --hot: #f08c4f; }
 [class*="t-"]:is(html, .sheet, .bk, .loose-pages) { --sub: color-mix(in srgb, var(--ink) 93%, var(--bg)); --soft: color-mix(in srgb, var(--ink) 8%, var(--bg)); --pale: color-mix(in srgb, var(--ink) 18%, var(--bg)); color: var(--ink); background-color: var(--bg); }
@@ -71,7 +73,7 @@ button { font: inherit; color: inherit; }
 .is-fly .st-ink { --ink: #383838; }
 .st-ink { transform: translateZ(1px); backface-visibility: hidden; }
 
-/* Header and footer of the company top and the blog. The portfolio has its own (.top). */
+/* Header and footer, the same on every page. */
 .hd { position: sticky; z-index: 20; top: 0; display: flex; align-items: center; gap: 6px 28px; padding: 14px var(--gutter); background: var(--bg); font-size: 15px; font-weight: 700; }
 .hd a { text-decoration: none; }
 .hd-brand { display: inline-flex; align-items: center; gap: 12px; min-height: 44px; font: 800 20px/1 var(--lat); letter-spacing: -0.02em; text-decoration: none; }
@@ -104,9 +106,9 @@ button { font: inherit; color: inherit; }
 .card-word { margin: 5.5% -0.42em 0 0; font: 700 clamp(22px, 5.6vw, 46px)/1 var(--lat); letter-spacing: 0.42em; }
 .card-mail { margin-top: 7%; color: #c9c9c9; font: 700 clamp(14px, 2.4vw, 21px)/1.4 var(--lat); letter-spacing: 0.08em; }
 .card-st { --u: clamp(0.62px, 100vw / 1000, 1px); }
-.card-st-0 { --s: 150; --r: -11; top: calc(-58 * var(--u)); left: calc(-52 * var(--u)); }
-.card-st-1 { --s: 128; --r: 10; top: 16%; right: calc(-60 * var(--u)); }
-.card-st-2 { --s: 138; --r: 6; bottom: calc(-52 * var(--u)); left: 13%; }
+.card-st-0 { --s: 112; --r: -11; top: calc(-44 * var(--u)); left: calc(-36 * var(--u)); }
+.card-st-1 { --s: 92; --r: 10; top: 18%; right: calc(-42 * var(--u)); }
+.card-st-2 { --s: 100; --r: 6; bottom: calc(-62 * var(--u)); left: 12%; }
 .no-hit { pointer-events: none; }
 
 /* Sections */
@@ -133,7 +135,7 @@ button { font: inherit; color: inherit; }
 .contact-links a { display: inline-flex; align-items: center; min-height: 44px; text-underline-offset: 5px; }
 
 /* Set by a line in <head>, taken off by stickers.js: the thrown stickers are not shown at rest first. */
-.wait [data-stage] .st { visibility: hidden; }
+.wait [data-stage] .st, .wait [data-stage] .fan-i { visibility: hidden; }
 
 @media (hover: hover) and (pointer: fine) {
   .hd-nav a:hover, .ft a:hover { text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: 6px; }
@@ -151,16 +153,21 @@ button { font: inherit; color: inherit; }
 }
 @media (max-width: 900px) {
   body { font-size: 16px; }
-  .hd { flex-wrap: wrap; }
+  .hd { flex-wrap: wrap; column-gap: 12px; }
   .hd-end { margin-left: auto; }
   .hd-end .pill { display: none; }
   .burger { display: block; margin-right: -10px; }
+  .sh { --fw: clamp(112px, 34.5vw, 230px); --bw0: calc(var(--fw) * 0.82); --tilt: 11.5; width: 100%; max-width: calc(var(--fw) * 2.8); height: calc(var(--fw) * 1.8); }
+  .sh > .bk .bk-hit { width: min(calc(100vw - 2 * var(--gutter)), calc(var(--fw) * 2.8)); }
+  .fan, .sh.is-flip .fan { inset: 0 0 0 calc(var(--fw) * 0.5); }
+  .sh.is-flip .fan { inset: 0 calc(var(--fw) * 0.5) 0 0; }
   .hd-nav { display: none; order: 3; flex-direction: column; width: 100%; margin: 0; padding: 4px 0 14px; font-size: 22px; }
   .hd-nav a { min-height: 52px; padding: 0; }
   .hd.is-open .hd-nav { display: flex; }
   .news a { grid-template-columns: minmax(0, 1fr); gap: 2px; }
   .news span { grid-column: 1; }
   .news-all { padding-left: 0; }
+  .card-st { --u: 0.52px; }
   .contact { text-align: left; }
   .contact-links { justify-content: flex-start; }
 }
@@ -177,11 +184,49 @@ button { font: inherit; color: inherit; }
 .bk-page { position: absolute; z-index: 1; inset: 2px -1px 0 2px; display: grid; place-items: center end; padding-right: 10px; border-radius: 0 3px 3px 0; background: linear-gradient(90deg, rgba(0, 0, 0, 0.16), transparent 16%), #fff; }
 .bk-page::after { content: ""; width: 13px; height: 15px; background: var(--hot); clip-path: polygon(0 0, 100% 50%, 0 100%); }
 .bk-front { position: absolute; z-index: 2; inset: 0; display: flex; flex-direction: column; justify-content: flex-end; padding: 0 12px 12px 26px; border-radius: 3px 7px 7px 3px; background: linear-gradient(90deg, rgba(0, 0, 0, 0.09), rgba(0, 0, 0, 0.02) 5.5%, rgba(0, 0, 0, 0.13) 6.5%, rgba(255, 255, 255, 0.5) 7.5%, transparent 10%), var(--bg); transform-origin: 0 50%; }
-.bk-front .st { --s: 132; --r: -7; top: 16px; left: 50%; margin-left: -58px; }
+.bk-front .st { --s: 56; --u: calc(var(--bw0, 212px) / 100); --r: -7; top: 9%; left: 25%; }
 .bk-front b { font-size: 18px; line-height: 1.3; }
 .bk-front small { font-size: 15px; font-weight: 700; }
-@media (hover: hover) and (pointer: fine) { .bk:hover .bk-front { transform: rotateY(-34deg); } }
+@media (hover: hover) and (pointer: fine) { .bk:hover .bk-front { transform: rotateY(-34deg); } .bk.t-card:hover .lg-play { fill: var(--hot); } }
 .bk:focus-visible .bk-front { transform: rotateY(-34deg); }
+
+/* On a small book the title gives way: the page around it says it already. */
+.bk { container-type: inline-size; }
+@container (max-width: 140px) {
+  .bk-front { padding: 0 6px 10px 17px; }
+  .bk-front b { display: none; }
+  .bk-front small { font-size: 14px; line-height: 1.3; }
+  .bk-front small:lang(ja) { white-space: nowrap; }
+  .bk-front .st { top: 14%; left: 28%; }
+}
+.bk.t-card b { font-size: 17px; white-space: nowrap; }
+.bk-hit { display: none; }
+.bk-mark { position: absolute; top: 23%; left: 50%; width: 40%; margin-left: -16%; }
+.bk.t-card .bk-front { color: #fff; background: linear-gradient(90deg, rgba(255, 255, 255, 0.16), rgba(255, 255, 255, 0.03) 5.5%, rgba(0, 0, 0, 0.7) 6.5%, rgba(255, 255, 255, 0.16) 7.5%, transparent 10%), #0f0f0f; }
+.bk.t-card .bk-mark path { fill: #fff; }
+.bk.t-card .lg-play { transition: fill 0.2s ease-out; }
+.bk.t-card::before { background: #000; }
+
+/* A book and, beside it, three of the product's screens in a fan. Their lower ends melt into the
+   page. The screens turn around one point far below, so a wider --tilt opens the fan. `is-in`: still
+   inside the book; `is-pop`: the cover gives way while they come out (stickers.js). */
+.sh { --fw: clamp(150px, 15.4vw, 222px); --bw0: calc(var(--fw) * 0.8); --tilt: 13; --spring: linear(0, 0.013 2%, 0.12 7.6%, 0.66 24%, 0.87 32.6%, 1.01 42.4%, 1.055 51%, 1.062 57%, 1.023 74%, 1.004 88%, 1); position: relative; isolation: isolate; width: calc(var(--fw) * 2.95); height: calc(var(--fw) * 1.82); }
+.sh + * { position: relative; z-index: 1; } /* the words lie over the haze */
+.fan { position: absolute; inset: 0 0 0 calc(var(--fw) * 0.62); clip-path: inset(-80px -50vw 3px); }
+.fan-i { position: absolute; z-index: 1; top: 5%; left: 50%; width: var(--fw); aspect-ratio: 5 / 9; margin-left: calc(var(--fw) / -2); transform-origin: 50% 195%; transform: rotate(calc(var(--o) * var(--tilt) * 1deg)); }
+.fan-i[style*=":0"] { z-index: 2; }
+.fan-i.is-off { z-index: 0; opacity: 0; pointer-events: none; }
+.fan-i img { display: block; width: 100%; height: 100%; border-radius: calc(var(--fw) * 0.125); background: #fff; box-shadow: 0 0 0 1px rgba(0, 0, 0, 0.06), 8px 16px 30px rgba(0, 0, 0, 0.16); }
+.fan-veil { position: absolute; z-index: 3; right: -20%; bottom: 0; left: -20%; height: calc(var(--fw) * 0.98); background: linear-gradient(transparent 14%, color-mix(in srgb, var(--bg) 62%, transparent) 52%, var(--bg) 82%); -webkit-backdrop-filter: blur(9px); backdrop-filter: blur(9px); -webkit-mask: linear-gradient(transparent, #000 46%); mask: linear-gradient(transparent, #000 46%); pointer-events: none; }
+.sh > .bk { position: absolute; z-index: 4; bottom: 0; left: 0; }
+.sh > .bk .bk-hit { position: absolute; z-index: 3; bottom: 0; left: 0; display: block; width: calc(var(--fw) * 2.95); height: calc(var(--fw) * 1.82); }
+.sh.is-flip .fan { inset: 0 calc(var(--fw) * 0.62) 0 0; }
+.sh.is-flip > .bk { right: 0; left: auto; }
+.sh.is-flip > .bk .bk-hit { right: 0; left: auto; }
+.sh.is-in .fan-i { transform: translate(var(--dx), var(--dy)) rotate(0deg); transition: none; }
+.sh.is-in .fan-i img { transform: scale(0.55); transition: none; }
+.sh.is-pop .bk-front { transform: rotateY(-64deg); }
+@media (hover: hover) and (pointer: fine) { .sh:not([data-stage]):hover { --tilt: 16; } }
 
 /* Between pages of the same kind, the link is a sheet with a lifted corner. */
 .sheets { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 320px), 1fr)); gap: 24px; }
@@ -201,6 +246,25 @@ button { font: inherit; color: inherit; }
 @media (hover: hover) and (pointer: fine) { .sheet:hover { --peel: 78px; } }
 .sheet:focus-visible { --peel: 78px; }
 
+/* Products: the book and its screens, then few words. The sides alternate. */
+.p { display: grid; grid-template-columns: auto minmax(0, 1fr); align-items: center; gap: clamp(36px, 5.5vw, 88px); scroll-margin-top: 90px; }
+.p.is-flip { grid-template-columns: minmax(0, 1fr) auto; }
+.p.is-flip .sh { order: 2; }
+.p + .p { margin-top: clamp(96px, 11vw, 168px); }
+.p h3 { font-size: clamp(30px, 3.3vw, 46px); line-height: 1.25; word-break: keep-all; }
+.p h3.lat { font-size: clamp(38px, 4.6vw, 66px); line-height: 1.05; }
+.p-headline { margin-top: 18px; font-size: clamp(18px, 1.6vw, 22px); font-weight: 700; line-height: 1.8; }
+.p-meta { margin-top: 10px; color: var(--sub); font-size: 16px; }
+.p-links { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 26px; }
+@media (max-width: 900px) {
+  .p, .p.is-flip { grid-template-columns: minmax(0, 1fr); gap: 30px; }
+  .p.is-flip .sh { order: 0; justify-self: end; }
+}
+
+/* A sticker with a home on a stage (homeStyle in src/stickers.tsx). The stage sets --u. */
+.st-home { left: calc(var(--x) * 1%); top: calc(var(--y) * 1%); margin: calc(var(--s) * var(--u) * -0.5) 0 0 calc(var(--s) * var(--u) * -0.5); }
+@media (max-width: 900px) { .st-home { --s: var(--ms) !important; left: calc(var(--mx) * 1%); top: calc(var(--my) * 1%); } }
+
 /* Moving between pages: a book opens or shuts, or one page is turned (paper.js picks). Browsers
    without cross-page view transitions just load the page. The page being left is `past`, the one
    arriving is `root`. */
@@ -208,6 +272,13 @@ button { font: inherit; color: inherit; }
 @media (prefers-reduced-motion: no-preference) {
   .sheet { transition: --peel 0.35s cubic-bezier(0.34, 1.5, 0.64, 1); }
   .bk-front { transition: transform 0.4s cubic-bezier(0.34, 1.4, 0.64, 1); }
+  .fan-i { transition: transform 0.85s var(--spring), opacity 0.25s ease-out; }
+  .fan-i img { transition: transform 0.7s var(--spring); }
+  .is-out .fan-i:nth-child(2), .is-out .fan-i:nth-child(2) img { transition-delay: 0.07s; }
+  .is-out .fan-i:nth-child(3), .is-out .fan-i:nth-child(3) img { transition-delay: 0.14s; }
+  /* Browsers that cannot carry a book from page to page open it here, before leaving (paper.js). */
+  .bk.is-going { z-index: 30; transition: transform 0.42s cubic-bezier(0.5, 0, 0.7, 0.4); transform: scale(1.5); }
+  .bk.is-going .bk-front { transition: transform 0.42s cubic-bezier(0.4, 0, 0.6, 1); transform: rotateY(-165deg); }
   @view-transition { navigation: auto; }
   body::after { content: ""; position: fixed; top: 0; left: 0; width: 1px; height: 1px; background: var(--bg); pointer-events: none; view-transition-name: flap; }
   ::view-transition { pointer-events: none; background: var(--bg); }

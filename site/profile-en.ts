@@ -3,13 +3,14 @@ import type { Work } from "./profile";
 
 export const personEn = {
   name: "Ibuki Nagase",
-  role: "Runs Enludus / Software engineer",
+  role: "Software engineer",
   school: ["Osaka Electro-Communication University", "Dept. of Digital Games, graduating March 2028"],
   lead: "I make things to get excited about. An app that eases something tiring, a tool that makes it more fun, a game: they all start there. Backend is my home ground; I also work across web, iOS and AI.",
 };
 
 export const worksEn: Work[] = [
   {
+    id: "studyreel",
     name: "StudyReel",
     status: "On the App Store",
     summary: "An iOS app that keeps your study time together with a time-lapse of the session.",
@@ -24,9 +25,10 @@ export const worksEn: Work[] = [
       { label: "App Store", href: "https://apps.apple.com/jp/app/studyreel/id6756177589" },
       { label: "Blog post", href: "/blog/studyreel-behind" },
     ],
-    shot: { base: "/img/products/studyreel-en", widths: [400, 800], ratio: 869 / 400, alt: "StudyReel home: days left until the goal, and study sessions by date", shape: "phone" },
+    alt: "StudyReel home: days left until the goal, and study sessions by date",
   },
   {
+    id: "career",
     name: "job match",
     status: "Live on the web",
     summary: "A web tool that compares public job posts with what you want, and shows what fits and what doesn't.",
@@ -38,9 +40,10 @@ export const worksEn: Work[] = [
       { label: "Open job match", href: "https://career.enludus.com" },
       { label: "Blog post", href: "/blog/career" },
     ],
-    shot: { base: "/img/products/career", widths: [400, 800], ratio: 867 / 400, alt: "job match result for a sample company: 5 matches, 1 difference, 2 unknowns", shape: "phone" },
+    alt: "job match result for a sample company: 5 matches, 1 difference, 2 unknowns",
   },
   {
+    id: "usefulmap",
     name: "Useful Map",
     status: "On the App Store",
     summary: "An iOS map app that puts walking, trains and driving side by side before you pick a route.",
@@ -55,9 +58,10 @@ export const worksEn: Work[] = [
       },
       { label: "Blog post", href: "/blog/useful-map" },
     ],
-    shot: { base: "/img/products/usefulmap", widths: [400, 800], ratio: 869 / 400, alt: "Useful Map: a route from Ochanomizu to Tokyo split into walking and train segments", shape: "phone" },
+    alt: "Useful Map: a route from Ochanomizu to Tokyo split into walking and train segments",
   },
   {
+    id: "logiscore",
     name: "Logiscore",
     status: "Live on the web",
     summary: "A browser app that turns text or code into music, and a recording of it back into the original.",
@@ -73,9 +77,10 @@ export const worksEn: Work[] = [
       { label: "GitHub", href: "https://github.com/naki0227/logiscore" },
       { label: "Blog post", href: "/blog/logiscore-sound" },
     ],
-    shot: { base: "/img/products/logiscore", widths: [800, 1440], ratio: 900 / 1440, alt: "Logiscore: source code on the left, the generated score on the right", shape: "screen" },
+    alt: "Logiscore on a phone: the steps for sending data as sound, and the source input",
   },
   {
+    id: "minesweeper",
     name: "Gojuon Minesweeper",
     status: "Web and App Store",
     summary: "A word-guessing game where mines on the kana chart are the clues. For two players, or one.",
@@ -88,9 +93,10 @@ export const worksEn: Work[] = [
       { label: "App Store", href: "https://apps.apple.com/jp/app/id6819539119" },
       { label: "Blog post", href: "/blog/gojuon-minesweeper" },
     ],
-    shot: { base: "/img/products/minesweeper", widths: [400, 800], ratio: 867 / 400, alt: "Gojuon Minesweeper: choosing a genre before a match", shape: "phone" },
+    alt: "Gojuon Minesweeper: choosing a genre before a match",
   },
   {
+    id: "asobi",
     name: "Asobi Yokocho",
     status: "Live on the web",
     summary: "Browser mini games such as kendama and ring toss, with no sign-in and nothing to install.",
@@ -103,12 +109,12 @@ export const worksEn: Work[] = [
     stack: ["JavaScript", "three.js", "Rapier", "matter.js"],
     links: [
       { label: "Play", href: "https://asobi.enludus.com" },
-      { label: "Blog post", href: "/blog/asobi-yokocho" },
       { label: "GitHub", href: "https://github.com/naki0227/mini-game" },
     ],
-    shot: { base: "/img/products/asobi-yokocho", widths: [400, 600], ratio: 1140 / 600, alt: "Nigiri stack: ten pieces of sushi stacked straight on a plate under swinging chopsticks", shape: "phone" },
+    alt: "Nigiri stack: ten pieces of sushi stacked straight on a plate under swinging chopsticks",
   },
   {
+    id: "umeda",
     name: "Umeda Underground Navi",
     status: "In development",
     summary: "A web app (PWA) that guides you to the right exit in Umeda's underground malls, where GPS doesn't reach.",
@@ -120,9 +126,8 @@ export const worksEn: Work[] = [
     stack: ["React", "Vite", "PWA", "OpenStreetMap"],
     links: [
       { label: "Open", href: "https://umeda.enludus.com" },
-      { label: "Blog post", href: "/blog/umeda-underground-map" },
     ],
-    shot: { base: "/img/products/umeda", widths: [400, 600], ratio: 1298 / 600, alt: "Umeda Underground Navi while guiding: a small heading-up map with “77 m, turn left”, and a full-screen drawing of the passage with shop signs on both sides", shape: "phone" },
+    alt: "Umeda Underground Navi while guiding: a small heading-up map with “77 m, turn left”, and a full-screen drawing of the passage with shop signs on both sides",
   },
 ];
 

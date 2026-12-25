@@ -4,11 +4,11 @@
    and every one of them plays once:
      [data-letters]  a heading's letters drop in, orange, and turn to ink
      .st[data-land]  a sticker flies in and slaps down; what is under it gives a little
-     [data-tilt]     a product screen leans towards the pointer
+     .sh             a product's screens come out of its book and open into a fan
      [data-piece]    one piece of the logo slides into the others
      [data-card]     the business card swings round and lands
      [data-stage]    a hero: the stickers are thrown out of [data-play] (the logo's triangle, which
-                     throws them again when pressed) or [data-origin]
+                     throws them again when pressed) or [data-origin] (the book in front of the fan)
    With reduced motion or Save-Data nothing here runs and everything is already in place.
    Static pages mount by themselves; the company top calls Stickers.mount() after React. */
 (function () {
@@ -89,7 +89,7 @@
     o.el.style.visibility = "";
   }
   function setStage() {
-    var own = [].map.call(stage.querySelectorAll(".st"), Sticker);
+    var own = [].filter.call(stage.querySelectorAll(".st"), function (el) { return !el.closest(".bk"); }).map(Sticker);
     if (play) tri = { a: make(0, 0.35, 0.1), x: make(0, 0.35, 0.1), y: make(0, 0.35, 0.1), s: make(1, 0.3, 0.35) };
     if (play) play.disabled = false;
     function burst() {
@@ -202,6 +202,21 @@
     ], { duration: 950, delay: (parseInt(el.getAttribute("data-piece"), 10) || 0) * 170, fill: "backwards" });
   }
 
+  /* The fan. `is-in` puts the screens inside the book at once; taking it off lets them spring out. */
+  function pack(sh) {
+    var fan = sh.querySelector(".fan"), one = fan.querySelector(".fan-i"), book = sh.querySelector(".bk"), at = sh.querySelector(".show-bk") || book;
+    sh.style.setProperty("--dx", at.offsetLeft + at.offsetWidth / 2 - fan.offsetLeft - fan.offsetWidth / 2 + "px");
+    sh.style.setProperty("--dy", at.offsetTop + at.offsetHeight / 2 - fan.offsetTop - one.offsetTop - one.offsetHeight / 2 + "px");
+    sh.classList.add("is-in");
+    void one.offsetWidth;
+  }
+  function open(sh) {
+    sh.classList.add("is-pop", "is-out");
+    setTimeout(function () { sh.classList.remove("is-in"); }, 130);
+    setTimeout(function () { sh.classList.remove("is-pop"); }, 620);
+    setTimeout(function () { sh.classList.remove("is-out"); }, 1300);
+  }
+
   function mount() {
     if (still || mounted) return;
     mounted = true;
@@ -209,6 +224,21 @@
     stage = document.querySelector("[data-stage]"); play = document.querySelector("[data-play]");
     origin = play || document.querySelector("[data-origin]");
     if (stage && origin) setStage();
+    var shelves = new IntersectionObserver(function (es) {
+      es.forEach(function (e) { if (e.isIntersecting) { shelves.unobserve(e.target); open(e.target); } });
+    }, { threshold: 0.45 });
+    [].forEach.call(document.querySelectorAll(".sh"), function (sh) {
+      var r = sh.getBoundingClientRect(), hero = sh === stage;
+      if (r.bottom < 0) return;
+      if (r.top < innerHeight * 0.75) {
+        /* In sight at load: after a page turn the book has just been shut, so its screens come out again. */
+        if (window.pageTurn) { pack(sh); window.pageTurn.then(function () { open(sh); }, function () { open(sh); }); }
+        else if (hero) { pack(sh); setTimeout(function () { open(sh); }, 260); }
+        return;
+      }
+      pack(sh);
+      shelves.observe(sh);
+    });
     document.documentElement.classList.remove("wait");
     var jobs = new Map();
     function when(el, prep, run) {

@@ -1,10 +1,12 @@
 import { createElement as el } from "react";
-import { renderToStaticMarkup as html } from "react-dom/server";
+import type { Lang } from "../src/i18n";
+import { SiteFooter, SiteHeader } from "../src/shell";
 import type { StickerId } from "../src/sticker-list";
 import { Mark, Sticker, StickerDefs } from "../src/stickers";
 import { lazyCss } from "./fonts";
 import type { Post } from "./posts";
 import { person } from "./profile";
+import { html } from "./shell";
 
 export const SITE = "https://enludus.com";
 
@@ -64,23 +66,19 @@ export type Head = {
   alternates?: Record<Lang, string>;
 };
 
-export type Lang = "ja" | "en";
+export type { Lang };
 
 /** Hides the hero's stickers until stickers.js throws them, for three seconds at most. index.html and ja.html hold the same line. */
 const WAIT = `<script>if(!matchMedia("(prefers-reduced-motion: reduce)").matches&&!(navigator.connection&&navigator.connection.saveData)){document.documentElement.classList.add("wait");setTimeout(function(){document.documentElement.classList.remove("wait")},3000)}</script>\n`;
 
 const LOCALE = { ja: "ja_JP", en: "en_US" } as const;
 
-const NAV = [["", "/ja#products", "製品"], ["blog", "/blog", "ブログ"], ["", "/portfolio", "代表"], ["", "/ja#company", "運営者情報"]] as const;
-
-const FOOTER = [["/ja", "Enludus トップ"], ["/portfolio", "代表"], ["/blog", "ブログ"], ["/blog/feed.xml", "RSS"], ["/privacy", "プライバシーポリシー"]] as const;
-
 /**
  * Montserrat for Latin headings and dates, Noto Sans JP for the rest — the same pair as the company top.
  * The Japanese face is requested with `text=` holding exactly the characters on this
  * page, so each page downloads a small subset instead of the whole face.
  */
-function fontLinks(html: string) {
+export function fontLinks(html: string) {
   const text = html
     .replace(/<script[\s\S]*?<\/script>|<style[\s\S]*?<\/style>/g, "")
     .replace(/<[^>]+>/g, "")
@@ -93,7 +91,6 @@ ${lazyCss("https://fonts.googleapis.com/css2?family=Montserrat:wght@700;800&disp
 ${lazyCss(`https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@400;700&display=swap&text=${encodeURIComponent(chars)}`)}`;
 }
 
-const BRAND = `${html(el(Mark, { className: "mark" }))}Enludus`;
 /** One sticker for a page's heading. stickers.js slaps it on. */
 const postSticker = (post: Post): StickerId => (post.kind === "tech" ? "pencil" : "mug");
 const onSheet = (id: StickerId) => html(el(Sticker, { id, className: "sheet-st", land: true }));
@@ -139,31 +136,17 @@ ${body}
 
 /** Header and footer of the blog, posts and 404. */
 function layout(head: Head, current: "blog" | "", main: string) {
-  const nav = NAV.map(([key, href, label], i) => `<a href="${href}" style="--i:${i}"${key && key === current ? ' aria-current="page"' : ""}>${label}</a>`).join("");
   const body = `<body>
 <a class="skip" href="#main">本文へ移動</a>
-<header class="hd">
-  <a class="hd-brand" href="/ja" aria-label="Enludus トップページ">${BRAND}</a>
-  <nav class="hd-nav" id="menu" aria-label="メインメニュー">${nav}</nav>
-  <div class="hd-end">
-    <a class="pill main" href="mailto:${person.email}">お問い合わせ</a>
-    <button class="burger" type="button" aria-expanded="false" aria-controls="menu" aria-label="メニュー" data-burger><span></span></button>
-  </div>
-</header>
+${html(el(SiteHeader, { lang: "ja", page: current }))}
 <main id="main">
 ${main}
 </main>
-<footer class="ft">
-  <a class="hd-brand" href="/ja">${BRAND}</a>
-  <nav aria-label="フッター">
-    ${FOOTER.map(([href, label]) => `<a href="${href}">${label}</a>`).join("")}
-  </nav>
-  <span>© ${new Date().getFullYear()} Enludus</span>
-</footer>
+${html(el(SiteFooter, { lang: "ja", page: current }))}
 </body>`;
   return htmlDocument(
     head,
-    { ...(current ? { theme: "t-blog", ground: "#f8f3e9" } : { theme: "t-lost", ground: "#efefef" }), fonts: fontLinks(`${head.title} ${body}`), css: ["/site/ink.css", "/site/site.css"], js: ["/site/site.js", "/site/stickers.js"] },
+    { ...(current ? { theme: "t-blog", ground: "#f8f3e9" } : { theme: "t-lost", ground: "#efefef" }), fonts: fontLinks(`${head.title} ${body}`), css: ["/site/ink.css", "/site/site.css"], js: ["/site/shell.js", "/site/site.js", "/site/stickers.js"] },
     body,
   );
 }
@@ -209,7 +192,7 @@ export function blogIndexPage(posts: Post[]) {
   return layout(
     {
       title: "ブログ | Enludus",
-      description: "Enludus 代表・長瀬唯楓のブログ。プロダクト開発、設計、学んだことの記録。",
+      description: "長瀬唯楓のブログ。プロダクト開発、設計、学んだことの記録。",
       path: "/blog",
       image: "/og/blog.png",
       jsonLd: {
@@ -361,7 +344,7 @@ ${p.tags.map((t) => `    <category>${esc(t)}</category>`).join("\n")}
   <title>Enludus ブログ</title>
   <link>${SITE}/blog</link>
   <atom:link href="${SITE}/blog/feed.xml" rel="self" type="application/rss+xml"/>
-  <description>Enludus 代表・長瀬唯楓のブログ。プロダクト開発、設計、学んだことの記録。</description>
+  <description>長瀬唯楓のブログ。プロダクト開発、設計、学んだことの記録。</description>
   <language>ja</language>
 ${items}
 </channel>

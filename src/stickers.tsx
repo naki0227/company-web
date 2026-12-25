@@ -3,8 +3,9 @@
 // The site's shared look: the business-card logo and the products as die-cut stickers.
 // Used by the company top (React) and, rendered to strings, by the static pages in site/.
 // Styles: public/site/ink.css. Motion: public/site/stickers.js.
-import type { CSSProperties } from "react";
+import type { CSSProperties, ReactNode } from "react";
 import { LOGO, LOGO_BOX } from "./logo";
+import { latin } from "./look";
 import { STICKERS, type StickerId } from "./sticker-list";
 
 /** Each drawing once in ink and once as a fat white silhouette, for <use>. Put it once, first in <body>. */
@@ -77,6 +78,56 @@ export function Mark({ className, on }: { className: string; on?: keyof typeof L
         <path key={k} className={`lg-${k}${on === k ? " on" : ""}`} d={LOGO[k]} />
       ))}
     </svg>
+  );
+}
+
+type Book = { href: string; theme: string; title: string; label: string; sticker?: StickerId; land?: boolean };
+
+/** The way into a page is a closed book. Pressing it opens it (public/site/paper.js). Without a sticker the cover carries the mark. */
+export function BookLink({ href, theme, sticker, title, label, land }: Book) {
+  return (
+    <a className={`bk ${theme}`} href={href}>
+      <span className="bk-page" />
+      <span className="bk-front">
+        {sticker ? <Sticker id={sticker} land={land} /> : <Mark className="bk-mark" />}
+        <b className={latin(title)}>{title}</b>
+        <small>{label}</small>
+      </span>
+      <span className="bk-hit" />
+    </a>
+  );
+}
+
+/** One screen of a fan. `at` is its place: -1 left, 0 front, 1 right. Pictures: public/img/fan, 5 : 9, three per product. */
+export function FanScreen({ base, at, alt = "", eager, onClick }: { base: string; at: number; alt?: string; eager?: boolean; onClick?: () => void }) {
+  return (
+    <span className={`fan-i${Math.abs(at) > 1 ? " is-off" : ""}`} style={{ "--o": at } as CSSProperties} onClick={onClick}>
+      <img src={`/img/fan/${base}-600.webp`} srcSet={`/img/fan/${base}-300.webp 300w, /img/fan/${base}-600.webp 600w`} sizes="(max-width: 900px) 36vw, 260px" width="600" height="1080" alt={alt} loading={eager ? "eager" : "lazy"} decoding="async" />
+    </span>
+  );
+}
+
+/** The screens of a fan, and the haze over their lower edge. */
+export function Fan({ children }: { children: ReactNode }) {
+  return (
+    <div className="fan">
+      {children}
+      <span className="fan-veil" />
+    </div>
+  );
+}
+
+/** A book with three of the product's screens fanned out beside it; they come out of it when it is first seen (stickers.js). */
+export function Shelf({ fan, alt, flip, ...book }: Book & { fan: string; alt: string; flip?: boolean }) {
+  return (
+    <div className={`sh${flip ? " is-flip" : ""}`}>
+      <Fan>
+        {[-1, 0, 1].map((at) => (
+          <FanScreen key={at} base={`${fan}-${at + 2}`} at={at} alt={at ? "" : alt} />
+        ))}
+      </Fan>
+      <BookLink {...book} land />
+    </div>
   );
 }
 

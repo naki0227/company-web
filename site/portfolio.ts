@@ -2,112 +2,64 @@
 // moving, and all other colour comes from the product screens. The logo's play triangle is
 // a real button: it throws the products out as die-cut stickers. Facts are the ones in
 // site/profile.ts and site/profile-en.ts.
-import { createElement, Fragment, type ReactNode } from "react";
-import { renderToStaticMarkup } from "react-dom/server";
+import { createElement as el } from "react";
+import { Heading, PostList, ProductRow } from "../src/blocks";
+import { PORTFOLIO } from "../src/i18n";
 import { LOGO, LOGO_BOX } from "../src/logo";
-import type { StickerId } from "../src/sticker-list";
+import { homeStyle } from "../src/look";
+import { PRODUCTS, type ProductId } from "../src/products";
+import { SiteFooter, SiteHeader } from "../src/shell";
 import { BusinessCard, Mark, Sticker, StickerBody, StickerDefs } from "../src/stickers";
-import { lazyCss } from "./fonts";
-import { SITE, dot, esc, external, htmlDocument, type Lang } from "./pages";
+import { SITE, esc, external, fontLinks, htmlDocument, type Lang } from "./pages";
 import type { Post } from "./posts";
 import { about, activities, capabilities, facts, person, skills, works, type Work } from "./profile";
 import { aboutEn, activitiesEn, capabilitiesEn, factsEn, personEn, skillsEn, worksEn } from "./profile-en";
+import { html } from "./shell";
 
 const COPY = {
   ja: {
     skip: "本文へ移動",
-    home: ["/ja", "Enludus トップページ"],
     navLabel: "このページの中",
     nav: ["つくったもの", "書いたもの", "できること", "わたしについて", "お問い合わせ"],
-    switchTo: ["/en/portfolio", "en", "English"],
     play: ["つくったものを飛ばす", "おしてみて"],
     more: ["つくり方", "つくり方と、学んだこと"],
     postsNote: "",
     allPosts: "すべての記事を見る",
     contact: "お仕事のご相談、インターンや採用のお話、技術の雑談も歓迎です。",
-    foot: [["/blog", "ブログ"], ["/privacy", "プライバシーポリシー"]],
   },
   en: {
     skip: "Skip to content",
-    home: ["/", "Enludus home"],
     navLabel: "On this page",
     nav: ["Work", "Writing", "What I do", "About", "Contact"],
-    switchTo: ["/portfolio", "ja", "日本語"],
     play: ["Scatter my work", "press me"],
     more: ["How I built it", "How I built it, and what I learned"],
     postsNote: "The blog is written in Japanese.",
     allPosts: "All posts",
     contact: "Work, internships, hiring or just talking tech: email is the best way to reach me.",
-    foot: [["/blog", "Blog (Japanese)"], ["/privacy", "Privacy (Japanese)"]],
   },
 } as const;
 
-/** Which sticker a product is. Also its anchor on the page. */
-const STICKER_OF: Record<string, StickerId> = {
-  StudyReel: "study",
-  "job match": "career",
-  "Useful Map": "map",
-  Logiscore: "sound",
-  "五十音マインスイーパー": "kana",
-  "Gojuon Minesweeper": "kana",
-  "あそび横丁": "stall",
-  "Asobi Yokocho": "stall",
-  "梅田地下ナビ": "underground",
-  "Umeda Underground Navi": "underground",
-};
-const slug = (w: Work) => STICKER_OF[w.name];
-
-const html = (node: ReactNode) => renderToStaticMarkup(createElement(Fragment, null, node));
-const sticker = (id: StickerId, className: string) => html(createElement(Sticker, { id, className, land: true }));
-
-/** Home of each sticker on the stage: x%, y%, size, tilt — then the same for a phone. */
-const HOMES: Partial<Record<StickerId, string>> = {
-  study: "--x:15;--y:25;--s:172;--r:-9;--mx:16;--my:18;--ms:88",
-  career: "--x:41;--y:13.5;--s:126;--r:7;--mx:44;--my:15.5;--ms:74",
-  map: "--x:82;--y:21;--s:150;--r:-6;--mx:86;--my:18;--ms:84",
-  sound: "--x:9;--y:64;--s:124;--r:8;--mx:11;--my:46;--ms:68",
-  kana: "--x:91;--y:62;--s:160;--r:9;--mx:88;--my:48;--ms:80",
-  stall: "--x:28;--y:88;--s:160;--r:-5;--mx:24;--my:91;--ms:92",
-  underground: "--x:69;--y:88;--s:156;--r:6;--mx:75;--my:91;--ms:92",
+/** Where each sticker lies on the stage (homeStyle). */
+const HOMES: Record<ProductId, string> = {
+  studyreel: "16 20 122 -9 13 12 66",
+  career: "40 11 92 7 47 6 54",
+  usefulmap: "81 17 112 -6 87 13 62",
+  logiscore: "8 62 90 8 9 45 50",
+  minesweeper: "92 60 116 9 91 47 58",
+  asobi: "29 90 114 -5 23 92 66",
+  umeda: "70 91 108 6 76 92 64",
 };
 
 const piece = (key: keyof typeof LOGO) => `<path class="lg-${key}" d="${LOGO[key]}"/>`;
-const mark = (className: string) => html(createElement(Mark, { className }));
 
-function media(w: Work) {
-  if (!w.shot) return "";
-  const { base, widths, ratio, alt, shape } = w.shot;
-  return `<img src="${base}-${widths[0]}.webp" srcset="${widths.map((x) => `${base}-${x}.webp ${x}w`).join(", ")}" sizes="${shape === "phone" ? "(max-width: 900px) 62vw, 330px" : "(max-width: 900px) 90vw, 620px"}" width="${widths[0]}" height="${Math.round(widths[0] * ratio)}" alt="${esc(alt)}" loading="lazy" decoding="async">`;
-}
-
-/** The product itself, rather than its guide page, source or post, is the button that stands out. */
-const isProduct = (href: string) => /^https:/.test(href) && !href.startsWith("https://github.com/");
-
-function workRow(w: Work, lang: Lang) {
-  const id = slug(w);
-  const main = w.links.find((l) => isProduct(l.href));
-  return `
-  <article class="w is-${w.shot?.shape ?? "none"}" id="${id}">
-    <div class="w-media" data-tilt>${media(w)}${sticker(id, "w-st")}</div>
-    <div class="w-text">
-      <h3${/^[\x20-\x7e]+$/.test(w.name) ? ' class="lat"' : ""}>${esc(w.name)}</h3>
-      <p class="w-sum">${esc(w.summary)}</p>
-      <p class="w-meta">${esc(w.status)}<span>${esc(w.stack.join(" / "))}</span></p>
-      <p>${esc(w.problem)}</p>
-      <details><summary>${COPY[lang].more[w.learning ? 1 : 0]}</summary><div><p>${esc(w.approach)}</p>${w.learning ? `<p>${esc(w.learning)}</p>` : ""}</div></details>
-      <p class="w-links">${w.links.map((l) => `<a href="${l.href}"${l === main ? ' class="main"' : ""}${external(l.href)}>${esc(l.label)}</a>`).join("")}</p>
-    </div>
-  </article>`;
-}
-
-function fonts(html: string) {
-  const text = html.replace(/<script[\s\S]*?<\/script>/g, "").replace(/<[^>]+>/g, "");
-  const ascii = Array.from({ length: 95 }, (_, i) => String.fromCharCode(32 + i)).join("");
-  const chars = [...new Set([...text.replace(/\s/g, " "), ...ascii])].sort().join("");
-  return `<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-${lazyCss("https://fonts.googleapis.com/css2?family=Montserrat:wght@700;800&display=swap")}
-${lazyCss(`https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@400;700&display=swap&text=${encodeURIComponent(chars)}`)}`;
+function workRow(w: Work, lang: Lang, at: number) {
+  const { id, name, summary, alt, links } = w;
+  return el(
+    ProductRow,
+    { key: id, id, name, headline: summary, alt, links, lang, at, meta: [el("b", { key: 0 }, w.status), el("span", { key: 1 }, w.stack.join(" / "))] },
+    el("p", { className: "w-why" }, w.problem),
+    el("details", null, el("summary", null, COPY[lang].more[w.learning ? 1 : 0]), el("div", null, el("p", null, w.approach), w.learning && el("p", null, w.learning))),
+  );
 }
 
 /** The logo has three pieces and there are three things to say, so each one inks its own piece. */
@@ -120,20 +72,15 @@ export function portfolioPage(posts: Post[], lang: Lang = "ja") {
   const list = en ? worksEn : works;
   /** Japanese set inside the English page. */
   const jp = en ? ' lang="ja"' : "";
-  const heading = (id: string, text: string) => `<h2 id="h-${id}"${en ? ' class="lat"' : ""} data-letters>${text}</h2>`;
+  const heading = (id: string, text: string) => html(el(Heading, { id: `h-${id}`, children: text }));
   const body = `<body>
-${html(createElement(StickerDefs, { ids: [...list.map(slug), "mug", "pencil"] }))}
+${html(el(StickerDefs, { ids: [...list.map((w) => PRODUCTS[w.id].sticker), "mug"] }))}
 <a class="skip" href="#main">${t.skip}</a>
-<header class="top">
-  <a class="top-brand" href="${t.home[0]}" aria-label="${t.home[1]}">${mark("mark top-mark")}</a>
-  <nav aria-label="${t.navLabel}">${["works", "writing", "skills", "about"].map((id, i) => `<a href="#${id}">${t.nav[i]}</a>`).join("")}</nav>
-  <a class="top-lang" href="${t.switchTo[0]}" hreflang="${t.switchTo[1]}" lang="${t.switchTo[1]}">${t.switchTo[2]}</a>
-  <a class="top-mail" href="#contact">${t.nav[4]}</a>
-</header>
+${html(el(SiteHeader, { lang, page: "portfolio" }))}
 <main id="main">
 <section class="hero" aria-labelledby="name">
   <div class="stage" data-stage>
-    ${list.map((w) => `<a class="st stage-st" href="#${slug(w)}" aria-label="${esc(w.name)}" style="${HOMES[slug(w)]}">${html(createElement(StickerBody, { id: slug(w) }))}</a>`).join("\n    ")}
+    ${html(list.map((w) => el("a", { key: w.id, className: "st st-home stage-st", href: `#${w.id}`, "aria-label": w.name, style: homeStyle(HOMES[w.id]) }, el(StickerBody, { id: PRODUCTS[w.id].sticker }))))}
     <div class="lock">
       <div class="lock-mark">
         <svg class="lg" viewBox="${LOGO_BOX}" aria-hidden="true">${piece("bar")}${piece("base")}</svg>
@@ -145,27 +92,28 @@ ${html(createElement(StickerDefs, { ids: [...list.map(slug), "mug", "pencil"] })
   </div>
   <div class="intro">
     <p class="intro-who"><strong${jp}>${esc(person.name)}</strong>${esc(p.role)}<br>${p.school.map(esc).join("<br>")}</p>
-    <p class="intro-lead">${esc(p.lead)}</p>
+    <div>
+      <p class="intro-lead">${esc(p.lead)}</p>
+      <nav class="index" aria-label="${t.navLabel}">${["works", "writing", "skills", "about"].map((id, i) => `<a href="#${id}">${t.nav[i]}</a>`).join("")}</nav>
+    </div>
   </div>
 </section>
 
 <section class="sec" id="works" aria-labelledby="h-works">
   ${heading("works", t.nav[0])}
-  ${list.map((w) => workRow(w, lang)).join("")}
+  ${html(list.map((w, i) => workRow(w, lang, i)))}
 </section>
 
 <section class="sec" id="writing" aria-labelledby="h-writing">
   ${heading("writing", t.nav[1])}
-  <ul class="news"${jp}>${posts.slice(0, 3).map((x) => `
-    <li><a href="/blog/${x.slug}"><time datetime="${x.date}">${dot(x.date)}</time><strong>${esc(x.title)}</strong><span>${esc(x.description)}</span></a></li>`).join("")}
-  </ul>
+  ${html(el(PostList, { posts: posts.slice(0, 3), lang }))}
   <p class="news-all"><a class="pill" href="/blog">${t.allPosts}</a>${t.postsNote ? `<span>${t.postsNote}</span>` : ""}</p>
 </section>
 
 <section class="sec" id="skills" aria-labelledby="h-skills">
   ${heading("skills", t.nav[2])}
   <ul class="caps">${(en ? capabilitiesEn : capabilities).map((c, i) => `
-    <li><span data-piece="${i}">${html(createElement(Mark, { className: "cap-mark", on: PIECES[i] }))}</span><h3>${esc(c.title)}</h3><p>${esc(c.text)}</p></li>`).join("")}
+    <li><span data-piece="${i}">${html(el(Mark, { className: "cap-mark", on: PIECES[i] }))}</span><h3>${esc(c.title)}</h3><p>${esc(c.text)}</p></li>`).join("")}
   </ul>
   <dl class="skills">${(en ? skillsEn : skills).map(([a, b, c]) => `<div><dt>${esc(a)}</dt><dd><strong>${esc(b)}</strong><span>${esc(c)}</span></dd></div>`).join("")}</dl>
 </section>
@@ -175,17 +123,18 @@ ${html(createElement(StickerDefs, { ids: [...list.map(slug), "mug", "pencil"] })
   <div class="about">
     <div class="about-text">${(en ? aboutEn : about).map((x) => `<p>${esc(x)}</p>`).join("")}</div>
     <dl class="about-side">${[...(en ? factsEn : facts), ...(en ? activitiesEn : activities)].map(([a, b]) => `<div><dt>${esc(a)}</dt><dd>${esc(b)}</dd></div>`).join("")}</dl>
-    ${sticker("mug", "about-st-0")}${sticker("pencil", "about-st-1")}
+    ${html(el(Sticker, { id: "mug", className: "about-st", land: true }))}
   </div>
 </section>
 
 <section class="sec contact" id="contact" aria-labelledby="h-contact">
   ${heading("contact", t.nav[4])}
   <p>${t.contact}</p>
-  ${html(createElement(BusinessCard, { email: person.email, stickers: ["study", "kana", "stall"] }))}
-  <p class="contact-links">${person.links.map((l) => `<a href="${l.href === "/ja" ? t.home[0] : l.href}"${external(l.href)}>${l.label}</a>`).join("")}${t.foot.map(([href, label]) => `<a href="${href}">${label}</a>`).join("")}</p>
+  ${html(el(BusinessCard, { email: person.email, stickers: ["study", "kana", "stall"] }))}
+  <p class="contact-links">${person.links.map((l) => `<a href="${l.href}"${external(l.href)}>${l.label}</a>`).join("")}</p>
 </section>
 </main>
+${html(el(SiteFooter, { lang, page: "portfolio" }))}
 </body>`;
   return htmlDocument(
     {
@@ -193,10 +142,10 @@ ${html(createElement(StickerDefs, { ids: [...list.map(slug), "mug", "pencil"] })
       description: en
         ? `Portfolio of Ibuki Nagase. ${personEn.lead} StudyReel, job match, Useful Map, Logiscore and more — what I've made and how I think.`
         : `${person.name}（Ibuki Nagase）のポートフォリオ。${person.lead}StudyReel・job match・Useful Map・Logiscore など、つくったものと考え方をまとめています。`,
-      path: en ? "/en/portfolio" : "/portfolio",
+      path: PORTFOLIO[lang],
       image: "/og/portfolio.png",
       lang,
-      alternates: { ja: "/portfolio", en: "/en/portfolio" },
+      alternates: PORTFOLIO,
       jsonLd: {
         "@context": "https://schema.org",
         "@type": "ProfilePage",
@@ -210,7 +159,7 @@ ${html(createElement(StickerDefs, { ids: [...list.map(slug), "mug", "pencil"] })
         },
       },
     },
-    { fonts: fonts(body), css: ["/site/ink.css", "/site/portfolio.css"], js: ["/site/stickers.js"], motion: true },
+    { fonts: fontLinks(body), css: ["/site/ink.css", "/site/portfolio.css"], js: ["/site/shell.js", "/site/stickers.js"], motion: true },
     body,
   );
 }

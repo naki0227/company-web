@@ -41,17 +41,26 @@ No environment variables are required.
 |---|---|
 | `/` | English top page (`index.html` → `src/App.tsx`) |
 | `/ja` | Japanese top page (`ja.html` → same app, `lang="ja"`) |
-| `/portfolio` | Founder portfolio, static HTML from `site/profile.ts` |
+| `/portfolio`, `/en/portfolio` | Portfolio, static HTML from `site/profile.ts` and `site/profile-en.ts` |
 | `/blog`, `/blog/<slug>` | Blog, static HTML from `content/blog/*.md` |
 | `/blog/feed.xml`, `/sitemap.xml`, `/404` | Generated at build time |
 | `/og/*.png` | Open Graph cards for every page and post, generated at build time (`site/og.ts`) |
-| `/products/*`, `/privacy` | Hand-written pages in `public/` |
+| `/products/*`, `/privacy` | Hand-written pages in `public/`. The build fills in `<header data-site></header>` and `<footer data-site>…</footer>` (`site/shell.ts`) |
 
 A visitor whose browser prefers Japanese is sent from `/` to `/ja` on the first visit. The EN / JA switch in the header is remembered (`localStorage`) and always wins.
 
 ## Content
 
-Company copy and product facts (specs, release months, screenshots) for both languages live in `src/i18n.ts`. Product screenshots are WebP files in `public/img/products/`, two widths each, taken from the App Store listings and the live web apps. The Japanese object is typed from the English one, so a missing or extra key fails `npm run build`. The visual system and responsive behavior live in `src/styles.css`.
+Company copy and product facts for both languages live in `src/i18n.ts`. The screens fanned out beside each book are `public/img/fan/<sticker>-<1..3>-{300,600}.webp`, 5:9, taken from the App Store listings and the live web apps. The Japanese object is typed from the English one, so a missing or extra key fails `npm run build`. The visual system and responsive behavior live in `src/styles.css`.
+
+Things that appear on more than one page exist once:
+
+| File | What it holds |
+|---|---|
+| `src/products.ts` | Each product's sticker, the page its book opens, and that page's colours |
+| `src/shell.tsx` | Header and footer of every page. `public/site/shell.js` works the menu and remembers the language |
+| `src/blocks.tsx` | Headings, product rows and the list of posts, for the top and the portfolio |
+| `src/stickers.tsx` | Stickers, the logo, books, the fan of screens and the business card |
 
 The portfolio's facts live in `site/profile.ts` (Japanese) and `site/profile-en.ts` (English).
 

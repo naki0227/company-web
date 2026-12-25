@@ -1,10 +1,13 @@
+import { readFile } from "node:fs/promises";
+import { resolve } from "node:path";
 import type { Plugin } from "vite";
-import { copy } from "../src/i18n";
+import { copy, SHELL } from "../src/i18n";
+import { BOOK_LABEL } from "../src/products";
+import { fillPages, withShell } from "./shell";
 import { renderCards, type Card } from "./og";
-import { lazyCss } from "./fonts";
 import { loadPosts, type Post } from "./posts";
 import { portfolioPage } from "./portfolio";
-import { blogIndexPage, feed, notFoundPage, postPage, sitemap } from "./pages";
+import { blogIndexPage, feed, fontLinks, notFoundPage, postPage, sitemap } from "./pages";
 
 /** Every generated text file, keyed by its output path. */
 function pages(posts: Post[]) {
@@ -53,33 +56,18 @@ function strings(value: unknown): string[] {
   return [];
 }
 
-/**
- * Font links for the company top. Noto Sans JP is requested with `text=` holding
- * every character the page can show (both languages, the newest post titles, ASCII),
- * so Google Fonts returns a few dozen KB instead of the whole Japanese face.
- */
-function fontLinks(titles: string[]) {
-  const ascii = Array.from({ length: 95 }, (_, i) => String.fromCharCode(32 + i)).join("");
-  const chars = [...new Set([...strings(copy).join(""), ...titles.join(""), ...ascii, ..."→←↗©·—「」、。・（）"])]
-    .sort()
-    .join("");
-  const jp = `https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@400;700&display=swap&text=${encodeURIComponent(chars)}`;
-  return [
-    '<link rel="preconnect" href="https://fonts.googleapis.com" />',
-    '<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />',
-    ...[MONTSERRAT, jp].map(lazyCss),
-  ].join("\n    ");
-}
-
-const MONTSERRAT = "https://fonts.googleapis.com/css2?family=Montserrat:wght@700;800&display=swap";
+/** Every character the company top can show: both languages and the newest post titles. */
+const topText = (posts: Post[]) => [...strings([copy, SHELL, BOOK_LABEL]), ...posts.slice(0, 3).map((p) => p.title), "→←↗©·—「」、。・（）"].join("");
 
 export function contentPages(): Plugin {
   let root = process.cwd();
+  let out = "";
   const ogCache = new Map<string, Uint8Array>();
   return {
     name: "enludus-content-pages",
     configResolved(config) {
       root = config.root;
+      out = resolve(root, config.build.outDir);
     },
     // The company top lists the newest posts; they are baked in at build time.
     resolveId(id) {
@@ -88,7 +76,7 @@ export function contentPages(): Plugin {
     async transformIndexHtml(html) {
       if (!html.includes("<!-- fonts:")) return html;
       const posts = await loadPosts(root, { includeDrafts: false });
-      return html.replace(/<!-- fonts:.*?-->/, fontLinks(posts.slice(0, 3).map((p) => p.title)));
+      return html.replace(/<!-- fonts:.*?-->/, fontLinks(topText(posts)));
     },
     async load(id) {
       if (id !== `\0${LATEST}`) return;
@@ -119,7 +107,7 @@ export function contentPages(): Plugin {
             res.setHeader("Content-Type", "image/png");
             return res.end(ogCache.get(key));
           }
-          const body = pages(posts).get(file);
+          const body = pages(posts).get(file) ?? (await readFile(`${root}/public/${file}`, "utf8").then(withShell, () => undefined));
           if (body === undefined) return next();
           res.setHeader("Content-Type", file.endsWith(".xml") ? "application/xml; charset=utf-8" : "text/html; charset=utf-8");
           res.end(body);
@@ -129,6 +117,10 @@ export function contentPages(): Plugin {
           res.end(String(error));
         }
       });
+    },
+    /** public/ is copied by now; its pages get the site's header and footer. */
+    async writeBundle() {
+      await fillPages(out);
     },
     async generateBundle() {
       const posts = await loadPosts(root, { includeDrafts: false });

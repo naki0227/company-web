@@ -1,9 +1,11 @@
 // Facts shown on /portfolio. Keep this to things that are public and true;
 // the source of most of it is naki0227/portfolio (content/*.ts).
 
+import type { ProductId } from "../src/products";
+
 export const person = {
   name: "長瀬 唯楓",
-  role: "Enludus 代表 / ソフトウェアエンジニア",
+  role: "ソフトウェアエンジニア",
   /** One entry per line in the hero. */
   school: ["大阪電気通信大学 総合情報学部", "デジタルゲーム学科・2028年3月 卒業予定"],
   lead: "つくりたいのは、ワクワクです。しんどいことを楽にするアプリも、それをもっと楽しくする道具も、ゲームも、そこから考えています。軸はバックエンドで、Web・iOS・AI も使います。",
@@ -11,11 +13,11 @@ export const person = {
   links: [
     { label: "GitHub", href: "https://github.com/naki0227" },
     { label: "Zenn", href: "https://zenn.dev/ibukinagase" },
-    { label: "Enludus", href: "/ja" },
   ],
 };
 
 export type Work = {
+  id: ProductId;
   name: string;
   status: string;
   /** One sentence, always visible on the row — it has to say what the product is. */
@@ -25,12 +27,13 @@ export type Work = {
   learning?: string;
   stack: string[];
   links: { label: string; href: string }[];
-  /** Screenshot under /img/products (`<base>-<width>.webp`), beside the text. */
-  shot?: { base: string; widths: number[]; ratio: number; alt: string; shape: "phone" | "screen" };
+  /** What the front screen of the fan shows (public/img/fan/<sticker>-2). */
+  alt: string;
 };
 
 export const works: Work[] = [
   {
+    id: "studyreel",
     name: "StudyReel",
     status: "App Store で公開中",
     summary: "勉強した時間を、その様子のタイムラプスと一緒に残す iOS アプリ。",
@@ -42,13 +45,13 @@ export const works: Work[] = [
       "画面の自動ロックや表示モードによって動きが変わることは、実際に使ってもらって初めて分かりました。いまは端末の設定ごとに確認項目を決めて、出す前に試しています。撮影中の休憩ボタンや教科の切り替えは、レビューでもらった要望から作りました。",
     stack: ["Swift", "SwiftUI", "SwiftData", "WidgetKit"],
     links: [
-      { label: "紹介ページ", href: "/products/studyreel" },
       { label: "App Store", href: "https://apps.apple.com/jp/app/studyreel/id6756177589" },
       { label: "記事", href: "/blog/studyreel-behind" },
     ],
-    shot: { base: "/img/products/studyreel-ja", widths: [400, 800], ratio: 869 / 400, alt: "StudyReel のホーム画面。目標の日までの日数と、日付ごとに並ぶ勉強の写真", shape: "phone" },
+    alt: "StudyReel のホーム画面。目標の日までの日数と、日付ごとに並ぶ勉強の写真",
   },
   {
+    id: "career",
     name: "job match",
     status: "Web で公開中",
     summary: "公開されている求人と自分の希望を照らし合わせて、合う所と違う所を見せる Web ツール。",
@@ -58,13 +61,13 @@ export const works: Work[] = [
       "公開情報を同じ項目にそろえてから、希望と「合っている点・違う点・まだ分からない点」に分けて見せます。AI に任せるのは情報の整理までで、どこを選ぶかは本人が決めます。",
     stack: ["React", "TypeScript", "Hono", "Supabase"],
     links: [
-      { label: "紹介ページ", href: "/products/career" },
       { label: "job match を開く", href: "https://career.enludus.com" },
       { label: "記事", href: "/blog/career" },
     ],
-    shot: { base: "/img/products/career", widths: [400, 800], ratio: 867 / 400, alt: "job match の分析結果画面（サンプル企業）。近い 5、相違 1、不明 2", shape: "phone" },
+    alt: "job match の分析結果画面（サンプル企業）。近い 5、相違 1、不明 2",
   },
   {
+    id: "usefulmap",
     name: "Useful Map",
     status: "App Store で公開中",
     summary: "徒歩・電車・車を並べて比べてから、行き方を決められる iOS の地図アプリ。",
@@ -74,16 +77,16 @@ export const works: Work[] = [
       "移動手段を 1 つの画面に並べ、ルートはひと目で読める区間に分けて見せます。電車の細かい乗り換えは自分で作らず、Google マップに引き継ぎます。",
     stack: ["Swift", "SwiftUI", "MapKit", "Core Location"],
     links: [
-      { label: "紹介ページ", href: "/products/useful-map" },
       {
         label: "App Store",
         href: "https://apps.apple.com/jp/app/useful-map-%E7%B5%8C%E8%B7%AF%E6%AF%94%E8%BC%83/id6801771854",
       },
       { label: "記事", href: "/blog/useful-map" },
     ],
-    shot: { base: "/img/products/usefulmap", widths: [400, 800], ratio: 869 / 400, alt: "Useful Map の画面。御茶ノ水駅から東京駅までを徒歩と電車の区間に分けて表示", shape: "phone" },
+    alt: "Useful Map の画面。御茶ノ水駅から東京駅までを徒歩と電車の区間に分けて表示",
   },
   {
+    id: "logiscore",
     name: "Logiscore",
     status: "Web で公開中",
     summary: "テキストやコードを音楽に変えて、録音した音から元に戻せるブラウザアプリ。",
@@ -95,14 +98,14 @@ export const works: Work[] = [
       "データとして正確なことと、音楽として聴けることの両立が難しい所です。スピーカーから出した音をマイクで録っても元に戻せるように、検証を続けています。",
     stack: ["Rust", "WebAssembly", "React", "Web Audio"],
     links: [
-      { label: "紹介ページ", href: "/products/logiscore" },
       { label: "Logiscore を試す", href: "https://logiscore.enludus.com" },
       { label: "GitHub", href: "https://github.com/naki0227/logiscore" },
       { label: "記事", href: "/blog/logiscore-sound" },
     ],
-    shot: { base: "/img/products/logiscore", widths: [800, 1440], ratio: 900 / 1440, alt: "Logiscore の画面。左にソースコード、右に生成された楽譜", shape: "screen" },
+    alt: "スマホで開いた Logiscore。音にして送る手順と、ソースコードの入力欄",
   },
   {
+    id: "minesweeper",
     name: "五十音マインスイーパー",
     status: "Web と App Store で公開中",
     summary: "五十音表の「地雷」を手がかりに、相手のことばを当てる推理ゲーム。2 人でも、ひとりでも遊べます。",
@@ -112,14 +115,14 @@ export const works: Work[] = [
       "五十音表がそのまま盤面で、答えに使われている文字が地雷です。オンライン対戦（サーバーは Supabase）、エンドレス、毎朝 7 時の「今日の一問」、ボットとの対戦も、同じルールのコードから作りました。問題は日本語が 1 万 4 千以上、英語が 7,700 以上。Expo を使い、Web と iOS を同じコードから出しています。",
     stack: ["Expo", "React Native", "TypeScript", "Supabase"],
     links: [
-      { label: "紹介ページ", href: "/products/gojuon-minesweeper" },
       { label: "Web で遊ぶ", href: "https://minesweeper.enludus.com" },
       { label: "App Store", href: "https://apps.apple.com/jp/app/id6819539119" },
       { label: "記事", href: "/blog/gojuon-minesweeper" },
     ],
-    shot: { base: "/img/products/minesweeper", widths: [400, 800], ratio: 867 / 400, alt: "五十音マインスイーパーの画面。対戦前にジャンルを選ぶ", shape: "phone" },
+    alt: "五十音マインスイーパーの画面。対戦前にジャンルを選ぶ",
   },
   {
+    id: "asobi",
     name: "あそび横丁",
     status: "Web で公開中",
     summary: "けん玉や輪投げなどを、ログインもインストールもなしで遊べるブラウザのミニゲーム集。",
@@ -132,12 +135,12 @@ export const works: Work[] = [
     stack: ["JavaScript", "three.js", "Rapier", "matter.js"],
     links: [
       { label: "遊ぶ", href: "https://asobi.enludus.com" },
-      { label: "記事", href: "/blog/asobi-yokocho" },
       { label: "GitHub", href: "https://github.com/naki0227/mini-game" },
     ],
-    shot: { base: "/img/products/asobi-yokocho", widths: [400, 600], ratio: 1140 / 600, alt: "にぎり積みのプレイ画面。揺れる箸の下で、皿の上にお寿司が10貫まっすぐ積み上がっている", shape: "phone" },
+    alt: "にぎり積みのプレイ画面。揺れる箸の下で、皿の上にお寿司が10貫まっすぐ積み上がっている",
   },
   {
+    id: "umeda",
     name: "梅田地下ナビ",
     status: "開発中",
     summary: "GPS が届かない梅田の地下街で、目的の出口まで案内する Web アプリ（PWA）。",
@@ -150,9 +153,8 @@ export const works: Work[] = [
     stack: ["React", "Vite", "PWA", "OpenStreetMap"],
     links: [
       { label: "開く", href: "https://umeda.enludus.com" },
-      { label: "記事", href: "/blog/umeda-underground-map" },
     ],
-    shot: { base: "/img/products/umeda", widths: [400, 600], ratio: 1298 / 600, alt: "梅田地下ナビの案内中の画面。左上に進む向きが上の小さな地図と「77m 左へ」、画面いっぱいに通路の絵と左右の店の看板", shape: "phone" },
+    alt: "梅田地下ナビの案内中の画面。左上に進む向きが上の小さな地図と「77m 左へ」、画面いっぱいに通路の絵と左右の店の看板",
   },
 ];
 

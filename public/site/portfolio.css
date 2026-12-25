@@ -1,68 +1,45 @@
 /* /portfolio and /en/portfolio: layout. What it shares with the rest of the site is in ink.css. */
-/* Header */
-.top { position: absolute; z-index: 5; inset: 0 0 auto; display: flex; align-items: center; gap: 28px; padding: 18px var(--gutter); font-size: 15px; font-weight: 700; }
-.top-brand { display: grid; place-items: center; width: 44px; height: 44px; margin-left: -6px; }
-.top-mark { width: 32px; }
-.top nav { display: flex; gap: 6px; margin-left: auto; }
-.top a:not(.top-brand) { display: inline-flex; align-items: center; min-height: 44px; padding: 0 12px; text-decoration: none; }
-
 /* Hero */
 .hero { padding-bottom: clamp(56px, 8vw, 110px); }
-.stage { position: relative; height: clamp(600px, 82svh, 860px); overflow: clip; overflow-clip-margin: 60px; }
-.stage-st { left: calc(var(--x) * 1%); top: calc(var(--y) * 1%); margin: calc(var(--s) * var(--u) * -0.5) 0 0 calc(var(--s) * var(--u) * -0.5); }
+.stage { position: relative; height: clamp(560px, calc(100svh - 190px), 780px); overflow: clip; overflow-clip-margin: 60px; }
 .stage-st { --u: clamp(0.62px, 100vw / 1440, 1.2px); } /* the stickers shrink with the stage */
 .lock { position: absolute; top: 52%; left: 50%; display: flex; align-items: center; gap: clamp(28px, 4vw, 64px); transform: translate(-50%, -50%); }
-.lock-mark { position: relative; flex: none; width: clamp(200px, 21vw, 310px); aspect-ratio: 324 / 302; filter: drop-shadow(8px 14px 9px rgba(0, 0, 0, 0.17)); }
+.lock-mark { position: relative; flex: none; width: clamp(180px, 18.5vw, 280px); aspect-ratio: 324 / 302; filter: drop-shadow(8px 14px 9px rgba(0, 0, 0, 0.17)); }
 .lg { width: 100%; overflow: visible; filter: url(#puff); }
-.lg path, .top-mark path, .play path { fill: var(--ink); }
+.lg path, .play path { fill: var(--ink); }
 .play { position: absolute; left: 72.8%; top: 30.5%; width: 27.8%; height: 33.1%; padding: 0; border: 0; background: none; cursor: pointer; }
 .play:disabled { cursor: default; }
 .play::before { content: ""; position: absolute; inset: -18px; } /* a bigger target than the triangle */
 .play svg { display: block; width: 100%; height: 100%; overflow: visible; filter: url(#puff); }
 .play.is-hot path { fill: var(--hot); }
-.note { position: absolute; left: 92%; top: 1%; color: var(--ink); font-size: 15px; font-weight: 700; line-height: 1; white-space: nowrap; transform: rotate(7deg); }
+.note { position: absolute; left: 82%; top: -2%; color: var(--ink); font-size: 15px; font-weight: 700; line-height: 1; white-space: nowrap; transform: rotate(7deg); }
 .note svg { position: absolute; top: 18px; left: -14px; width: 46px; overflow: visible; }
 .note path { fill: none; stroke: var(--ink); stroke-width: 3; stroke-linecap: round; stroke-linejoin: round; }
 html:not(.js) .note { display: none; }
-h1 { font-size: clamp(64px, 10.4vw, 156px); line-height: 0.92; }
+h1 { font-size: clamp(60px, 9.2vw, 140px); line-height: 0.92; }
 .intro { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.35fr); gap: 24px 64px; max-width: 1160px; margin: 0 auto; padding: 36px var(--gutter) 0; }
 .intro-who { color: var(--sub); font-size: 15px; line-height: 1.9; }
 .intro-who strong { display: block; color: var(--ink); font-size: 24px; letter-spacing: 0.08em; }
+.index { display: flex; flex-wrap: wrap; gap: 0 26px; margin-top: 18px; font-size: 15px; font-weight: 700; }
+.index a { display: inline-flex; align-items: center; gap: 9px; min-height: 44px; text-decoration: none; }
+.index a::before { content: ""; width: 11px; height: 9px; background: var(--ink); clip-path: polygon(0 0, 100% 0, 50% 100%); }
 .intro-lead { font-size: clamp(19px, 1.7vw, 24px); font-weight: 700; line-height: 1.85; }
 
-/* Works: the screen is the colour, the sticker sits on its corner. Sides and sizes change row by row. */
-.w { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 6fr); align-items: center; gap: clamp(32px, 7vw, 110px); scroll-margin-top: 40px; }
-.w + .w { margin-top: clamp(88px, 11vw, 170px); }
-.w-media { position: relative; justify-self: center; width: min(330px, 100%); }
-.w-media img { display: block; width: 100%; height: auto; border-radius: 40px; box-shadow: 14px 24px 34px rgba(0, 0, 0, 0.13); }
-.w-st { --s: 170; --r: -10; right: -84px; bottom: 44px; }
-.w:nth-of-type(even) .w-media { order: 2; }
-.w:nth-of-type(even) .w-st { --r: 9; right: auto; left: -84px; }
-.w:nth-of-type(3) .w-st { bottom: auto; top: 36px; }
-.w:nth-of-type(6) .w-st { --s: 200; bottom: auto; top: 60px; left: -110px; }
-.w.is-screen { grid-template-columns: minmax(0, 7fr) minmax(0, 5fr); }
-.w.is-screen .w-media { order: 0; width: 100%; }
-.w.is-screen .w-media img { border-radius: 22px; }
-.w.is-screen:nth-of-type(n) .w-st { --r: 9; top: -70px; bottom: auto; right: -30px; left: auto; }
-.w h3 { font-size: clamp(30px, 3.6vw, 50px); font-weight: 700; line-height: 1.25; }
-.w h3.lat { font-size: clamp(40px, 5.4vw, 76px); font-weight: 800; line-height: 1.05; }
-.w-sum { margin-top: 18px; font-size: clamp(18px, 1.5vw, 21px); font-weight: 700; line-height: 1.8; }
-.w-meta { margin: 10px 0 22px; font-size: 15px; font-weight: 700; }
-.w-meta span { margin-left: 16px; color: var(--sub); font-weight: 400; }
-.w details { margin-top: 14px; }
-.w summary { display: inline-flex; align-items: center; gap: 10px; min-height: 44px; font-weight: 700; cursor: pointer; list-style: none; }
-.w summary::-webkit-details-marker { display: none; }
-.w summary::before { content: ""; width: 12px; height: 14px; background: var(--ink); clip-path: polygon(0 0, 100% 50%, 0 100%); }
-.w details[open] summary::before { transform: rotate(90deg); }
-.w details p + p { margin-top: 1em; }
-.w details div { padding: 6px 0 4px 22px; }
-.w-links { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 20px; }
-.w-links a { display: inline-flex; align-items: center; min-height: 46px; padding: 0 22px; border-radius: 23px; background: #efefef; font-size: 15px; font-weight: 700; text-decoration: none; }
-.w-links .main { color: #fff; background: var(--ink); }
+/* Works: the rows are in ink.css. Here the text goes on: why, and how behind a triangle. */
+.p-meta b { color: var(--ink); }
+.p-meta span { margin-left: 16px; }
+.w-why { margin-top: 22px; }
+.p details { margin-top: 14px; }
+.p summary { display: inline-flex; align-items: center; gap: 10px; min-height: 44px; font-weight: 700; cursor: pointer; list-style: none; }
+.p summary::-webkit-details-marker { display: none; }
+.p summary::before { content: ""; width: 12px; height: 14px; background: var(--ink); clip-path: polygon(0 0, 100% 50%, 0 100%); }
+.p details[open] summary::before { transform: rotate(90deg); }
+.p details p + p { margin-top: 1em; }
+.p details div { padding: 6px 0 4px 22px; }
 
 /* Skills: each point inks one piece of the logo. */
 .caps { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: clamp(28px, 5vw, 80px); }
-.cap-mark { display: block; width: min(210px, 62%); margin-bottom: 26px; overflow: visible; }
+.cap-mark { display: block; width: min(150px, 50%); margin-bottom: 26px; overflow: visible; }
 .cap-mark path { fill: var(--pale); }
 .cap-mark .on { fill: var(--ink); }
 .caps h3 { margin-bottom: 8px; font-size: clamp(20px, 1.8vw, 25px); line-height: 1.5; }
@@ -76,28 +53,22 @@ h1 { font-size: clamp(64px, 10.4vw, 156px); line-height: 0.92; }
 .about { position: relative; display: grid; grid-template-columns: minmax(0, 6fr) minmax(0, 5fr); gap: clamp(40px, 7vw, 110px); }
 .about-text { font-size: clamp(18px, 1.5vw, 21px); line-height: 2.1; }
 .about-text p + p { margin-top: 1.3em; }
-.about-st-0 { --s: 150; --r: -9; right: -3%; bottom: -96px; }
-.about-st-1 { --s: 112; --r: 11; left: 34%; bottom: -84px; }
+.about-st { --s: 104; --r: 9; top: calc(-1 * clamp(88px, 10vw, 150px)); right: 6%; }
 .about-side div + div { margin-top: 18px; }
 .about-side dt { font-weight: 700; }
 .about-side dd { color: var(--sub); font-size: 16px; line-height: 1.8; }
 
-/* Contact: the business card itself. */
-
 @media (hover: hover) and (pointer: fine) {
-  .top a:not(.top-brand):hover { text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: 6px; }
-  .w-links a:hover { color: #fff; background: var(--ink); }
-  .w-links .main:hover { background: #000; }
+  .index a:hover { text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: 6px; }
   .play:hover path { fill: var(--hot); }
 }
 @media (prefers-reduced-motion: no-preference) {
   .play path { transition: fill 0.5s ease-out; }
   .play.is-hot path, .play:hover path { transition-duration: 0.12s; }
-  .w-links a { transition: background-color 0.15s ease-out, color 0.15s ease-out; }
-  .w details { interpolate-size: allow-keywords; }
-  .w details::details-content { block-size: 0; overflow: clip; opacity: 0; transition: block-size 0.2s cubic-bezier(0.3, 0, 1, 1), opacity 0.15s ease-out, content-visibility 0.2s allow-discrete; }
-  .w details[open]::details-content { block-size: auto; opacity: 1; transition: block-size 0.32s cubic-bezier(0.2, 0, 0, 1), opacity 0.25s ease-out, content-visibility 0.32s allow-discrete; }
-  .w summary::before { transition: transform 0.2s cubic-bezier(0.2, 0, 0, 1); }
+  .p details { interpolate-size: allow-keywords; }
+  .p details::details-content { block-size: 0; overflow: clip; opacity: 0; transition: block-size 0.2s cubic-bezier(0.3, 0, 1, 1), opacity 0.15s ease-out, content-visibility 0.2s allow-discrete; }
+  .p details[open]::details-content { block-size: auto; opacity: 1; transition: block-size 0.32s cubic-bezier(0.2, 0, 0, 1), opacity 0.25s ease-out, content-visibility 0.32s allow-discrete; }
+  .p summary::before { transition: transform 0.2s cubic-bezier(0.2, 0, 0, 1); }
   .js .lg .lg-bar { animation: bar-in 0.45s var(--out) backwards; }
   .js .lg .lg-base { animation: base-in 0.45s 0.05s var(--out) backwards; }
   @keyframes bar-in { from { transform: translate(-90px, 42px); opacity: 0; } }
@@ -108,27 +79,16 @@ h1 { font-size: clamp(64px, 10.4vw, 156px); line-height: 0.92; }
   .skills dd { grid-template-columns: minmax(0, 1fr); gap: 0; }
 }
 @media (max-width: 900px) {
-  .top nav { display: none; }
-  .top { gap: 4px; }
-  .top-lang { margin-left: auto; }
-  .stage { height: clamp(560px, 80svh, 700px); }
-  .stage-st { --u: clamp(0.9px, 100vw / 390, 1.35px); --s: var(--ms) !important; left: calc(var(--mx) * 1%); top: calc(var(--my) * 1%); }
-  .lock { top: 53%; flex-direction: column; gap: 26px; }
-  .lock-mark { width: 168px; }
+  .stage { height: clamp(500px, 74svh, 640px); }
+  .stage-st { --u: clamp(0.9px, 100vw / 390, 1.35px); }
+  .lock { top: 49%; flex-direction: column; gap: 24px; }
+  .lock-mark { width: 150px; }
   .note { left: 88%; top: -4%; font-size: 14px; }
-  h1 { font-size: clamp(60px, 20.5vw, 116px); text-align: center; }
-  .intro, .w, .w.is-screen, .about { grid-template-columns: minmax(0, 1fr); }
+  h1 { font-size: clamp(56px, 18.5vw, 112px); text-align: center; }
+  .intro, .about { grid-template-columns: minmax(0, 1fr); }
   .intro { padding-top: 20px; }
-  .w { gap: 34px; }
-  .w:nth-of-type(even) .w-media { order: 0; }
-  .w-media { width: min(62vw, 300px); }
-  .w-media img { border-radius: 28px; }
-  .w-st, .w:nth-of-type(6) .w-st { --s: 116; right: -56px; }
-  .w:nth-of-type(even) .w-st { left: -56px; }
-  .w.is-screen:nth-of-type(n) .w-st { top: -64px; right: -6px; left: auto; }
-  .about-st-0, .about-st-1 { --s: 104; bottom: -110px; }
-  .about-st-1 { left: auto; right: 34%; }
-  .caps { grid-template-columns: minmax(0, 1fr); gap: 48px; }
-  .cap-mark { width: 130px; margin-bottom: 18px; }
+  .about-st { --s: 76; right: 0; }
+  .caps { grid-template-columns: minmax(0, 1fr); gap: 44px; }
+  .cap-mark { width: 104px; margin-bottom: 16px; }
   .skills div { grid-template-columns: minmax(0, 1fr); gap: 0; }
 }

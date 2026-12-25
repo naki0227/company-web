@@ -33,6 +33,17 @@
   }
 
   addEventListener("click", function (e) { pressed = e.target.closest ? e.target.closest("a.bk") : null; }, true);
+  /* No view transitions between pages here: the book opens on this side, then the page loads. */
+  if (!("onpagereveal" in window) && !matchMedia("(prefers-reduced-motion: reduce)").matches) {
+    addEventListener("click", function (e) {
+      if (!pressed || e.defaultPrevented || e.button || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
+      var book = pressed;
+      e.preventDefault();
+      book.classList.add("is-going");
+      setTimeout(function () { location.href = book.href; }, 400);
+    });
+    addEventListener("pageshow", function () { [].forEach.call(document.querySelectorAll(".is-going"), function (b) { b.classList.remove("is-going"); }); });
+  }
 
   addEventListener("pageswap", function (e) {
     if (!e.viewTransition) return;
@@ -83,7 +94,15 @@
         var on = true;
         vt.finished.finally(function () { on = false; });
         /* Follows the book in case the page still scrolls or a font moves it. */
-        (function follow() { if (on) { measure(book.getBoundingClientRect()); requestAnimationFrame(follow); } })();
+        var shut = document.getAnimations().filter(function (m) { return m.effect.pseudoElement === "::view-transition-group(cover)"; })[0];
+        (function follow() {
+          if (!on) return;
+          measure(book.getBoundingClientRect());
+          /* The cover lies still for the last 58ms. Ending there, not after them: once the animation has
+             finished, Chromium draws one more frame of the book without its cover. */
+          if (shut && shut.currentTime > shut.effect.getComputedTiming().duration - 55) vt.skipTransition();
+          else requestAnimationFrame(follow);
+        })();
         return;
       }
       vt.types.delete("book");
