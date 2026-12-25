@@ -42,6 +42,7 @@ No environment variables are required.
 | `/` | English top page (`index.html` → `src/App.tsx`) |
 | `/ja` | Japanese top page (`ja.html` → same app, `lang="ja"`) |
 | `/portfolio` | Founder portfolio, static HTML from `site/profile.ts` |
+| `/portfolio-mono` | Trial look for the portfolio (`site/mono.ts`, `public/site/mono.{css,js}`): same facts, ink on white with the business-card logo. `noindex`, not in the sitemap, not linked |
 | `/blog`, `/blog/<slug>` | Blog, static HTML from `content/blog/*.md` |
 | `/blog/feed.xml`, `/sitemap.xml`, `/404` | Generated at build time |
 | `/og/*.png` | Open Graph cards for every page and post, generated at build time (`site/og.ts`) |

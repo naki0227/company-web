@@ -42,7 +42,7 @@ const STATIC_PATHS = [
   "/products/shorts-publisher-terms",
 ];
 
-function esc(value: string) {
+export function esc(value: string) {
   return value
     .replace(/&/g, "&amp;")
     .replace(/</g, "&lt;")
@@ -50,11 +50,11 @@ function esc(value: string) {
     .replace(/"/g, "&quot;");
 }
 
-function dot(date: string) {
+export function dot(date: string) {
   return date.replace(/-/g, ".");
 }
 
-function external(href: string) {
+export function external(href: string) {
   return /^https?:\/\//.test(href) ? ' target="_blank" rel="noopener noreferrer"' : "";
 }
 

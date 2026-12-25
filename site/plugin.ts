@@ -3,6 +3,7 @@ import { copy } from "../src/i18n";
 import { renderCards, type Card } from "./og";
 import { lazyCss } from "./fonts";
 import { loadPosts, type Post } from "./posts";
+import { monoPage } from "./mono";
 import { blogIndexPage, feed, notFoundPage, portfolioPage, postPage, sitemap } from "./pages";
 
 /** Every generated text file, keyed by its output path. */
@@ -10,6 +11,7 @@ function pages(posts: Post[]) {
   const files = new Map<string, string>([
     ["portfolio.html", portfolioPage(posts)],
     ["en/portfolio.html", portfolioPage(posts, "en")],
+    ["portfolio-mono.html", monoPage(posts)],
     ["blog.html", blogIndexPage(posts)],
     ["404.html", notFoundPage(posts)],
     ["blog/feed.xml", feed(posts.filter((p) => !p.draft))],
