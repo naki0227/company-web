@@ -105,7 +105,7 @@
       var dx = px - (r.left + r.width * 0.87), dy = py - (r.top + r.height * 0.47), len = Math.hypot(dx, dy) || 1, near = Math.min(1, len / 160);
       tri.x.to = (dx / len) * (dx < 0 ? 4 : 9) * near;
       tri.y.to = (dy / len) * 9 * near;
-      tri.a.to = Math.max(-26, Math.min(26, Math.atan2(dy, Math.abs(dx)) / rad)) * near; /* behind it, it only tips up or down: the mark never faces backwards */
+      tri.a.to = Math.max(-14, Math.min(14, Math.atan2(dy, Math.abs(dx)) / rad)) * near; /* behind it, it only tips up or down: the mark never faces backwards */
     }
     stickers.forEach(function (o) {
       if (o.busy) return;
