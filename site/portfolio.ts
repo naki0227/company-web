@@ -62,8 +62,8 @@ const sticker = (id: StickerId, className: string) => html(createElement(Sticker
 
 /** Home of each sticker on the stage: x%, y%, size, tilt — then the same for a phone. */
 const HOMES: Partial<Record<StickerId, string>> = {
-  study: "--x:15;--y:25;--s:172;--r:-9;--mx:16;--my:15;--ms:92",
-  career: "--x:41;--y:13.5;--s:126;--r:7;--mx:48;--my:9;--ms:74",
+  study: "--x:15;--y:25;--s:172;--r:-9;--mx:16;--my:18;--ms:88",
+  career: "--x:41;--y:13.5;--s:126;--r:7;--mx:44;--my:15.5;--ms:74",
   map: "--x:82;--y:21;--s:150;--r:-6;--mx:86;--my:18;--ms:84",
   sound: "--x:9;--y:64;--s:124;--r:8;--mx:11;--my:46;--ms:68",
   kana: "--x:91;--y:62;--s:160;--r:9;--mx:88;--my:48;--ms:80",
