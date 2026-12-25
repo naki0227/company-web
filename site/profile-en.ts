@@ -161,8 +161,16 @@ export const aboutEn = [
 ];
 
 export const jobsEn: Jobs = {
-  long: [],
-  short: [],
+  long: [
+    { name: "C Channel", when: "Since March 2026; back in December and working there now", text: "Building web features in TypeScript and React." },
+    { name: "Money Forward", when: "April — November 2026", text: "Built APIs in Go for accounting products. I learned to look into the purpose and the surrounding tests first, and to trace what a change affects." },
+  ],
+  short: [
+    { name: "DMM GUILD", when: "September 2026, about two weeks", text: "Read the code of a running service and learned to improve it in small steps instead of large changes." },
+    { name: "PLAY", when: "August 2026, three days", text: "Designed and built a video-delivery platform as a team, and saw why cost and failure need estimating first." },
+    { name: "Cybozu", when: "August 2026", text: "The Platform Engineering course: what an app runs on, and the way from build to deployment and monitoring." },
+    { name: "Works Human Intelligence", when: "June 2026, four days", text: "Analysed how companies can keep track of people's skills, and worked out the requirements." },
+  ],
   contract: [],
 };
 

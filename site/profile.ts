@@ -199,8 +199,16 @@ export type Jobs = {
 };
 
 export const jobs: Jobs = {
-  long: [],
-  short: [],
+  long: [
+    { name: "C Channel", when: "2026.03 から。12 月に復帰し、現在も勤務", text: "TypeScript と React で Web の機能を開発しています。" },
+    { name: "マネーフォワード", when: "2026.04 — 2026.11", text: "会計関連プロダクトの API を Go で開発しました。書く前に目的と周りのテストを調べ、変更の影響を追う進め方が身につきました。" },
+  ],
+  short: [
+    { name: "DMM GUILD", when: "2026.09・約 2 週間", text: "動いているサービスのコードを読み、大きく変えずに少しずつ直す進め方を学びました。" },
+    { name: "PLAY", when: "2026.08・3 日間", text: "動画配信の基盤をチームで設計、開発しました。費用と障害を先に見積もる大切さを知りました。" },
+    { name: "サイボウズ", when: "2026.08", text: "Platform Engineering のコースで、アプリを動かす基盤と、ビルドからデプロイ、監視までの流れを学びました。" },
+    { name: "Works Human Intelligence", when: "2026.06・4 日間", text: "人材のスキルをどう把握するかをテーマに、課題の分析と要件の整理をしました。" },
+  ],
   contract: [],
 };
 
