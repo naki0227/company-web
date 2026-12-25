@@ -29,7 +29,7 @@ const TEXT = {
     },
     about: {
       title: "Enludus について",
-      lead: "ワクワクをつくるための、個人の屋号です。",
+      lead: copy.ja.company.lead,
       description: "Enludus は長瀬唯楓が個人で運営するソフトウェアの屋号です。名前の由来、いつも決めていること、運営者情報。",
     },
     contact: {
@@ -44,7 +44,7 @@ const TEXT = {
       { id: "preplay", sticker: "party", kind: "play", name: "Preplay", headline: "道具も準備もいらない遊びを、その場に合わせて選ぶ。", meta: "iPhone・iPad（iOS 15 以降）。無料。", links: [{ label: "App Store", href: `${STORE}/id6758872014` }, { label: "プライバシーポリシー", href: "/products/preplay-privacy" }] },
     ] as Small[],
     name: ["名前とロゴ", "Enlightenment（啓蒙）と、ラテン語で「遊び」を意味する Ludus を合わせました。ロゴは、開いた本と再生の三角です。"],
-    maker: ["つくっている人", person.lead],
+    maker: [copy.ja.company.maker, person.lead],
     facts: [
       "運営者情報",
       [
@@ -70,7 +70,7 @@ const TEXT = {
     },
     about: {
       title: "About Enludus",
-      lead: "One person's trade name, for making things to get excited about.",
+      lead: copy.en.company.lead,
       description: "Enludus is the trade name under which Ibuki Nagase makes and runs software. Where the name comes from, what is always decided the same way, and who runs it.",
     },
     contact: {
@@ -85,7 +85,7 @@ const TEXT = {
       { id: "preplay", sticker: "party", kind: "play", name: "Preplay", headline: "Picks a game for right here, with nothing to bring or prepare.", meta: "iOS 15+, iPhone and iPad. Free. In Japanese.", links: [{ label: "App Store", href: `${STORE}/id6758872014` }, { label: "Privacy", href: "/products/preplay-privacy" }] },
     ] as Small[],
     name: ["Name and logo", "Enlightenment, and Ludus, the Latin word for play. The logo is an open book with a play button."],
-    maker: ["Who makes it", personEn.lead],
+    maker: [copy.en.company.maker, personEn.lead],
     facts: [
       "Details",
       [

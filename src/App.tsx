@@ -114,7 +114,7 @@ function Journal() {
   );
 }
 
-/** What is always decided the same way, in three lines. The reasons are on /about. */
+/** What Enludus is, what is always decided the same way, then who makes it. The reasons are on /about. */
 function Company() {
   const t = useCopy();
   const lang = useLang();
@@ -122,8 +122,9 @@ function Company() {
     <section className="sec" id="company" aria-labelledby="h-company">
       <Heading id="h-company">{t.company.label}</Heading>
       <div className="company">
-        <BookLink href={ROUTES.portfolio[lang]} theme="t-card" title="Ibuki Nagase" label={SHELL[lang].portfolio} />
         <div>
+          <p>{t.company.lead}</p>
+          <h3>{t.decisions.label}</h3>
           <ul>
             {t.decisions.items.map((d) => (
               <li key={d.title}>{d.title}</li>
@@ -132,6 +133,10 @@ function Company() {
           <a className="pill" href={ROUTES.about[lang]}>
             {t.company.more}
           </a>
+        </div>
+        <div>
+          <h3>{t.company.maker}</h3>
+          <BookLink href={ROUTES.portfolio[lang]} theme="t-card" title="Ibuki Nagase" label={SHELL[lang].portfolio} />
         </div>
       </div>
     </section>
