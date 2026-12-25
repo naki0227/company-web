@@ -155,8 +155,7 @@ const en = {
   company: {
     label: "About Enludus",
     lead: "One person's trade name, for making things to get excited about.",
-    maker: "Who makes it",
-    more: "The reasons, and the name",
+    more: "Name and reasons",
   },
   facts: {
     label: "Business details",
@@ -269,8 +268,7 @@ const ja: Copy = {
   company: {
     label: "Enludus について",
     lead: "ワクワクをつくるための、個人の屋号です。",
-    maker: "つくっている人",
-    more: "理由と名前の由来を読む",
+    more: "理由と名前の由来",
   },
   facts: {
     label: "運営者情報",

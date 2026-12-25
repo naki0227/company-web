@@ -8,11 +8,10 @@ import { copy, ROUTES, SHELL, type Lang } from "../src/i18n";
 import { breakable, latin } from "../src/look";
 import { PRODUCTS } from "../src/products";
 import type { StickerId } from "../src/sticker-list";
-import { BookLink, BusinessCard, Mark, Sticker } from "../src/stickers";
+import { BusinessCard, Mark, Sticker } from "../src/stickers";
 import type { Card } from "./og";
 import { layout } from "./pages";
 import { person } from "./profile";
-import { personEn } from "./profile-en";
 import { html } from "./shell";
 
 type Key = "products" | "about" | "contact";
@@ -44,7 +43,6 @@ const TEXT = {
       { id: "preplay", sticker: "party", kind: "play", name: "Preplay", headline: "道具も準備もいらない遊びを、その場に合わせて選ぶ。", meta: "iPhone・iPad（iOS 15 以降）。無料。", links: [{ label: "App Store", href: `${STORE}/id6758872014` }, { label: "プライバシーポリシー", href: "/products/preplay-privacy" }] },
     ] as Small[],
     name: ["名前とロゴ", "Enlightenment（啓蒙）と、ラテン語で「遊び」を意味する Ludus を合わせました。ロゴは、開いた本と再生の三角です。"],
-    maker: [copy.ja.company.maker, person.lead],
     mails: [
       { title: "製品のこと", text: "使い方の質問や、不具合の報告。製品名、端末と OS のバージョン、何をしたときに起きたかを書いてもらえると、早く調べられます。", subject: "製品について", body: "製品名：\n端末と OS のバージョン：\n何をしたときに、どうなったか：\n" },
       { title: "お仕事の相談", text: "Web・iOS・バックエンドの開発をお受けします。まだ形が決まっていない段階でも大丈夫です。", subject: "お仕事の相談", body: "" },
@@ -76,7 +74,6 @@ const TEXT = {
       { id: "preplay", sticker: "party", kind: "play", name: "Preplay", headline: "Picks a game for right here, with nothing to bring or prepare.", meta: "iOS 15+, iPhone and iPad. Free. In Japanese.", links: [{ label: "App Store", href: `${STORE}/id6758872014` }, { label: "Privacy", href: "/products/preplay-privacy" }] },
     ] as Small[],
     name: ["Name and logo", "Enlightenment, and Ludus, the Latin word for play. The logo is an open book with a play button."],
-    maker: [copy.en.company.maker, personEn.lead],
     mails: [
       { title: "A product", text: "Questions and bug reports. The product, your device and OS version, and what you were doing when it happened help me find it sooner.", subject: "About a product", body: "Product:\nDevice and OS version:\nWhat I did, and what happened:\n" },
       { title: "Work", text: "I take on web, iOS and backend development. It is fine if the idea has no fixed shape yet.", subject: "Work", body: "" },
@@ -197,7 +194,6 @@ function aboutPage(lang: Lang) {
   const items = [
     { id: "name", text: t.name[0] },
     { id: "ways", text: decisions.label },
-    { id: "maker", text: t.maker[0] },
     { id: "facts", text: facts.label },
   ];
   return page(
@@ -226,13 +222,6 @@ function aboutPage(lang: Lang) {
             </li>
           ))}
         </ol>
-      </section>
-      <section className="sec" id="maker" aria-labelledby="h-maker">
-        <Heading id="h-maker">{t.maker[0]}</Heading>
-        <div className="maker">
-          <BookLink href={ROUTES.portfolio[lang]} theme="t-card" title="Ibuki Nagase" label={SHELL[lang].portfolio} />
-          <p>{t.maker[1]}</p>
-        </div>
       </section>
       <Facts lang={lang} />
     </>,

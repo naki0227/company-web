@@ -5,7 +5,7 @@ import type { ReactNode } from "react";
 import { copy, ROUTES, SHELL, type Lang } from "./i18n";
 import { breakable, latin } from "./look";
 import { bookOf, fanOf, type ProductId } from "./products";
-import { Shelf } from "./stickers";
+import { BookLink, Shelf } from "./stickers";
 
 export type Link = { label: string; href: string };
 
@@ -20,20 +20,23 @@ export function Heading({ id, children }: { id: string; children: string }) {
   );
 }
 
-/** Who runs Enludus: on the top and on /about. */
+/** Who runs Enludus, and the book about them: on the top and on /about. */
 export function Facts({ lang }: { lang: Lang }) {
   const { label, rows } = copy[lang].facts;
   return (
     <section className="sec" id="facts" aria-labelledby="h-facts">
       <Heading id="h-facts">{label}</Heading>
-      <dl className="facts">
-        {rows.map(({ name, value }) => (
-          <div key={name}>
-            <dt>{name}</dt>
-            <dd>{value.includes("@") ? <a href={ROUTES.contact[lang]}>{value}</a> : value}</dd>
-          </div>
-        ))}
-      </dl>
+      <div className="beside">
+        <dl className="facts">
+          {rows.map(({ name, value }) => (
+            <div key={name}>
+              <dt>{name}</dt>
+              <dd>{value.includes("@") ? <a href={ROUTES.contact[lang]}>{value}</a> : value}</dd>
+            </div>
+          ))}
+        </dl>
+        <BookLink href={ROUTES.portfolio[lang]} theme="t-card" title="Ibuki Nagase" label={SHELL[lang].portfolio} />
+      </div>
     </section>
   );
 }

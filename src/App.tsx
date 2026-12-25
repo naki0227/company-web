@@ -2,7 +2,7 @@ import { useEffect, useState } from "react";
 import latestPosts from "virtual:latest-posts";
 import { Facts, Heading, PostList, ProductRow } from "./blocks";
 import { LangContext, useCopy, useLang } from "./copy-context";
-import { ROUTES, SHELL, type Lang } from "./i18n";
+import { ROUTES, type Lang } from "./i18n";
 import { breakable, homeStyle, latin } from "./look";
 import { bookOf, fanOf, PRODUCTS, type ProductId } from "./products";
 import { SiteFooter, SiteHeader } from "./shell";
@@ -114,14 +114,14 @@ function Journal() {
   );
 }
 
-/** What Enludus is, what is always decided the same way, then who makes it. The reasons are on /about. */
+/** What Enludus is, what is always decided the same way, then the book of /about, with the reasons in it. */
 function Company() {
   const t = useCopy();
   const lang = useLang();
   return (
     <section className="sec" id="company" aria-labelledby="h-company">
       <Heading id="h-company">{t.company.label}</Heading>
-      <div className="company">
+      <div className="company beside">
         <div>
           <p>{t.company.lead}</p>
           <h3>{t.decisions.label}</h3>
@@ -130,14 +130,8 @@ function Company() {
               <li key={d.title}>{d.title}</li>
             ))}
           </ul>
-          <a className="pill" href={ROUTES.about[lang]}>
-            {t.company.more}
-          </a>
         </div>
-        <div>
-          <h3>{t.company.maker}</h3>
-          <BookLink href={ROUTES.portfolio[lang]} theme="t-card" title="Ibuki Nagase" label={SHELL[lang].portfolio} />
-        </div>
+        <BookLink href={ROUTES.about[lang]} theme="t-paper" title="Enludus" label={t.company.more} />
       </div>
     </section>
   );
