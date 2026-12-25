@@ -24,8 +24,8 @@ function pages(posts: Post[]) {
 function cards(posts: Post[]): Card[] {
   const dot = (date: string) => date.replace(/-/g, ".");
   return [
-    { file: "og/home.png", kicker: "INDEPENDENT SOFTWARE", title: "Everyday tools, and a little play." },
-    { file: "og/ja.png", kicker: "個人でつくるソフトウェア", title: "毎日の道具と、遊びをつくる。" },
+    { file: "og/home.png", kicker: "INDEPENDENT SOFTWARE", title: "Things to get excited about." },
+    { file: "og/ja.png", kicker: "個人でつくるソフトウェア", title: "ワクワクをつくる。" },
     { file: "og/portfolio.png", kicker: "PORTFOLIO", title: "Ibuki Nagase", variant: "name" },
     { file: "og/blog.png", kicker: "BLOG", title: "つくっているもの、学んだこと、考えたことの記録。" },
     ...posts.map((p) => ({ file: `og/blog/${p.slug}.png`, kicker: `BLOG — ${dot(p.date)}`, title: p.title })),

@@ -87,7 +87,7 @@ function nameCard(card: Card): Node {
 function tree(card: Card): Node {
   if (card.variant === "name") return nameCard(card);
   const latin = /^[\x20-\x7e]+$/.test(card.title);
-  const size = card.title.length > 44 ? 52 : card.title.length > 26 ? 60 : 78;
+  const size = card.title.length > 44 ? 52 : card.title.length > 26 ? 60 : card.title.length > 12 ? 78 : 118;
   return h("div", { width: W, height: H, display: "flex", flexDirection: "column", justifyContent: "space-between", padding: "62px 76px 58px", background: GROUND, color: INK }, [
     h("div", { display: "flex", fontFamily: "Montserrat, Noto Sans JP", fontWeight: latin ? 800 : 700, fontSize: 26 }, card.kicker),
     h(

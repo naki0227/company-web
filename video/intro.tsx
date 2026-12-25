@@ -51,7 +51,7 @@ export default renderToStaticMarkup(
     <div id="ring">{RING.map((id) => <Sticker key={id} id={id} className="ring-st" />)}</div>
     <div id="logo"><Piece k="bar" /><Piece k="base" /><Piece k="play" /></div>
     <div id="name"><p>{letters("Ibuki")}</p><p>{letters("Nagase")}</p><span>長瀬 唯楓</span></div>
-    <div id="say"><p>{letters("「これ、本当はもっと楽なはず」")}</p><p>{letters("を、アプリにする。")}</p></div>
+    <div id="say"><p>{letters("ワクワクを")}</p><p>{letters("つくる。")}</p></div>
     <div id="book">
       <div className="leaf" id="back"><div className="face a cover" /></div>
       {BOOKS.map((_, i) => (

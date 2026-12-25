@@ -79,7 +79,7 @@
     const wind = at(t, T.burst - 0.22, 0.22), pop = t - T.burst, suck = at(t, T.back, 0.5);
     const hot = clamp(at(t, T.burst - 0.2, 0.18)) * (1 - at(t, T.logo + 1.0, 0.4));
     const fly = inOut(at(t, T.logo - 0.05, 0.62)), [px, py] = home("play");
-    let s = 1.75 - 0.3 * Math.sin(wind * Math.PI * 0.5) * (pop < 0 ? 1 : 0) + (pop > 0 ? (spring(pop, 3, 7) - 1) * -0.12 * Math.exp(-pop) : 0);
+    let s = 1.75 - 0.3 * Math.sin(wind * Math.PI * 0.5) * (pop <= 0 ? 1 : 0) + (pop > 0 ? (spring(pop, 3, 7) - 1) * -0.12 * Math.exp(-pop) : 0);
     if (pop > 0) s = 1.45 + 0.3 * spring(pop, 2.6, 6);
     s += 0.18 * Math.sin(Math.PI * at(t, T.back + 0.35, 0.3));
     piece("play", mix(0, px, fly), mix(y, py, fly) - Math.sin(fly * Math.PI) * 170, mix(s, 1, fly), {
@@ -116,8 +116,13 @@
     const say = $("#say"), gone = into(at(t, T.book - 0.35, 0.45));
     say.style.visibility = t > T.say && t < T.book + 0.15 ? "" : "hidden";
     say.style.transform = `translateY(${gone * -900}px)`;
-    drop($$("#say p:first-child i"), t, T.say, 0.05, 0.25);
-    drop($$("#say p:last-child i"), t, T.say + 1.15, 0.05, 0.25);
+    drop($$("#say p:first-child i"), t, T.say, 0.07, 0.5);
+    drop($$("#say p:last-child i"), t, T.say + 0.88, 0.07, 0.4);
+    /* The four letters of "wakuwaku" cannot sit still. */
+    $$("#say p:first-child i").slice(0, 4).forEach((el, i) => {
+      const u = t - T.say - 0.85 - i * 0.09;
+      if (u > 0) el.style.transform = `translateY(${-46 * Math.abs(Math.sin(u * 7.2)) * Math.exp(-0.35 * u)}px) rotate(${7 * Math.sin(u * 7.2) * (i % 2 ? 1 : -1)}deg)`;
+    });
 
     /* ---- the book ---- */
     const book = $("#book"), come = spring(t - T.book, 1.15, 5.6), shut = inOut(at(t, T.shut, 0.95)), open = inOut(at(t, T.open, 0.8));
@@ -151,18 +156,18 @@
     /* ---- the triangle leads the sentence in, then jumps into the logo on the cover ---- */
     const jump = inOut(at(t, T.book + 0.12, 0.55));
     if (t > T.say - 0.05 && jump < 1) {
-      /* Just ahead of the letter that is landing: every letter takes 0.05 s. */
+      /* Just ahead of the letter that is landing: every letter takes 0.07 s. */
       const lead = (l, from) => {
-        const u = Math.max(0, (t - from) / 0.05 + 1.2), i = Math.min(l.length - 1, Math.floor(u));
-        return [mix(i ? l[i - 1][0] : l[0][0] - 116, l[i][0], clamp(u - i)) + 62, l[i][1]];
+        const u = Math.max(0, (t - from) / 0.07 + 1.2), i = Math.min(l.length - 1, Math.floor(u));
+        return [mix(i ? l[i - 1][0] : l[0][0] - 206, l[i][0], clamp(u - i)) + 84, l[i][1]];
       };
-      const A = lead(lines[0], T.say), B = lead(lines[1], T.say + 1.15), hop = inOut(at(t, T.say + 0.8, 0.36));
+      const A = lead(lines[0], T.say), B = lead(lines[1], T.say + 0.88), hop = inOut(at(t, T.say + 0.5, 0.36));
       const to = $("#c-play").getBoundingClientRect(), up = Math.sin(hop * Math.PI), over = Math.sin(jump * Math.PI);
       const x = mix(mix(A[0], B[0], hop), to.left + to.width * 0.47, jump), y = mix(mix(A[1], B[1], hop) - up * 130, to.top + to.height / 2, jump) - over * 260;
       $("#logo").style.visibility = "";
       $("#logo").style.transform = "none";
       $("#logo").style.zIndex = 5;
-      piece("play", x, y, mix(0.5 * out(at(t, T.say - 0.05, 0.3)), to.width / (0.278 * 620), jump), { c: col(HOT, WHITE, at(jump, 0.8, 0.2)), rz: up * 60, ry: jump * 360, h: over * 2 + up });
+      piece("play", x, y, mix(0.8 * out(at(t, T.say - 0.05, 0.3)), to.width / (0.278 * 620), jump), { c: col(HOT, WHITE, at(jump, 0.8, 0.2)), rz: up * 60, ry: jump * 360, h: over * 2 + up });
       $("#bar").style.visibility = $("#base").style.visibility = "hidden";
     } else if (t > T.say) $("#logo").style.visibility = $("#play").style.visibility = "hidden";
     $("#c-play").style.opacity = t > T.book && jump < 1 ? 0 : 1;

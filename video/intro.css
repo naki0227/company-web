@@ -16,7 +16,7 @@ body > * { position: absolute; }
 #name p { margin: 0; white-space: nowrap; }
 #name span { display: block; margin: 42px 0 0 12px; font: 700 50px/1.2 var(--jp); letter-spacing: .12em; }
 #name i, #say i { display: inline-block; font-style: normal; will-change: transform; }
-#say { left: 0; top: 356px; width: 1920px; font: 700 116px/1.6 var(--jp); text-align: center; white-space: nowrap; }
+#say { left: 0; top: 232px; width: 1920px; font: 700 226px/1.36 var(--jp); text-align: center; white-space: nowrap; }
 #say p { margin: 0; letter-spacing: -.02em; }
 #book { left: 960px; top: 110px; width: 680px; height: 860px; perspective: 3000px; perspective-origin: 0 50%; transform-origin: 0 50%; }
 .leaf { position: absolute; inset: 0; transform-origin: 0 50%; transform-style: preserve-3d; }

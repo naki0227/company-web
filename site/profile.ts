@@ -6,7 +6,7 @@ export const person = {
   role: "Enludus 代表 / ソフトウェアエンジニア",
   /** One entry per line in the hero. */
   school: ["大阪電気通信大学 総合情報学部", "デジタルゲーム学科・2028年3月 卒業予定"],
-  lead: "「これ、本当はもっと楽なはず」と感じたことを、アプリや Web サービスにしています。軸はバックエンドで、Web・iOS・AI も使います。",
+  lead: "つくりたいのは、ワクワクです。しんどいことを楽にするアプリも、それをもっと楽しくする道具も、ゲームも、そこから考えています。軸はバックエンドで、Web・iOS・AI も使います。",
   email: "contact@enludus.com",
   links: [
     { label: "GitHub", href: "https://github.com/naki0227" },

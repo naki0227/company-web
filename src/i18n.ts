@@ -41,8 +41,8 @@ const en = {
     contact: "Contact",
   },
   hero: {
-    title: "Everyday tools, and a little play.",
-    lead: "When something feels like it should be easier, Enludus turns it into an app or a web service. There are small games too, for the breaks in between.",
+    title: "Things to get excited about.",
+    lead: "That is what Enludus makes. Sometimes it is an app that takes the strain out of something tiring, or makes it more fun to do. Sometimes it is simply a game.",
   },
   products: {
     label: "Products",
@@ -227,8 +227,8 @@ const ja: Copy = {
     contact: "お問い合わせ",
   },
   hero: {
-    title: "毎日の道具と、遊びをつくる。",
-    lead: "「これ、本当はもっと楽なはず」と感じたことを、アプリや Web サービスにしています。合間に遊べる小さなゲームもあります。",
+    title: "ワクワクを\nつくる。",
+    lead: "しんどいことが楽になったり、もっと楽しくなったり、ただ夢中で遊べたり。形はアプリでもゲームでも、つくりたいのはワクワクです。",
   },
   products: {
     label: "製品",
