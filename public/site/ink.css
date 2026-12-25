@@ -167,6 +167,15 @@ button { font: inherit; color: inherit; }
   .toc details[open] summary::after { transform: rotate(90deg); }
 }
 
+/* Who runs Enludus */
+.facts div { display: grid; grid-template-columns: clamp(8em, 18vw, 240px) minmax(0, 1fr); gap: 20px; }
+.facts div + div { margin-top: 16px; }
+.facts dt { font-weight: 700; }
+.facts a { font-weight: 700; text-underline-offset: 5px; }
+@media (max-width: 600px) {
+  .facts div { grid-template-columns: minmax(0, 1fr); gap: 0; }
+}
+
 /* A short list of posts: the logo's triangle points at the row under the pointer. */
 .news li { position: relative; }
 .news li::before { content: ""; position: absolute; top: 9px; left: -30px; width: 15px; height: 17px; background: var(--hot); clip-path: polygon(0 0, 100% 50%, 0 100%); opacity: 0; }

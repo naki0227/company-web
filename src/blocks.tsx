@@ -1,8 +1,8 @@
 /** @jsxRuntime automatic */
 /** @jsxImportSource react */
-// Blocks that the company top and the portfolio both have. Styles: public/site/ink.css.
+// Blocks that more than one page has. Styles: public/site/ink.css.
 import type { ReactNode } from "react";
-import { SHELL, type Lang } from "./i18n";
+import { copy, ROUTES, SHELL, type Lang } from "./i18n";
 import { breakable, latin } from "./look";
 import { bookOf, fanOf, type ProductId } from "./products";
 import { Shelf } from "./stickers";
@@ -17,6 +17,24 @@ export function Heading({ id, children }: { id: string; children: string }) {
     <h2 id={id} className={latin(children)} data-letters="">
       {children}
     </h2>
+  );
+}
+
+/** Who runs Enludus: on the top and on /about. */
+export function Facts({ lang }: { lang: Lang }) {
+  const { label, rows } = copy[lang].facts;
+  return (
+    <section className="sec" id="facts" aria-labelledby="h-facts">
+      <Heading id="h-facts">{label}</Heading>
+      <dl className="facts">
+        {rows.map(({ name, value }) => (
+          <div key={name}>
+            <dt>{name}</dt>
+            <dd>{value.includes("@") ? <a href={ROUTES.contact[lang]}>{value}</a> : value}</dd>
+          </div>
+        ))}
+      </dl>
+    </section>
   );
 }
 

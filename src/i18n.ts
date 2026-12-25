@@ -156,7 +156,16 @@ const en = {
     label: "About Enludus",
     lead: "One person's trade name, for making things to get excited about.",
     maker: "Who makes it",
-    more: "The reasons, and who runs it",
+    more: "The reasons, and the name",
+  },
+  facts: {
+    label: "Business details",
+    rows: [
+      { name: "Name", value: "Enludus (trade name)" },
+      { name: "Run by", value: "Ibuki Nagase, sole proprietor" },
+      { name: "Work", value: "Planning, building and running iOS apps and web services" },
+      { name: "Contact", value: "contact@enludus.com" },
+    ],
   },
   contact: {
     label: "Contact",
@@ -261,7 +270,16 @@ const ja: Copy = {
     label: "Enludus について",
     lead: "ワクワクをつくるための、個人の屋号です。",
     maker: "つくっている人",
-    more: "理由と運営者情報を見る",
+    more: "理由と名前の由来を読む",
+  },
+  facts: {
+    label: "運営者情報",
+    rows: [
+      { name: "屋号", value: "Enludus" },
+      { name: "運営", value: "長瀬 唯楓（個人事業主）" },
+      { name: "事業内容", value: "iOS アプリ・Web サービスの企画、開発、運営" },
+      { name: "連絡先", value: "contact@enludus.com" },
+    ],
   },
   contact: {
     label: "お問い合わせ",

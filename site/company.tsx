@@ -3,7 +3,7 @@
 // /products, /about and /contact, in both languages. Names, headlines and links of the products are
 // the top's (src/i18n.ts); what only these pages say is here. Layout: public/site/company.css.
 import type { ReactNode } from "react";
-import { Heading, PageIndex, ProductRow, ToToc } from "../src/blocks";
+import { Facts, Heading, PageIndex, ProductRow, ToToc } from "../src/blocks";
 import { copy, ROUTES, SHELL, type Lang } from "../src/i18n";
 import { breakable, latin } from "../src/look";
 import { PRODUCTS } from "../src/products";
@@ -45,15 +45,6 @@ const TEXT = {
     ] as Small[],
     name: ["名前とロゴ", "Enlightenment（啓蒙）と、ラテン語で「遊び」を意味する Ludus を合わせました。ロゴは、開いた本と再生の三角です。"],
     maker: [copy.ja.company.maker, person.lead],
-    facts: [
-      "運営者情報",
-      [
-        ["屋号", "Enludus"],
-        ["運営", "長瀬 唯楓（個人事業主）"],
-        ["事業内容", "iOS アプリ・Web サービスの企画、開発、運営"],
-        ["連絡先", person.email],
-      ],
-    ],
     mails: [
       { title: "製品のこと", text: "使い方の質問や、不具合の報告。製品名、端末と OS のバージョン、何をしたときに起きたかを書いてもらえると、早く調べられます。", subject: "製品について", body: "製品名：\n端末と OS のバージョン：\n何をしたときに、どうなったか：\n" },
       { title: "お仕事の相談", text: "Web・iOS・バックエンドの開発をお受けします。まだ形が決まっていない段階でも大丈夫です。", subject: "お仕事の相談", body: "" },
@@ -86,15 +77,6 @@ const TEXT = {
     ] as Small[],
     name: ["Name and logo", "Enlightenment, and Ludus, the Latin word for play. The logo is an open book with a play button."],
     maker: [copy.en.company.maker, personEn.lead],
-    facts: [
-      "Details",
-      [
-        ["Name", "Enludus (trade name)"],
-        ["Run by", "Ibuki Nagase, sole proprietor"],
-        ["Work", "Planning, building and running iOS apps and web services"],
-        ["Contact", person.email],
-      ],
-    ],
     mails: [
       { title: "A product", text: "Questions and bug reports. The product, your device and OS version, and what you were doing when it happened help me find it sooner.", subject: "About a product", body: "Product:\nDevice and OS version:\nWhat I did, and what happened:\n" },
       { title: "Work", text: "I take on web, iOS and backend development. It is fine if the idea has no fixed shape yet.", subject: "Work", body: "" },
@@ -211,13 +193,12 @@ const WAYS: StickerId[] = ["camera", "window", "handoff"];
 
 function aboutPage(lang: Lang) {
   const t = TEXT[lang];
-  const { decisions } = copy[lang];
-  const [facts, rows] = t.facts;
+  const { decisions, facts } = copy[lang];
   const items = [
     { id: "name", text: t.name[0] },
     { id: "ways", text: decisions.label },
     { id: "maker", text: t.maker[0] },
-    { id: "facts", text: facts },
+    { id: "facts", text: facts.label },
   ];
   return page(
     "about",
@@ -253,17 +234,7 @@ function aboutPage(lang: Lang) {
           <p>{t.maker[1]}</p>
         </div>
       </section>
-      <section className="sec" id="facts" aria-labelledby="h-facts">
-        <Heading id="h-facts">{facts}</Heading>
-        <dl className="facts">
-          {rows.map(([k, v]) => (
-            <div key={k}>
-              <dt>{k}</dt>
-              <dd>{v === person.email ? <a href={ROUTES.contact[lang]}>{v}</a> : v}</dd>
-            </div>
-          ))}
-        </dl>
-      </section>
+      <Facts lang={lang} />
     </>,
     { index: <PageIndex items={items} lang={lang} />, stickers: WAYS },
   );

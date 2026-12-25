@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 import latestPosts from "virtual:latest-posts";
-import { Heading, PostList, ProductRow } from "./blocks";
+import { Facts, Heading, PostList, ProductRow } from "./blocks";
 import { LangContext, useCopy, useLang } from "./copy-context";
 import { ROUTES, SHELL, type Lang } from "./i18n";
 import { breakable, homeStyle, latin } from "./look";
@@ -165,6 +165,7 @@ export default function App({ lang }: { lang: Lang }) {
         <Products />
         <Journal />
         <Company />
+        <Facts lang={lang} />
         <Contact />
       </main>
       <SiteFooter lang={lang} page="home" />
