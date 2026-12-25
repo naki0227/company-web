@@ -23,6 +23,7 @@ const COPY = {
     nav: ["つくったもの", "書いたもの", "できること", "仕事とインターン", "わたしについて", "お問い合わせ"],
     jobs: { long: "長期インターン", short: "短期インターン", contract: "業務委託" },
     open: ["募集中です", "Web・iOS・バックエンドの開発をお受けします。まだ形が決まっていない段階でも、ご相談ください。", "相談する"],
+    post: "Zenn の記事を読む",
     play: ["つくったものを飛ばす", "おしてみて"],
     more: ["つくり方", "つくり方と、学んだこと"],
     postsNote: "",
@@ -35,6 +36,7 @@ const COPY = {
     nav: ["Work", "Writing", "What I do", "Experience", "About", "Contact"],
     jobs: { long: "Internships", short: "Short internships", contract: "Contract work" },
     open: ["Open to work", "I take on web, iOS and backend development. It is fine if the idea has no fixed shape yet.", "Talk to me"],
+    post: "Read my post on Zenn (Japanese)",
     play: ["Scatter my work", "press me"],
     more: ["How I built it", "How I built it, and what I learned"],
     postsNote: "The blog is written in Japanese.",
@@ -67,14 +69,14 @@ function workRow(w: Work, lang: Lang, at: number) {
 }
 
 /** A term and what belongs to it: a name in bold and a line about it, once or several times. */
-const row = (term: string, items: (readonly [name: string, text: string, more?: string])[]) =>
-  `<div><dt>${esc(term)}</dt>${items.map(([name, text, more = ""]) => `<dd><strong>${esc(name)}</strong><span>${esc(text)}${more}</span></dd>`).join("")}</div>`;
+const row = (term: string, items: (readonly [name: string, text: string, more?: string, award?: string])[]) =>
+  `<div><dt>${esc(term)}</dt>${items.map(([name, text, more = "", award]) => `<dd><strong>${esc(name)}</strong><span>${award ? `<b>${esc(award)}</b>` : ""}${esc(text)}${more}</span></dd>`).join("")}</div>`;
 
 function jobRows(jobs: Jobs, lang: Lang) {
-  const { jobs: names, open } = COPY[lang];
+  const { jobs: names, open, post } = COPY[lang];
   return (["long", "short", "contract"] as const)
     .map((k) => {
-      if (jobs[k].length) return row(names[k], jobs[k].map((j) => [j.name, j.text, `<small>${esc(j.when)}</small>`]));
+      if (jobs[k].length) return row(names[k], jobs[k].map((j) => [j.name, j.text, `<small>${esc(j.when)}</small>${j.post ? `<a class="pill" href="${esc(j.post)}"${external(j.post)}>${post}</a>` : ""}`, j.award]));
       return k === "contract" ? row(names[k], [[open[0], open[1], `<a class="pill main" href="#contact">${open[2]}</a>`]]) : "";
     })
     .join("");

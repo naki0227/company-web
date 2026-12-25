@@ -49,9 +49,11 @@ h1 { font-size: clamp(60px, 9.2vw, 140px); line-height: 0.92; }
 .rows div + div { margin-top: 22px; }
 .rows dt { font: 700 16px/2 var(--lat); }
 .rows dd { display: grid; grid-column: 2; grid-template-columns: 17em minmax(0, 1fr); gap: 4px 28px; }
+.rows span b { display: block; }
 .rows small { display: block; color: var(--sub); font-size: 15px; }
 .rows .pill { display: flex; width: fit-content; margin-top: 18px; }
 #jobs .rows div + div { margin-top: clamp(36px, 4vw, 56px); }
+#jobs .rows dd + dd { margin-top: 24px; }
 #jobs .rows strong { font-size: clamp(18px, 1.5vw, 21px); }
 
 /* About */

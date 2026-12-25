@@ -187,8 +187,8 @@ export const about = [
   "いまは API の実装に加えて、AWS や Kubernetes を使った構築と運用も勉強しています。要件の整理から設計まで引っ張れるように、システム全体で分かる範囲を広げているところです。",
 ];
 
-/** `when`: free text, e.g. "2026.04 — 2026.11". */
-export type Job = { name: string; when: string; text: string };
+/** `when`: free text, e.g. "2026.04 — 2026.11". `award`: a prize or result, on a line of its own. `post`: what I wrote about it. */
+export type Job = { name: string; when: string; award?: string; text: string; post?: string };
 export type Jobs = {
   /** Long and short internships. A group with nothing in it is not shown. */
   long: Job[];
@@ -204,9 +204,9 @@ export const jobs: Jobs = {
     { name: "マネーフォワード", when: "2026.04 — 2026.11", text: "会計関連プロダクトの API を Go で開発しました。書く前に目的と周りのテストを調べ、変更の影響を追う進め方が身につきました。" },
   ],
   short: [
-    { name: "DMM GUILD", when: "2026.09・約 2 週間", text: "動いているサービスのコードを読み、大きく変えずに少しずつ直す進め方を学びました。" },
-    { name: "PLAY", when: "2026.08・3 日間", text: "動画配信の基盤をチームで設計、開発しました。費用と障害を先に見積もる大切さを知りました。" },
-    { name: "サイボウズ", when: "2026.08", text: "Platform Engineering のコースで、アプリを動かす基盤と、ビルドからデプロイ、監視までの流れを学びました。" },
+    { name: "DMM GUILD", when: "2026.09・約 2 週間", award: "総合 2 位、TOP Thanks! 賞、複数事業部 Issue 賞", text: "10 事業部のうち 9 つの課題に取り組みました。速く解くことより、変更を安全に届けることを考えるようになりました。" },
+    { name: "PLAY", when: "2026.08・3 日間", award: "3 チームの中から、チームのシステムが採択", text: "ライブ配信の基盤を設計、開発し、実際の配信で障害なく使われました。費用と障害を先に見積もる大切さを知りました。", post: "https://zenn.dev/ibukinagase/articles/play_intern_article" },
+    { name: "サイボウズ", when: "2026.08", text: "Platform Engineering のコースで、アプリを動かす基盤と、ビルドからデプロイ、監視までの流れを学びました。", post: "https://zenn.dev/ibukinagase/articles/cybozu_pfe_intern" },
     { name: "Works Human Intelligence", when: "2026.06・4 日間", text: "人材のスキルをどう把握するかをテーマに、課題の分析と要件の整理をしました。" },
   ],
   contract: [],
