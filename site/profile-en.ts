@@ -4,8 +4,8 @@ import type { Work } from "./profile";
 export const personEn = {
   name: "Ibuki Nagase",
   role: "Runs Enludus / Software engineer",
-  school: "Osaka Electro-Communication University, Faculty of Information Science and Arts, Dept. of Digital Games (graduating March 2028)",
-  lead: "I build products on a backend foundation, across web, iOS and AI, to make everyday things that should be easy actually easy.",
+  school: ["Osaka Electro-Communication University", "Dept. of Digital Games, graduating March 2028"],
+  lead: "When something feels harder than it should be, I turn it into an app or a web service. Backend is my home ground; I also work across web, iOS and AI.",
 };
 
 export const worksEn: Work[] = [
@@ -13,13 +13,13 @@ export const worksEn: Work[] = [
     name: "StudyReel",
     category: "iOS / Learning",
     status: "On the App Store",
-    summary: "An iOS app that records study time and turns the session into a time-lapse.",
+    summary: "An iOS app that keeps your study time together with a time-lapse of the session.",
     problem:
-      "As a cram-school tutor I kept hearing “I can't show my parents that I studied at home.” Self-reported hours don't capture the work itself; I wanted to record the process.",
+      "When I was tutoring, a student told me, “I can't show my parents that I studied at home.” A number like “two hours” doesn't say how the time was spent.",
     approach:
-      "Photograph the desk at intervals and assemble a time-lapse by default, to spare the battery and the time it takes to look back; Pro adds full recording for when you want everything. There is also a timer-only mode and a home-screen widget. Up to version 1.8 I added goals with a D-day, a weekly vlog, past exam papers, iCloud backup and study buddies.",
+      "The phone sits on the desk, takes a photo at intervals and builds a time-lapse. That is easier on the battery than recording video, and quicker to look back on. On days you'd rather not be filmed, it works as a plain timer. Since launch I've added goals with a D-day, a weekly vlog, iCloud backup and study buddies.",
     learning:
-      "Real use showed that screen dimming and display modes change how the app behaves. I turned those into a per-setting checklist and keep improving against it.",
+      "Only real use showed me that auto-lock and display modes change how the app behaves, so I now test against a checklist of device settings before each release. The break button and switching subjects mid-session came from App Store reviews.",
     stack: ["Swift", "SwiftUI", "SwiftData", "WidgetKit"],
     links: [
       { label: "App Store", href: "https://apps.apple.com/jp/app/studyreel/id6756177589" },
@@ -30,11 +30,11 @@ export const worksEn: Work[] = [
   {
     name: "job match",
     category: "Web / Applied AI",
-    status: "Live at career.enludus.com",
-    summary: "A career tool that reads public job posts against what you care about.",
+    status: "Live on the web",
+    summary: "A web tool that compares public job posts with what you want, and shows what fits and what doesn't.",
     problem: "Every company writes its requirements differently, so it is hard to tell whether a job actually fits you.",
     approach:
-      "Collect and structure public information, then sort it into what matches, what doesn't, and what the post never says. AI organises the material; the decision stays with the person.",
+      "Public information is put into the same fields for every company, then sorted into what matches, what doesn't, and what the post never says. AI only organises the material; the choice stays with you.",
     stack: ["React", "TypeScript", "Hono", "Supabase"],
     links: [
       { label: "Open job match", href: "https://career.enludus.com" },
@@ -46,10 +46,10 @@ export const worksEn: Work[] = [
     name: "Useful Map",
     category: "iOS / Mobility",
     status: "On the App Store",
-    summary: "A map app that compares ways to travel before you open directions.",
-    problem: "Whether to walk, take the train or drive usually means switching between several route apps.",
+    summary: "An iOS map app that puts walking, trains and driving side by side before you pick a route.",
+    problem: "Deciding whether to walk, take the train or drive meant switching views in a route app again and again.",
     approach:
-      "Put the options side by side and split a route into readable segments. For step-by-step transit, hand the trip to Google Maps instead of rebuilding it.",
+      "The options share one screen, and a route is split into segments you can read at a glance. Step-by-step transit is handed to Google Maps instead of being rebuilt.",
     stack: ["Swift", "SwiftUI", "MapKit", "Core Location"],
     links: [
       {
@@ -63,14 +63,14 @@ export const worksEn: Work[] = [
   {
     name: "Logiscore",
     category: "Rust / WebAssembly",
-    status: "Live at logiscore.enludus.com",
-    summary: "A browser app that turns text or code into music, and a recording back into the exact file.",
+    status: "Live on the web",
+    summary: "A browser app that turns text or code into music, and a recording of it back into the original.",
     problem:
       "I wanted to experience the structure of source code as something other than text, without sending the code anywhere outside the browser.",
     approach:
       "The conversion engine is Rust compiled to WebAssembly. Error correction and optional password encryption also run in the browser, separate from the React side that plays and records.",
     learning:
-      "Balancing exactness as data with how it sounds as music, and testing until a file survives a speaker and a microphone.",
+      "The hard part is being exact as data while still sounding like music. I keep testing so that a file survives being played from a speaker and picked up by a microphone.",
     stack: ["Rust", "WebAssembly", "React", "Web Audio"],
     links: [
       { label: "Try Logiscore", href: "https://logiscore.enludus.com" },
@@ -82,11 +82,11 @@ export const worksEn: Work[] = [
   {
     name: "Gojuon Minesweeper",
     category: "Game / Expo",
-    status: "On the web and the App Store",
-    summary: "A word-guessing game played on the kana chart: two players on one screen, online matches, and modes for playing alone.",
+    status: "Web and App Store",
+    summary: "A word-guessing game where mines on the kana chart are the clues. For two players, or one.",
     problem: "I wanted the “reason from the numbers” fun of Minesweeper as a word game two people can play around one screen.",
     approach:
-      "The kana chart is the board; mine counts are the clues to the hidden word. Online matches (with a shared passphrase or a random opponent, served by Supabase), an Endless mode for one player and a daily puzzle at 7 every morning all reuse the same rules code. Over 14,000 Japanese answers and over 7,700 English ones. Web and iOS come from the same Expo codebase.",
+      "The kana chart is the board, and the letters in the answer are the mines. Online matches (served by Supabase), Endless, a daily puzzle at 7 every morning and matches against a bot all reuse the same rules code. There are over 14,000 Japanese answers and over 7,700 English ones. Web and iOS come from the same Expo codebase.",
     stack: ["Expo", "React Native", "TypeScript", "Supabase"],
     links: [
       { label: "Play on the web", href: "https://minesweeper.enludus.com" },
@@ -98,12 +98,12 @@ export const worksEn: Work[] = [
   {
     name: "Asobi Yokocho",
     category: "Web / Game",
-    status: "Live at asobi.enludus.com",
-    summary: "A row of browser mini games — no sign-in, no install — with a new stall added one at a time.",
+    status: "Live on the web",
+    summary: "Browser mini games such as kendama and ring toss, with no sign-in and nothing to install.",
     problem:
-      "I wanted small games you can start in a spare minute and want to retry right away, built on Japanese pastimes and small everyday motions like kendama or ring toss.",
+      "I wanted small games you can start in a spare minute and want to retry right away, built on Japanese pastimes and small everyday motions.",
     approach:
-      "A coding agent writes the game code; I choose the subjects, write the shared spec and decide what gets checked before release. Success is decided by the physics, and difficulty is tuned by letting bots play and measuring the success rate. Records stay in the player's browser.",
+      "A coding agent writes the game code. My part is choosing the subjects, writing the shared spec and deciding what gets checked before release. Difficulty is tuned to the success rate measured by letting bots play. Records stay in the player's browser.",
     learning:
       "Once building gets fast, writing down what to check becomes the main job. Every fix goes back into the spec as one more line, so it helps the next game too.",
     stack: ["JavaScript", "three.js", "Rapier", "matter.js"],
@@ -118,7 +118,8 @@ export const worksEn: Work[] = [
     name: "Umeda Underground Navi",
     category: "PWA / Navigation",
     status: "In development",
-    summary: "A wayfinding PWA for the underground malls of Umeda, where GPS doesn't reach.",
+    wip: true,
+    summary: "A web app (PWA) that guides you to the right exit in Umeda's underground malls, where GPS doesn't reach.",
     problem: "Umeda's underground has many exits and passages and is easy to get lost in, and GPS is barely usable below ground.",
     approach:
       "Estimate your position once, from the entrance you came in by or a shop you can see, then guide you segment by segment. The map is built from OpenStreetMap and shipped with the app; route search (Dijkstra) and the estimate both run on the device. While guiding, a first-person drawing shows the passage ahead.",
@@ -136,35 +137,32 @@ export const worksEn: Work[] = [
 export const capabilitiesEn = [
   {
     label: "Backend",
-    title: "Solid foundations.",
-    text: "APIs and processing pipelines in Go and Rust, with clear boundaries for errors, state and data so later changes are easy to follow.",
-    tags: "Go / Rust / Java / PostgreSQL",
+    title: "Easy to change later",
+    text: "I build APIs and processing in Go and Rust. Deciding the boundaries for errors, state and data first makes it possible to see how far a change reaches.",
   },
   {
     label: "Product",
-    title: "Start from the problem.",
-    text: "Whose problem, and what exactly? I sort out requirements in conversation and shape them into what the experience needs, from web to iOS.",
-    tags: "TypeScript / React / Swift",
+    title: "Listen, then decide",
+    text: "I ask who is stuck and on what, then separate what to build from what not to. Depending on what is needed, I build web screens or iOS apps.",
   },
   {
     label: "Operations",
-    title: "Past “it works”.",
-    text: "Shipping isn't the end: I look through to testing and operations, and I'm learning AWS and containers to understand whole systems.",
-    tags: "Docker / GitHub Actions / AWS (learning)",
+    title: "Keep fixing after release",
+    text: "I set up tests and CI, then work through the bugs and requests that arrive after launch. I'm learning AWS and Kubernetes by building practice environments.",
   },
 ];
 
 export const skillsEn = [
   ["Backend", "Go / Rust", "API design and implementation, async processing, errors and state. Java / Spring Boot for study and projects."],
   ["Web", "TypeScript / React", "Apps with Next.js and Vite, with attention to the UI/logic boundary and consistent types."],
-  ["Mobile", "Swift / Flutter", "SwiftUI, SwiftData, WidgetKit, MapKit — designing for each app's experience and the device's limits."],
+  ["Mobile", "Swift / Flutter", "SwiftUI, SwiftData, WidgetKit and MapKit, designed around device limits such as auto-lock and battery."],
   ["Infra", "AWS / Kubernetes / Terraform", "EKS, IAM, OIDC and CI/CD in a learning environment; Docker and GitHub Actions day to day."],
   ["Data & AI", "PostgreSQL / Python / Wasm", "Persistence, AI APIs and on-device processing, with boundaries chosen per use."],
 ] as const;
 
 export const aboutEn = [
   "I build products around backend development, using web, iOS and AI. Go and Rust are my main tools, but I choose the technology to fit what needs to exist.",
-  "Working in customer service and as a tutor taught me to listen first and understand what is actually in the way. StudyReel itself began with a student's question.",
+  "Working in customer service and as a tutor taught me to listen first and understand what is actually in the way. StudyReel itself began with a student asking me for help.",
   "Beyond APIs, I'm learning to build and run systems on AWS and Kubernetes, widening how much of a system I understand so I can lead from requirements through design.",
 ];
 
@@ -175,8 +173,8 @@ export const factsEn = [
 ] as const;
 
 export const activitiesEn = [
-  ["Community", "OECU TECH", "Started a tech community at my university — a place to learn and share."],
+  ["Community", "OECU TECH", "A tech community I started at my university, where people bring what they've learned and share it."],
   ["Work", "USJ / Tutor", "Area leader at Universal Studios Japan. Questions from students as a tutor led to learning apps like StudyReel."],
   ["Outside of code", "Bouldering", "Captain of my high-school climbing club, 3rd at the prefectural tournament. I still love working out a problem on the wall."],
-  ["Favorite", "Minecraft", "My favourite game — thinking freely and building things up a little at a time."],
+  ["Favorite", "Minecraft", "My favourite game. I like thinking freely and building things up a little at a time."],
 ] as const;

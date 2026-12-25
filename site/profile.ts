@@ -6,8 +6,9 @@ export const person = {
   latinLast: "NAGASE",
   name: "長瀬 唯楓",
   role: "Enludus 代表 / ソフトウェアエンジニア",
-  school: "大阪電気通信大学 総合情報学部 デジタルゲーム学科（2028年3月 卒業予定）",
-  lead: "バックエンドを軸に、Web・iOS・AI で「本来もっと楽なはず」のことを作り直しています。",
+  /** One entry per line in the hero. */
+  school: ["大阪電気通信大学 総合情報学部", "デジタルゲーム学科・2028年3月 卒業予定"],
+  lead: "「これ、本当はもっと楽なはず」と感じたことを、アプリや Web サービスにしています。軸はバックエンドで、Web・iOS・AI も使います。",
   email: "contact@enludus.com",
   links: [
     { label: "GitHub", href: "https://github.com/naki0227" },
@@ -20,6 +21,9 @@ export type Work = {
   name: string;
   category: string;
   status: string;
+  /** Not released yet: the status pill is drawn as an outline. */
+  wip?: boolean;
+  /** One sentence, always visible on the row — it has to say what the product is. */
   summary: string;
   problem: string;
   approach: string;
@@ -35,13 +39,13 @@ export const works: Work[] = [
     name: "StudyReel",
     category: "iOS / Learning",
     status: "App Store で公開中",
-    summary: "勉強した時間と、その様子をタイムラプスで残す iOS アプリ。",
+    summary: "勉強した時間を、その様子のタイムラプスと一緒に残す iOS アプリ。",
     problem:
-      "塾講師として聞いた「家で勉強したことを、親に伝えられない」という声。時間の自己申告だけでは残せない、学習の過程を記録したかった。",
+      "塾講師をしていたとき、生徒から「家で勉強したことを、親に伝えられない」と相談されました。「2 時間やった」という数字だけでは、どう取り組んだかまでは伝わりません。",
     approach:
-      "学習風景を定期撮影してタイムラプスに。基本はタイムラプスでバッテリーと見返す時間に配慮し、全部を録画したいときは Pro の「全部録画」も選べる。撮影しない計測モードと、ホーム画面から使えるウィジェットも用意。1.8 までに、目標と D-day、1 週間の Vlog、過去問、iCloud バックアップ、勉強仲間などを足してきた。",
+      "机に置いたスマホで一定の間隔で撮影し、タイムラプスにまとめます。ずっと録画するよりバッテリーが持ち、短い時間で見返せるからです。撮りたくない日は、タイマーだけでも使えます。公開後は、目標と D-day、1 週間の Vlog、iCloud バックアップ、勉強仲間などを足してきました。",
     learning:
-      "画面の消灯や表示モードで動作が変わることを実際の利用で見つけた。端末設定ごとの確認項目を整理して改善している。",
+      "画面の自動ロックや表示モードによって動きが変わることは、実際に使ってもらって初めて分かりました。いまは端末の設定ごとに確認項目を決めて、出す前に試しています。撮影中の休憩ボタンや教科の切り替えは、レビューでもらった要望から作りました。",
     stack: ["Swift", "SwiftUI", "SwiftData", "WidgetKit"],
     links: [
       { label: "紹介ページ", href: "/products/studyreel" },
@@ -53,12 +57,12 @@ export const works: Work[] = [
   {
     name: "job match",
     category: "Web / Applied AI",
-    status: "career.enludus.com で公開中",
-    summary: "公開求人と自分の希望を照らし合わせる、キャリア選択の支援ツール。",
+    status: "Web で公開中",
+    summary: "公開されている求人と自分の希望を照らし合わせて、合う所と違う所を見せる Web ツール。",
     problem:
-      "求人の条件は会社ごとに書き方がばらばらで、自分に合うかどうかを比べにくい。",
+      "求人の書き方は会社ごとにばらばらで、自分に合うかどうかを比べにくいと感じていました。",
     approach:
-      "公開情報を集めて構造化し、希望との「合っている点・違う点・まだ分からない点」に分けて見せる。AI は整理の道具として使い、判断は本人に残す。",
+      "公開情報を同じ項目にそろえてから、希望と「合っている点・違う点・まだ分からない点」に分けて見せます。AI に任せるのは情報の整理までで、どこを選ぶかは本人が決めます。",
     stack: ["React", "TypeScript", "Hono", "Supabase"],
     links: [
       { label: "紹介ページ", href: "/products/career" },
@@ -71,11 +75,11 @@ export const works: Work[] = [
     name: "Useful Map",
     category: "iOS / Mobility",
     status: "App Store で公開中",
-    summary: "経路を開く前に、移動手段を比べて選べる地図アプリ。",
+    summary: "徒歩・電車・車を並べて比べてから、行き方を決められる iOS の地図アプリ。",
     problem:
-      "歩く・電車・車のどれが良いかは、経路アプリを何度も切り替えないと分からない。",
+      "歩くか、電車か、車か。どれが良いかを知るには、経路アプリの表示を何度も切り替える必要がありました。",
     approach:
-      "移動手段を並べて比べ、ルートを分かりやすい区間に分けて表示。電車の細かい乗り換えは Google マップに引き継ぎ、作り込みすぎない。",
+      "移動手段を 1 つの画面に並べ、ルートはひと目で読める区間に分けて見せます。電車の細かい乗り換えは自分で作らず、Google マップに引き継ぎます。",
     stack: ["Swift", "SwiftUI", "MapKit", "Core Location"],
     links: [
       { label: "紹介ページ", href: "/products/useful-map" },
@@ -90,14 +94,14 @@ export const works: Work[] = [
   {
     name: "Logiscore",
     category: "Rust / WebAssembly",
-    status: "logiscore.enludus.com で公開中",
-    summary: "テキストやコードを音楽に変え、録音から元に戻すブラウザアプリ。",
+    status: "Web で公開中",
+    summary: "テキストやコードを音楽に変えて、録音した音から元に戻せるブラウザアプリ。",
     problem:
-      "ソースコードの構造を、文字を読む以外の体験に変えたい。手元のコードは外部に送らず、ブラウザの中で完結させたい。",
+      "ソースコードの構造を、文字で読む以外の形でも味わってみたいと思いました。手元のコードを外に送らないことも条件にしました。",
     approach:
-      "Rust の変換エンジンを WebAssembly に。誤り訂正と任意のパスワード暗号化もブラウザ内で動かし、再生・録音を受け持つ React 側と分けた。",
+      "変換の中心は Rust で書き、WebAssembly にしてブラウザで動かしています。誤り訂正も、パスワードでの暗号化もブラウザの中で終わります。再生と録音は React 側に分けました。",
     learning:
-      "データとしての正確さと、音としての聴き心地の両立。スピーカーとマイクを挟んでも元に戻せるよう検証を重ねている。",
+      "データとして正確なことと、音楽として聴けることの両立が難しい所です。スピーカーから出した音をマイクで録っても元に戻せるように、検証を続けています。",
     stack: ["Rust", "WebAssembly", "React", "Web Audio"],
     links: [
       { label: "紹介ページ", href: "/products/logiscore" },
@@ -110,12 +114,12 @@ export const works: Work[] = [
   {
     name: "五十音マインスイーパー",
     category: "Game / Expo",
-    status: "Web・App Store で公開中",
-    summary: "五十音とアルファベットの推理ゲーム。1つの画面を2人で囲むほか、オンライン対戦とひとり用のモードもある。",
+    status: "Web と App Store で公開中",
+    summary: "五十音表の「地雷」を手がかりに、相手のことばを当てる推理ゲーム。2 人でも、ひとりでも遊べます。",
     problem:
-      "マインスイーパーの「数字から推理する」面白さを、1つの画面を囲んで2人で遊べることば遊びにしたい。",
+      "マインスイーパーの「数字から推理する」面白さを、1 つの画面を 2 人で囲むことば遊びにしたいと思いました。",
     approach:
-      "五十音表を盤面にして、地雷の数を手がかりに答えのことばを当てる。合言葉かランダムで相手と組むオンライン対戦（サーバーは Supabase）、ひとりで続けるエンドレス、毎朝 7 時に出る「今日の一問」を、同じルールのコードから足した。問題は日本語 1 万 4 千以上、英語 7,700 以上。Expo で Web と iOS を同じコードから出している。",
+      "五十音表がそのまま盤面で、答えに使われている文字が地雷です。オンライン対戦（サーバーは Supabase）、エンドレス、毎朝 7 時の「今日の一問」、ボットとの対戦も、同じルールのコードから作りました。問題は日本語が 1 万 4 千以上、英語が 7,700 以上。Expo を使い、Web と iOS を同じコードから出しています。",
     stack: ["Expo", "React Native", "TypeScript", "Supabase"],
     links: [
       { label: "紹介ページ", href: "/products/gojuon-minesweeper" },
@@ -128,14 +132,14 @@ export const works: Work[] = [
   {
     name: "あそび横丁",
     category: "Web / Game",
-    status: "asobi.enludus.com で公開中",
-    summary: "ログインもインストールもいらない、ブラウザですぐ遊べるミニゲーム集。屋台を 1 軒ずつ足している。",
+    status: "Web で公開中",
+    summary: "けん玉や輪投げなどを、ログインもインストールもなしで遊べるブラウザのミニゲーム集。",
     problem:
-      "ちょっとした待ち時間に、すぐ遊べて何度でもやり直したくなる小さなゲームがほしい。題材は、けん玉や輪投げのような、日本の遊びや暮らしの中の小さな動作。",
+      "ちょっとした待ち時間にすぐ始められて、何度でもやり直したくなるゲームがほしいと思いました。題材は、日本の遊びや、暮らしの中の小さな動作から選んでいます。",
     approach:
-      "ゲームのコードはコーディングエージェントが書き、自分は題材を選ぶこと、共通の仕様を書くこと、出す前に何を確かめるかを決めることを受け持つ。成功の判定は物理の結果で決め、ボットに遊ばせて成功率を測って難しさを合わせる。記録はサーバーに送らず、ブラウザにだけ残す。",
+      "ゲームのコードはコーディングエージェントが書きます。自分の担当は、題材を選ぶこと、共通の仕様を書くこと、出す前に何を確かめるかを決めることです。難しさは、ボットに遊ばせて測った成功率で合わせます。記録はサーバーに送らず、ブラウザにだけ残します。",
     learning:
-      "速く作れるようになると、「何を確かめるか」を書くことが仕事の中心になる。直したことは、次の 1 本にも効くように仕様へ 1 行ずつ書き足している。",
+      "速く作れるようになると、「何を確かめるか」を書くことが仕事の中心になりました。直したことは仕様に 1 行ずつ書き足して、次の 1 本にも効くようにしています。",
     stack: ["JavaScript", "three.js", "Rapier", "matter.js"],
     links: [
       { label: "遊ぶ", href: "https://asobi.enludus.com" },
@@ -148,13 +152,14 @@ export const works: Work[] = [
     name: "梅田地下ナビ",
     category: "PWA / Navigation",
     status: "開発中",
-    summary: "GPS が届かない梅田の地下街で使う、道案内の PWA。",
+    wip: true,
+    summary: "GPS が届かない梅田の地下街で、目的の出口まで案内する Web アプリ（PWA）。",
     problem:
-      "梅田の地下は出口や通路が多く、迷いやすい。地下では GPS もほとんど当てにならない。",
+      "梅田の地下は出口も通路も多くて迷いやすく、GPS もほとんど当てになりません。",
     approach:
-      "入った出入口や近くに見えるお店から現在地を一度だけ推定し、そこから区間ごとに案内する。地図は OpenStreetMap から作ってアプリに入れ、経路探索（Dijkstra 法）も推定も端末の中で計算する。案内中は、進む向きの通路を一人称の絵で見せる。",
+      "入った出入口や、近くに見えるお店から現在地を一度だけ推定し、そこから区間ごとに案内します。地図は OpenStreetMap から作ってアプリに入れ、経路探索（Dijkstra 法）も推定も端末の中で計算します。案内中は、進む向きの通路を一人称の絵で見せます。",
     learning:
-      "平面の地図にしたら大事な目印が埋もれたので、ラベルの優先順位を決め直し、細かい情報は必要なときだけ出すようにした。地図データの現地確認と実機での確認は、これから。",
+      "平面の地図では大事な目印が埋もれてしまったので、ラベルの優先順位を決め直し、細かい情報は必要なときだけ出すようにしました。現地での地図の確認と、実機での確認はこれからです。",
     stack: ["React", "Vite", "PWA", "OpenStreetMap"],
     links: [
       { label: "開く", href: "https://umeda.enludus.com" },
@@ -167,36 +172,33 @@ export const works: Work[] = [
 export const capabilities = [
   {
     label: "Backend",
-    title: "仕組みを、堅実に。",
-    text: "Go・Rust を軸に API と処理基盤を実装。エラー、状態、データの境界をはっきりさせ、あとから変更を追いやすい構造を考える。",
-    tags: "Go / Rust / Java / PostgreSQL",
+    title: "あとから直しやすく作る",
+    text: "Go と Rust で、API や処理の土台を作ります。エラー・状態・データの境目を先に決めて、変更したときにどこまで影響するかを追えるようにしています。",
   },
   {
     label: "Product",
-    title: "課題から、つくる。",
-    text: "誰の、どんな困りごとを解決するのか。対話から要件を整理し、Web から iOS まで、体験に必要な形に落とし込む。",
-    tags: "TypeScript / React / Swift",
+    title: "困りごとを聞いて決める",
+    text: "誰が何に困っているのかを聞いて、作るものと作らないものを分けます。必要な形に合わせて、Web の画面も iOS アプリも作ります。",
   },
   {
     label: "Operations",
-    title: "動いた、その先へ。",
-    text: "実装して終わりにせず、テストと運用まで見渡す。AWS やコンテナ技術を学び、システム全体を理解する範囲を広げている。",
-    tags: "Docker / GitHub Actions / AWS（学習中）",
+    title: "公開したあとも直し続ける",
+    text: "テストと CI を用意して、公開後に見つかった不具合や、届いた要望に対応します。AWS と Kubernetes は、学習用の環境を作りながら勉強しています。",
   },
 ];
 
 export const skills = [
-  ["Backend", "Go / Rust", "API 設計・実装、非同期処理、エラーと状態の扱い。Java / Spring Boot も学習・開発で使用。"],
-  ["Web", "TypeScript / React", "Next.js・Vite によるアプリ開発。UI と処理の境界、型の一貫性を意識。"],
-  ["Mobile", "Swift / Flutter", "SwiftUI・SwiftData・WidgetKit・MapKit。アプリ固有の体験と端末側の制約を考える。"],
-  ["Infra", "AWS / Kubernetes / Terraform", "EKS、IAM、OIDC、CI/CD を学習用環境で構築。Docker・GitHub Actions を利用。"],
-  ["Data & AI", "PostgreSQL / Python / Wasm", "データの永続化、AI API との連携、ローカル処理。用途に合わせて境界を設計。"],
+  ["Backend", "Go / Rust", "API の設計と実装、非同期処理、エラーと状態の扱い。Java / Spring Boot も学習と開発で使っています。"],
+  ["Web", "TypeScript / React", "Next.js や Vite を使ったアプリ開発。画面と処理を分け、型を端から端までそろえます。"],
+  ["Mobile", "Swift / Flutter", "SwiftUI・SwiftData・WidgetKit・MapKit。画面ロックやバッテリーなど、端末側の制約も考えて作ります。"],
+  ["Infra", "AWS / Kubernetes / Terraform", "EKS・IAM・OIDC・CI/CD を学習用の環境で構築。Docker と GitHub Actions はふだんから使っています。"],
+  ["Data & AI", "PostgreSQL / Python / Wasm", "データの保存、AI の API との連携、端末の中での処理。何をどこで処理するかは、用途ごとに決めます。"],
 ] as const;
 
 export const about = [
-  "バックエンド開発を中心に、Web・iOS・AI を使ったプロダクトを作っています。Go と Rust が主軸ですが、実現したいことに合わせて技術を選びます。",
-  "接客や塾講師の経験から、まず相手の話を聞いて、何に困っているかを理解することを大切にしています。StudyReel も、生徒から受けた相談が出発点でした。",
-  "いまは API の実装に加えて、AWS や Kubernetes を使った構築・運用も学んでいます。要件の整理から設計まで主導できるよう、システム全体を理解する範囲を広げていきます。",
+  "バックエンドを中心に、Web・iOS・AI を使ったプロダクトを作っています。主に使うのは Go と Rust ですが、技術は作るものに合わせて選びます。",
+  "接客と塾講師の経験から、まず相手の話を聞いて、何に困っているのかを確かめるようにしています。StudyReel も、生徒の相談から始まったアプリです。",
+  "いまは API の実装に加えて、AWS や Kubernetes を使った構築と運用も勉強しています。要件の整理から設計まで引っ張れるように、システム全体で分かる範囲を広げているところです。",
 ];
 
 export const facts = [
@@ -206,10 +208,10 @@ export const facts = [
 ] as const;
 
 export const activities = [
-  ["Community", "OECU TECH", "学内の技術コミュニティを立ち上げ。技術を学び、共有する場づくりに取り組んでいます。"],
-  ["Work", "USJ / 塾講師", "USJ ではエリアリーダーを経験。塾講師としての相談が、StudyReel などの学習支援アプリを作るきっかけになりました。"],
-  ["Outside of code", "ボルダリング", "高校ではクライミング部の部長を務め、県大会3位。いまも、課題を考えながら登る時間が好きです。"],
-  ["Favorite", "Minecraft", "一番好きなゲーム。自由に考えて、少しずつ形を作っていくところが好きです。"],
+  ["Community", "OECU TECH", "大学で立ち上げた技術コミュニティ。学んだことを持ち寄って、共有できる場を作っています。"],
+  ["Work", "USJ / 塾講師", "USJ ではエリアリーダーを経験しました。塾講師のときに受けた相談は、StudyReel を作るきっかけになりました。"],
+  ["Outside of code", "ボルダリング", "高校ではクライミング部の部長で、県大会 3 位。登り方を考えながら壁に向かう時間が、いまも好きです。"],
+  ["Favorite", "Minecraft", "一番好きなゲームです。自由に考えて、少しずつ形にしていけるところが気に入っています。"],
 ] as const;
 
 export const marquee = [

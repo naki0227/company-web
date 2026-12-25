@@ -131,11 +131,11 @@ ${lazyCss(`https://fonts.googleapis.com/css2?family=Zen+Maru+Gothic:wght@500;700
 
 const LOGO = `<span class="logo-mark" aria-hidden="true"><span class="logo-bar logo-bar-a"></span><span class="logo-bar logo-bar-b"></span><span class="logo-bar logo-bar-c"></span><span class="logo-dot"></span></span>`;
 
-/** A work's screenshot. It sits inside a closed <details>, so lazy loading keeps it off the wire until opened. */
+/** A work's screenshot. All but the first sit inside a closed <details>, so lazy loading keeps them off the wire until opened. */
 function shot(s: NonNullable<Work["shot"]>) {
   const [w] = s.widths;
   const srcset = s.widths.map((x) => `${s.base}-${x}.webp ${x}w`).join(", ");
-  const sizes = s.shape === "phone" ? "200px" : "(max-width: 760px) 90vw, 420px";
+  const sizes = s.shape === "phone" ? "260px" : "(max-width: 600px) 82vw, 260px";
   return `<figure class="work-shot is-${s.shape}"><img src="${s.base}-${w}.webp" srcset="${srcset}" sizes="${sizes}" width="${w}" height="${Math.round(w * s.ratio)}" alt="${esc(s.alt)}" loading="lazy" decoding="async" /></figure>`;
 }
 
@@ -150,7 +150,7 @@ function layout(head: Head, current: "portfolio" | "blog" | "", main: string) {
     )
     .join("");
   const edge = ["StudyIcon", "MapIcon", "CareerIcon", "SoundIcon", "KanaIcon", "VideoIcon", "LoupeIcon"] as const;
-  const body = `<body>
+  const body = `<body${current === "portfolio" ? ' class="page-portfolio"' : ""}>
 <a class="skip" href="#main">${c.skip}</a>
 <header class="hd">
   <a class="hd-brand" href="${c.homeHref}" aria-label="${c.home}">${LOGO}<span class="round">Enludus</span></a>
@@ -215,12 +215,11 @@ const DOODLES = [
 ] as const;
 
 /** Round English, small Japanese, a drawing on each side — as on the company top. */
-function sectionHead(no: string, en: string, ja: string, n = 0) {
+function sectionHead(en: string, ja: string, n = 0) {
   const [left, right] = DOODLES[n % DOODLES.length];
-  return `<div class="sh" data-reveal>
+  return `<div class="sh">
     <span class="sh-side sh-left">${art(left)}</span>
     <div>
-      <p class="sh-no round">${no}</p>
       <p class="sh-en round" aria-hidden="true">${en}</p>
       <h2 class="sh-ja">${ja}</h2>
     </div>
@@ -235,12 +234,13 @@ function kindLabel(post: Post) {
     : '<b class="kind-label">読みもの</b>';
 }
 
-function postRows(posts: Post[]) {
+/** `reveal` rows slide in on scroll (blog). The portfolio lists only three, so they are simply there. */
+function postRows(posts: Post[], reveal = true) {
   if (!posts.length) return `<p class="empty">最初の記事を準備しています。</p>`;
   return `<ol class="posts">${posts
     .map(
       (post) => `
-    <li data-tags="${esc([`kind:${post.kind}`, ...post.tags].join("|"))}" data-reveal>
+    <li data-tags="${esc([`kind:${post.kind}`, ...post.tags].join("|"))}"${reveal ? " data-reveal" : ""}>
       <a class="post-row" href="/blog/${post.slug}">
         <time datetime="${post.date}">${dot(post.date)}</time>
         <span class="post-row-title">${post.draft ? '<b class="badge">下書き</b>' : ""}${kindLabel(post)}${esc(post.title)}</span>
@@ -258,21 +258,23 @@ const PORTFOLIO = {
   ja: {
     rows: ["課題", "つくり方", "学んだこと"],
     stack: "使っている技術",
+    pause: ["流れる文字を止める", "流れる文字を動かす"],
+    next: "つくったものを見る",
     heads: ["つくったもの", "書いたもの", "できること", "わたしについて"],
-    worksLead: "名前を押すと、課題・つくり方・学んだことが開きます。",
     allPosts: "すべての記事を見る",
     postsNote: "",
-    contactLead: "お仕事のご相談、インターン・採用のお話、技術の雑談まで。",
+    contactLead: "お仕事のご相談、インターンや採用のお話、技術の雑談も歓迎です。",
     switchTo: ["/en/portfolio", "English"],
   },
   en: {
     rows: ["", "", ""],
     stack: "Tech I use",
+    pause: ["Stop the moving text", "Start the moving text"],
+    next: "See what I've made",
     heads: ["Things I've made", "Things I've written", "What I do", "About me"],
-    worksLead: "Open a name to see the problem, the approach and what I learned.",
     allPosts: "All posts",
     postsNote: "The blog is written in Japanese.",
-    contactLead: "Work, internships, hiring, or just talking tech — email is best.",
+    contactLead: "Work, internships, hiring or just talking tech: email is the best way to reach me.",
     switchTo: ["/portfolio", "日本語"],
   },
 } as const;
@@ -303,20 +305,18 @@ export function portfolioPage(posts: Post[], lang: Lang = "ja") {
         .map((l) => `<a href="${l.href}"${external(l.href)}>${esc(l.label)} <span aria-hidden="true">↗</span></a>`)
         .join("");
       return `
-    <li class="work" data-reveal>
-      <details>
+    <li class="work">
+      <details${index === 0 ? " open" : ""}>
         <summary>
-          <span class="work-no">${art(workArt[work.name] ?? "Note", "work-icon")}<span class="round">${String(index + 1).padStart(2, "0")}</span></span>
-          <span class="work-name${/^[\x20-\x7e]+$/.test(work.name) ? "" : " is-ja"}">${esc(work.name)}</span>
-          <span class="work-cat">${esc(work.category)}</span>
-          <span class="work-status">${esc(work.status)}</span>
+          <span class="work-no">${art(workArt[work.name] ?? "Note", "work-icon")}</span>
+          <span class="work-title"><span class="work-name${/^[\x20-\x7e]+$/.test(work.name) ? "" : " is-ja"}">${esc(work.name)}</span><span class="work-summary">${esc(work.summary)}</span></span>
+          <span class="work-meta"><span class="work-cat">${esc(work.category)}</span><span class="work-status${work.wip ? " is-wip" : ""}">${esc(work.status)}</span></span>
           <span class="work-toggle" aria-hidden="true"></span>
         </summary>
         <div class="work-body">
-          <p class="work-summary">${esc(work.summary)}</p>
-          <dl class="work-notes">${rows}</dl>
           ${work.shot ? shot(work.shot) : ""}
-          <ul class="chips">${work.stack.map((s) => `<li>${esc(s)}</li>`).join("")}</ul>
+          <dl class="work-notes">${rows}</dl>
+          <p class="work-stack">${esc(work.stack.join(" / "))}</p>
           ${links ? `<p class="work-links">${links}</p>` : ""}
         </div>
       </details>
@@ -331,7 +331,6 @@ export function portfolioPage(posts: Post[], lang: Lang = "ja") {
 <section class="hero paper-a" aria-labelledby="hero-name">
   <div class="hero-meta round">
     <span>Portfolio — ${new Date().getFullYear()}</span>
-    <span>Software engineer</span>
     <span><time data-clock>--:--</time> JST</span>
     <a href="${t.switchTo[0]}" hreflang="${en ? "ja" : "en"}" lang="${en ? "ja" : "en"}">${t.switchTo[1]}</a>
   </div>
@@ -340,70 +339,68 @@ export function portfolioPage(posts: Post[], lang: Lang = "ja") {
     ${en ? "" : `<span class="sr">${esc(person.name)}（</span>`}<span class="l1">${person.latinFirst}</span><span class="l2">${person.latinLast}<i class="dot" aria-hidden="true"></i></span>${en ? "" : '<span class="sr">）</span>'}
   </h1>
   <div class="hero-foot">
-    <p class="hero-who"><strong>${esc(name)}</strong><span>${esc(p.role)}</span><span>${esc(p.school)}</span></p>
+    <p class="hero-who"><strong>${esc(name)}</strong><span>${esc(p.role)}</span>${p.school.map((line) => `<span>${esc(line)}</span>`).join("")}</p>
     <p class="hero-lead">${esc(p.lead)}</p>
-    <a class="hero-next" href="#works">Works <span aria-hidden="true">↓</span></a>
+    <a class="btn hero-next" href="#works">${t.next} <span aria-hidden="true">↓</span></a>
   </div>
 </section>
 
-<div class="band" data-marquee aria-label="${t.stack}">
+<div class="band" data-marquee role="group" aria-label="${t.stack}">
+  <button class="band-stop" type="button" aria-label="${t.pause[0]}" data-stop="${t.pause[0]}" data-start="${t.pause[1]}" hidden></button>
   <div class="band-track"><ul>${band}</ul><ul aria-hidden="true">${band}</ul></div>
 </div>
 
 <section class="sec paper-b curve" id="works" aria-label="Works">
-  ${sectionHead("01 / 04", "Works", t.heads[0], 0)}
-  <p class="sec-lead" data-reveal>${t.worksLead}</p>
+  ${sectionHead("Works", t.heads[0], 0)}
   <ol class="works">${workItems}
   </ol>
 </section>
 
 <section class="sec paper-a curve" id="writing" aria-label="Writing">
-  ${sectionHead("02 / 04", "Writing", t.heads[1], 1)}
-  ${t.postsNote ? `<p class="sec-lead" data-reveal>${t.postsNote}</p>` : ""}
-  ${postRows(posts.slice(0, 3))}
-  <p class="more" data-reveal><a href="/blog">${t.allPosts} <span aria-hidden="true">→</span></a></p>
+  ${sectionHead("Writing", t.heads[1], 1)}
+  ${t.postsNote ? `<p class="sec-lead">${t.postsNote}</p>` : ""}
+  ${postRows(posts.slice(0, 3), false)}
+  <p class="more"><a href="/blog">${t.allPosts} <span aria-hidden="true">→</span></a></p>
 </section>
 
 <section class="sec paper-b curve" id="skills" aria-label="Skills">
-  ${sectionHead("03 / 04", "Skills", t.heads[2], 2)}
+  ${sectionHead("Skills", t.heads[2], 2)}
   <div class="caps">${capabilities_
     .map(
-      (c, i) => `
-    <article class="cap" data-reveal>
-      <span class="cap-no">${String(i + 1).padStart(2, "0")} / ${esc(c.label)}</span>
+      (c) => `
+    <article class="cap">
       <h3>${esc(c.title)}</h3>
       <p>${esc(c.text)}</p>
-      <small>${esc(c.tags)}</small>
     </article>`,
     )
     .join("")}
   </div>
-  <dl class="skills" data-reveal>${skills_
-    .map(([area, primary, detail]) => `<div><dt>${area}</dt><dd><strong>${esc(primary)}</strong>${esc(detail)}</dd></div>`)
+  <dl class="skills">${skills_
+    .map(([area, primary, detail]) => `<div><dt>${area}</dt><dd><strong>${esc(primary)}</strong><span>${esc(detail)}</span></dd></div>`)
     .join("")}
   </dl>
 </section>
 
 <section class="sec paper-a curve" id="about" aria-label="About">
-  ${sectionHead("04 / 04", "About", t.heads[3], 3)}
+  ${sectionHead("About", t.heads[3], 3)}
   <div class="about">
-    <dl class="facts" data-reveal>${facts_
+    <dl class="facts">${facts_
       .map(([label, value, note]) => `<div><dt>${label}</dt><dd>${esc(value)}<small>${esc(note)}</small></dd></div>`)
       .join("")}
     </dl>
-    <div class="about-text" data-reveal>${about_.map((x) => `<p>${esc(x)}</p>`).join("")}</div>
+    <div class="about-text">${about_.map((x) => `<p>${esc(x)}</p>`).join("")}</div>
   </div>
   <ul class="acts">${activities_
     .map(
       ([label, title, text]) => `
-    <li data-reveal><span>${label}</span><h3>${esc(title)}</h3><p>${esc(text)}</p></li>`,
+    <li><span>${label}</span><h3>${esc(title)}</h3><p>${esc(text)}</p></li>`,
     )
     .join("")}
   </ul>
 </section>
 
 <section class="contact" id="contact" aria-label="Contact">
-  <p class="contact-en round" aria-hidden="true">Contact</p>
+  <h2 class="contact-en round">Contact</h2>
   <p class="contact-lead">${t.contactLead}</p>
   <a class="contact-mail round" href="mailto:${person.email}">${person.email}</a>
   <p class="contact-links">${person.links
