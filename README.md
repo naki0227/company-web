@@ -65,6 +65,10 @@ Shared by every page, in `public/site/`:
 
 Layout is per page type: `src/styles.css` (top), `portfolio.css`, `site.css` (blog, posts, 404) and `public/products/product.css`. Stickers are the drawings in `src/illustrations.tsx`, listed in `src/sticker-list.ts` and rendered by `src/stickers.tsx`; the product pages hold a pasted copy of that markup. Fonts are Montserrat and Noto Sans JP.
 
+## Self-introduction video
+
+`video/` films a 20-second introduction with the site's own logo, stickers and colours. `video/intro.tsx` is the markup, `video/intro.js` places everything for a given second, and `npm run build && node video/render.mjs intro.mp4` writes a 1920×1080, 60 fps file (needs Playwright's Chromium and ffmpeg). It is not part of the site build.
+
 ## Writing a blog post
 
 1. Add `content/blog/<slug>.md`. The file name is the URL: `content/blog/hello-world.md` → `/blog/hello-world`. Use lowercase letters, digits and `-`.
