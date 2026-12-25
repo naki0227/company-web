@@ -1,4 +1,4 @@
-/* On every page: the menu on small screens, the choice of language, the header that makes room for
+/* On every page: the menu on small screens, the header that makes room for
    reading on small screens, and the contents that show where the reader is. */
 (function () {
   "use strict";
@@ -10,16 +10,7 @@
     var burger = document.querySelector("[data-burger]");
     if (!burger) return;
     if (burger.contains(e.target)) return set(burger, burger.getAttribute("aria-expanded") !== "true");
-    var link = e.target.closest(".hd a");
-    if (!link) return;
-    set(burger, false);
-    var lang = link.getAttribute("data-lang");
-    if (!lang) return;
-    /* The edge redirect on "/" reads the cookie, so the choice holds before any script runs. */
-    try {
-      document.cookie = "enludus-lang=" + lang + "; path=/; max-age=31536000; samesite=lax";
-      localStorage.setItem("enludus-lang", lang);
-    } catch { /* blocked storage: the switch still leads to the other page */ }
+    if (e.target.closest(".hd a")) set(burger, false);
   });
   document.addEventListener("keydown", function (e) {
     var burger = document.querySelector('[data-burger][aria-expanded="true"]');

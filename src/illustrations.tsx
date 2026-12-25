@@ -278,3 +278,50 @@ export function UndergroundIcon({ className }: Props) {
     </svg>
   );
 }
+
+/** EnCura: the temple column of the app's icon, with the gable above and the scrolls of the capital. */
+export function MuseumIcon({ className }: Props) {
+  return (
+    <svg {...svg(className, "0 0 96 96")}>
+      <path className="f-o ln" d="M48 7l36 18H12z" />
+      <path className="f-w ln" d="M36 44h24l3 32H33z" />
+      <path className="ln" d="M44 50l-1 20M52 50l1 20" />
+      <path className="f-w ln" d="M20 31h56a9 9 0 1 1-9 9v4H29v-4a9 9 0 1 1-9-9z" />
+      <circle className="f-o" cx="20" cy="40" r="3.4" />
+      <circle className="f-o" cx="76" cy="40" r="3.4" />
+      <rect className="f-o ln" x="20" y="77" width="56" height="11" rx="3" />
+    </svg>
+  );
+}
+
+/** Preplay: the app's P with a controller in it. */
+export function PartyIcon({ className }: Props) {
+  return (
+    <svg {...svg(className, "0 0 96 96")}>
+      <path className="f-o ln" d="M26 8h28c19 0 32 12 32 28S73 64 54 64h-9v13a13 13 0 0 1-26 0V15a7 7 0 0 1 7-7z" transform="translate(-4 2)" />
+      <path className="f-w" d="M34 24c4-3 8 1 14 1s10-4 14-1c7 5 12 20 9 26-3 5-9 1-13-4-2-3-4-3-10-3s-8 0-10 3c-4 5-10 9-13 4-3-6 2-21 9-26z" />
+      <path className="ln" d="M37 29v9M32.5 33.5h9" />
+      <circle className="f-o" cx="62" cy="31" r="2.9" />
+      <circle className="f-o" cx="57" cy="37" r="2.9" />
+    </svg>
+  );
+}
+
+/** Tamahebi: the round snake with the star on its forehead, its tail, and the eight ball. */
+export function SnakeIcon({ className }: Props) {
+  return (
+    <svg {...svg(className, "0 0 96 96")}>
+      <path className="ln" d="M14 82c6-16 14-22 24-14s18 10 28 2" style={{ strokeWidth: 17 }} />
+      <path className="ln-w" d="M14 82c6-16 14-22 24-14s18 10 28 2" style={{ strokeWidth: 8 }} />
+      <circle className="f-w ln" cx="53" cy="38" r="31" />
+      <path className="f-o" d="M53 11l2.7 5.8 6.3.7-4.7 4.3 1.3 6.2-5.6-3.1-5.6 3.1 1.3-6.2-4.7-4.3 6.3-.7z" />
+      <ellipse className="f-o" cx="41" cy="37" rx="4.6" ry="6.4" />
+      <ellipse className="f-o" cx="65" cy="37" rx="4.6" ry="6.4" />
+      <circle className="f-w" cx="39.6" cy="34.6" r="1.7" />
+      <circle className="f-w" cx="63.6" cy="34.6" r="1.7" />
+      <path className="ln-s" d="M45 51c0 5 7 6 8 1 1 5 8 4 8-1" />
+      <circle className="f-o ln" cx="82" cy="80" r="10" />
+      <circle className="f-w" cx="82" cy="80" r="4.6" />
+    </svg>
+  );
+}

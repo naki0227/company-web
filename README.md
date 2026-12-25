@@ -39,8 +39,8 @@ No environment variables are required.
 
 | URL | Source |
 |---|---|
-| `/` | English top page (`index.html` → `src/App.tsx`) |
-| `/ja` | Japanese top page (`ja.html` → same app, `lang="ja"`) |
+| `/` | Japanese top page (`index.html` → `src/App.tsx`) |
+| `/en` | English top page (`en.html` → same app, `lang="en"`) |
 | `/products`, `/about`, `/contact` and `/en/…` | All products, what Enludus is, how to write. Static HTML from `site/company.tsx` |
 | `/portfolio`, `/en/portfolio` | Portfolio, static HTML from `site/profile.ts` and `site/profile-en.ts` |
 | `/blog`, `/blog/<slug>` | Blog, static HTML from `content/blog/*.md` |
@@ -48,7 +48,7 @@ No environment variables are required.
 | `/og/*.png` | Open Graph cards for every page and post, generated at build time (`site/og.ts`) |
 | `/products/*`, `/privacy` | Hand-written pages in `public/`. The build fills in `<header data-site></header>` and `<footer data-site>…</footer>` and `<nav data-toc></nav>`, the contents (`site/shell.ts`) |
 
-A visitor whose browser prefers Japanese is sent from `/` to `/ja` on the first visit. The EN / JA switch in the header is remembered (`localStorage`) and always wins.
+Japanese is the default, at the root; English is under `/en`. Nobody is sent to a language by their browser: the JA / EN switch in the header leads to the other one. `/ja`, the old address of the Japanese top, redirects to `/` (`vercel.json`).
 
 Which page a thing belongs on, when a page gets contents, and what stays on screen while scrolling: `docs/page-structure.md`.
 
@@ -61,7 +61,7 @@ Things that appear on more than one page exist once:
 | File | What it holds |
 |---|---|
 | `src/products.ts` | Each product's sticker, the page its book opens, and that page's colours |
-| `src/shell.tsx` | Header and footer of every page. `public/site/shell.js` works the menu, remembers the language, hides the header while reading on a phone and marks the current section in the contents |
+| `src/shell.tsx` | Header and footer of every page. `public/site/shell.js` works the menu, hides the header while reading on a phone and marks the current section in the contents |
 | `src/blocks.tsx` | Headings, product rows, the list of posts, and the contents of a page |
 | `src/stickers.tsx` | Stickers, the logo, books, the fan of screens and the business card |
 

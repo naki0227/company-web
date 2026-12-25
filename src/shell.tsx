@@ -48,7 +48,7 @@ export function SiteHeader(where: Where) {
         {pair && (
           <div className="lang" role="group" aria-label={t.langLabel}>
             {(["ja", "en"] as const).map((code) => (
-              <a key={code} href={pair[code]} hrefLang={code} lang={code} aria-current={code === lang ? "true" : undefined} data-lang={code}>
+              <a key={code} href={pair[code]} hrefLang={code} lang={code} aria-current={code === lang ? "true" : undefined}>
                 {code.toUpperCase()}
               </a>
             ))}

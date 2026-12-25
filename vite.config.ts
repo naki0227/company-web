@@ -9,7 +9,7 @@ export default defineConfig({
     rollupOptions: {
       input: {
         main: resolve(import.meta.dirname, "index.html"),
-        ja: resolve(import.meta.dirname, "ja.html"),
+        en: resolve(import.meta.dirname, "en.html"),
       },
     },
   },

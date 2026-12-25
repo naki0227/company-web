@@ -16,7 +16,7 @@ import { personEn } from "./profile-en";
 import { html } from "./shell";
 
 type Key = "products" | "about" | "contact";
-type Small = { id: string; kind: "use" | "play"; name: string; headline: string; meta: string; links: { label: string; href: string }[] };
+type Small = { id: string; sticker: StickerId; kind: "use" | "play"; name: string; headline: string; meta: string; links: { label: string; href: string }[] };
 
 const STORE = "https://apps.apple.com/jp/app";
 
@@ -39,9 +39,9 @@ const TEXT = {
     },
     kinds: { use: "つかう", play: "あそぶ" },
     small: [
-      { id: "encura", kind: "use", name: "EnCura", headline: "美術館に行く前も、行ったあとも楽しめるアートガイド。", meta: "iPhone・iPad（iOS 15 以降）。無料。", links: [{ label: "App Store", href: `${STORE}/id6756042890` }, { label: "プライバシーポリシー", href: "/products/encura-privacy" }] },
-      { id: "tamahebi", kind: "play", name: "ころがれ！タマヘビ", headline: "ひっぱって転がす、ヘビのビリヤード。", meta: "iPhone・iPad（iOS 18 以降）。無料、追加のステージなどは買い切り。", links: [{ label: "App Store", href: `${STORE}/id6830031291` }, { label: "遊び方", href: "/products/tamahebi" }] },
-      { id: "preplay", kind: "play", name: "Preplay", headline: "道具も準備もいらない遊びを、その場に合わせて選ぶ。", meta: "iPhone・iPad（iOS 15 以降）。無料。", links: [{ label: "App Store", href: `${STORE}/id6758872014` }, { label: "プライバシーポリシー", href: "/products/preplay-privacy" }] },
+      { id: "encura", sticker: "museum", kind: "use", name: "EnCura", headline: "美術館に行く前も、行ったあとも楽しめるアートガイド。", meta: "iPhone・iPad（iOS 15 以降）。無料。", links: [{ label: "App Store", href: `${STORE}/id6756042890` }, { label: "プライバシーポリシー", href: "/products/encura-privacy" }] },
+      { id: "tamahebi", sticker: "snake", kind: "play", name: "ころがれ！タマヘビ", headline: "ひっぱって転がす、ヘビのビリヤード。", meta: "iPhone・iPad（iOS 18 以降）。無料、追加のステージなどは買い切り。", links: [{ label: "App Store", href: `${STORE}/id6830031291` }, { label: "遊び方", href: "/products/tamahebi" }] },
+      { id: "preplay", sticker: "party", kind: "play", name: "Preplay", headline: "道具も準備もいらない遊びを、その場に合わせて選ぶ。", meta: "iPhone・iPad（iOS 15 以降）。無料。", links: [{ label: "App Store", href: `${STORE}/id6758872014` }, { label: "プライバシーポリシー", href: "/products/preplay-privacy" }] },
     ] as Small[],
     name: ["名前とロゴ", "Enlightenment（啓蒙）と、ラテン語で「遊び」を意味する Ludus を合わせました。ロゴは、開いた本と再生の三角です。"],
     maker: ["つくっている人", person.lead],
@@ -80,9 +80,9 @@ const TEXT = {
     },
     kinds: { use: "Tools", play: "Games" },
     small: [
-      { id: "encura", kind: "use", name: "EnCura", headline: "An art guide for before and after the museum.", meta: "iOS 15+, iPhone and iPad. Free. In Japanese.", links: [{ label: "App Store", href: `${STORE}/id6756042890` }, { label: "Privacy", href: "/products/encura-privacy" }] },
-      { id: "tamahebi", kind: "play", name: "Tamahebi", headline: "Pull back and let go: billiards with a snake.", meta: "iOS 18+, iPhone and iPad. Free, with one-time purchases for more stages.", links: [{ label: "App Store", href: `${STORE}/id6830031291` }, { label: "How to play (Japanese)", href: "/products/tamahebi" }] },
-      { id: "preplay", kind: "play", name: "Preplay", headline: "Picks a game for right here, with nothing to bring or prepare.", meta: "iOS 15+, iPhone and iPad. Free. In Japanese.", links: [{ label: "App Store", href: `${STORE}/id6758872014` }, { label: "Privacy", href: "/products/preplay-privacy" }] },
+      { id: "encura", sticker: "museum", kind: "use", name: "EnCura", headline: "An art guide for before and after the museum.", meta: "iOS 15+, iPhone and iPad. Free. In Japanese.", links: [{ label: "App Store", href: `${STORE}/id6756042890` }, { label: "Privacy", href: "/products/encura-privacy" }] },
+      { id: "tamahebi", sticker: "snake", kind: "play", name: "Tamahebi", headline: "Pull back and let go: billiards with a snake.", meta: "iOS 18+, iPhone and iPad. Free, with one-time purchases for more stages.", links: [{ label: "App Store", href: `${STORE}/id6830031291` }, { label: "How to play (Japanese)", href: "/products/tamahebi" }] },
+      { id: "preplay", sticker: "party", kind: "play", name: "Preplay", headline: "Picks a game for right here, with nothing to bring or prepare.", meta: "iOS 15+, iPhone and iPad. Free. In Japanese.", links: [{ label: "App Store", href: `${STORE}/id6758872014` }, { label: "Privacy", href: "/products/preplay-privacy" }] },
     ] as Small[],
     name: ["Name and logo", "Enlightenment, and Ludus, the Latin word for play. The logo is an open book with a play button."],
     maker: ["Who makes it", personEn.lead],
@@ -136,8 +136,6 @@ function page(key: Key, lang: Lang, main: ReactNode, more: { index?: ReactNode; 
   );
 }
 
-const icon = (id: string) => <img src={`/img/icons/${id}.webp`} width="256" height="256" alt="" loading="lazy" />;
-
 function productsPage(lang: Lang) {
   const t = TEXT[lang];
   const items = copy[lang].products.items;
@@ -161,7 +159,7 @@ function productsPage(lang: Lang) {
           {small.map((p) => (
             <li key={p.id}>
               <a href={`#${p.id}`}>
-                {icon(p.id)}
+                <Sticker id={p.sticker} />
                 <span>{breakable(p.name)}</span>
               </a>
             </li>
@@ -183,7 +181,9 @@ function productsPage(lang: Lang) {
           <ul className="small">
             {small.map((p) => (
               <li key={p.id} id={p.id}>
-                {icon(p.id)}
+                <div className="small-art">
+                  <Sticker id={p.sticker} land />
+                </div>
                 <div>
                   <h3 className={latin(p.name)}>{p.name}</h3>
                   <p className="p-headline">{p.headline}</p>
@@ -203,7 +203,7 @@ function productsPage(lang: Lang) {
       ))}
       <ToToc lang={lang} />
     </>,
-    { index, stickers: items.map((p) => PRODUCTS[p.id].sticker) },
+    { index, stickers: [...items.map((p) => PRODUCTS[p.id].sticker), ...t.small.map((p) => p.sticker)] },
   );
 }
 

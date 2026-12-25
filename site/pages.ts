@@ -66,7 +66,7 @@ export type Head = {
 
 export type { Lang };
 
-/** Hides the hero's stickers until stickers.js throws them, for three seconds at most. index.html and ja.html hold the same line. */
+/** Hides the hero's stickers until stickers.js throws them, for three seconds at most. index.html and en.html hold the same line. */
 const WAIT = `<script>if(!matchMedia("(prefers-reduced-motion: reduce)").matches&&!(navigator.connection&&navigator.connection.saveData)){document.documentElement.classList.add("wait");setTimeout(function(){document.documentElement.classList.remove("wait")},3000)}</script>\n`;
 
 const LOCALE = { ja: "ja_JP", en: "en_US" } as const;
@@ -311,7 +311,7 @@ export function notFoundPage(posts: Post[]) {
 <section class="list" aria-label="行き先">
   <ol class="posts nf-links">
     ${[
-      ["/ja", "Enludus トップ", "Enludus とプロダクトの紹介"],
+      ["/", "Enludus トップ", "Enludus とプロダクトの紹介"],
       ["/", "Enludus (English)", "The top page in English"],
       ["/products", "製品", "つくって、運営しているもの"],
       ["/portfolio", "Portfolio", "長瀬 唯楓のポートフォリオ"],

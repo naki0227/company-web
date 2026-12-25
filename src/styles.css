@@ -1,5 +1,5 @@
 /* The company top's own layout. Colours, type, stickers, header, card and footer are in
-   public/site/ink.css, which index.html and ja.html load before this. */
+   public/site/ink.css, which index.html and en.html load before this. */
 
 /* Hero: the claim on the left, the book with its fan of screens on the right. */
 .hero { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.12fr); align-items: center; gap: 24px clamp(16px, 3vw, 56px); max-width: 1440px; margin: 0 auto; padding: 0 var(--gutter); }

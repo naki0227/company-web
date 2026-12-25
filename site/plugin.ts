@@ -91,8 +91,8 @@ export function contentPages(): Plugin {
       server.watcher.add(`${root}/content`);
       server.middlewares.use(async (req, res, next) => {
         const url = req.url ?? "/";
-        if (/^\/ja\/?(\?|$)/.test(url)) {
-          req.url = url.replace(/^\/ja\/?/, "/ja.html");
+        if (/^\/en\/?(\?|$)/.test(url)) {
+          req.url = url.replace(/^\/en\/?/, "/en.html");
           return next();
         }
         const file = fileFor(url);

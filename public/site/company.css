@@ -4,17 +4,17 @@
 @media (min-width: 901px) { .head { padding-right: clamp(250px, 31vw, 440px); } } /* the sticker's side stays free */
 .sec { padding-block: clamp(56px, 7vw, 104px); }
 
-/* Products: what is on the page, as stickers. The ones without a drawing show their app icon. */
+/* Products: what is on the page, as stickers. */
 .pick { display: grid; gap: 10px; margin-top: 40px; }
 .pick ul { display: flex; flex-wrap: wrap; gap: 6px 26px; }
 .pick a { display: flex; align-items: center; gap: 12px; min-height: 60px; font-size: 16px; font-weight: 700; text-decoration: none; }
 .pick span:last-child { min-width: 0; word-break: keep-all; overflow-wrap: anywhere; }
 .pick .st { --s: 46; position: relative; flex: none; }
 .pick .st-sh { filter: blur(2px); transform: translate(2px, 4px); }
-.pick img { width: 42px; height: 42px; border-radius: 10px; }
 .small { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: clamp(48px, 6vw, 96px); margin-top: clamp(80px, 9vw, 136px); }
-.small li { display: grid; grid-template-columns: 112px minmax(0, 1fr); gap: 28px; }
-.small img { width: 112px; height: 112px; border-radius: 25px; box-shadow: 6px 12px 22px rgba(0, 0, 0, 0.14); }
+.small li { display: grid; grid-template-columns: 124px minmax(0, 1fr); gap: 32px; }
+.small-art { position: relative; height: 124px; }
+.small-art .st { --s: 124; }
 .small h3 { font-size: clamp(24px, 2.3vw, 32px); line-height: 1.35; }
 .small .p-headline { margin-top: 8px; font-size: 18px; }
 
@@ -57,10 +57,10 @@
   .pick ul { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 4px 14px; }
   .pick a { min-height: 54px; gap: 10px; font-size: 14px; line-height: 1.4; }
   .pick .st { --s: 40; }
-  .pick img { width: 36px; height: 36px; border-radius: 9px; }
   .small, .mails { grid-template-columns: minmax(0, 1fr); gap: 52px; }
-  .small li { grid-template-columns: 76px minmax(0, 1fr); gap: 18px; }
-  .small img { width: 76px; height: 76px; border-radius: 17px; }
+  .small li { grid-template-columns: 84px minmax(0, 1fr); gap: 20px; }
+  .small-art { height: 84px; }
+  .small-art .st { --s: 84; }
   .named, .maker { grid-template-columns: minmax(0, 1fr); gap: 34px; }
   .named-mark { width: 120px; }
   .maker .bk { --bw0: 150px; }

@@ -10,7 +10,7 @@
   function path(url) { return new URL(url, location.href).pathname.replace(/\/$/, ""); }
   function depth(url) {
     var p = path(url);
-    return p === "" || p === "/ja" ? 0 : /^\/(blog|products)\/./.test(p) ? 2 : 1;
+    return p === "" || p === "/en" ? 0 : /^\/(blog|products)\/./.test(p) ? 2 : 1;
   }
   function seen(r) { return r.bottom > 40 && r.top < innerHeight - 40 && r.right > 0 && r.left < innerWidth; }
   /* The book that leads to a page: the one just pressed, or the first one on screen. */

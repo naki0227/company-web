@@ -5,19 +5,7 @@
   "outputDirectory": "dist",
   "cleanUrls": true,
   "redirects": [
-    {
-      "source": "/",
-      "has": [{ "type": "cookie", "key": "enludus-lang", "value": "ja" }],
-      "destination": "/ja",
-      "permanent": false
-    },
-    {
-      "source": "/",
-      "has": [{ "type": "header", "key": "accept-language", "value": "(?i)^ja\\b.*" }],
-      "missing": [{ "type": "cookie", "key": "enludus-lang" }],
-      "destination": "/ja",
-      "permanent": false
-    }
+    { "source": "/ja", "destination": "/", "permanent": true }
   ],
   "headers": [
     {

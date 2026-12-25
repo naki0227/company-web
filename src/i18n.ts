@@ -2,10 +2,10 @@ import type { ProductId } from "./products";
 
 export type Lang = "en" | "ja";
 
-/** The pages that exist in both languages: Japanese at the root, English under /en. Only the top is
-    the other way round, because those two addresses were there first. */
+/** The pages that exist in both languages: Japanese at the root, English under /en. Nobody is
+    sent to a language by their browser; the switch in the header leads to the other one. */
 export const ROUTES = {
-  home: { ja: "/ja", en: "/" },
+  home: { ja: "/", en: "/en" },
   products: { ja: "/products", en: "/en/products" },
   portfolio: { ja: "/portfolio", en: "/en/portfolio" },
   about: { ja: "/about", en: "/en/about" },
