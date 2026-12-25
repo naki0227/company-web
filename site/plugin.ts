@@ -3,15 +3,14 @@ import { copy } from "../src/i18n";
 import { renderCards, type Card } from "./og";
 import { lazyCss } from "./fonts";
 import { loadPosts, type Post } from "./posts";
-import { monoPage } from "./mono";
-import { blogIndexPage, feed, notFoundPage, portfolioPage, postPage, sitemap } from "./pages";
+import { portfolioPage } from "./portfolio";
+import { blogIndexPage, feed, notFoundPage, postPage, sitemap } from "./pages";
 
 /** Every generated text file, keyed by its output path. */
 function pages(posts: Post[]) {
   const files = new Map<string, string>([
     ["portfolio.html", portfolioPage(posts)],
     ["en/portfolio.html", portfolioPage(posts, "en")],
-    ["portfolio-mono.html", monoPage(posts)],
     ["blog.html", blogIndexPage(posts)],
     ["404.html", notFoundPage(posts)],
     ["blog/feed.xml", feed(posts.filter((p) => !p.draft))],
@@ -27,7 +26,7 @@ function cards(posts: Post[]): Card[] {
   return [
     { file: "og/home.png", kicker: "INDEPENDENT SOFTWARE", title: "Five apps, made and run by Enludus." },
     { file: "og/ja.png", kicker: "個人でつくるソフトウェア", title: "5つのアプリを、つくって、運営しています。" },
-    { file: "og/portfolio.png", kicker: "PORTFOLIO", title: "IBUKI NAGASE", variant: "name" },
+    { file: "og/portfolio.png", kicker: "PORTFOLIO", title: "Ibuki Nagase", variant: "name" },
     { file: "og/blog.png", kicker: "BLOG", title: "つくっているもの、学んだこと、考えたことの記録。" },
     ...posts.map((p) => ({ file: `og/blog/${p.slug}.png`, kicker: `BLOG — ${dot(p.date)}`, title: p.title })),
   ];

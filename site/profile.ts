@@ -2,8 +2,6 @@
 // the source of most of it is naki0227/portfolio (content/*.ts).
 
 export const person = {
-  latinFirst: "IBUKI",
-  latinLast: "NAGASE",
   name: "長瀬 唯楓",
   role: "Enludus 代表 / ソフトウェアエンジニア",
   /** One entry per line in the hero. */
@@ -19,10 +17,7 @@ export const person = {
 
 export type Work = {
   name: string;
-  category: string;
   status: string;
-  /** Not released yet: the status pill is drawn as an outline. */
-  wip?: boolean;
   /** One sentence, always visible on the row — it has to say what the product is. */
   summary: string;
   problem: string;
@@ -30,14 +25,13 @@ export type Work = {
   learning?: string;
   stack: string[];
   links: { label: string; href: string }[];
-  /** Screenshot under /img/products (`<base>-<width>.webp`), shown when the row is opened. */
+  /** Screenshot under /img/products (`<base>-<width>.webp`), beside the text. */
   shot?: { base: string; widths: number[]; ratio: number; alt: string; shape: "phone" | "screen" };
 };
 
 export const works: Work[] = [
   {
     name: "StudyReel",
-    category: "iOS / Learning",
     status: "App Store で公開中",
     summary: "勉強した時間を、その様子のタイムラプスと一緒に残す iOS アプリ。",
     problem:
@@ -56,7 +50,6 @@ export const works: Work[] = [
   },
   {
     name: "job match",
-    category: "Web / Applied AI",
     status: "Web で公開中",
     summary: "公開されている求人と自分の希望を照らし合わせて、合う所と違う所を見せる Web ツール。",
     problem:
@@ -73,7 +66,6 @@ export const works: Work[] = [
   },
   {
     name: "Useful Map",
-    category: "iOS / Mobility",
     status: "App Store で公開中",
     summary: "徒歩・電車・車を並べて比べてから、行き方を決められる iOS の地図アプリ。",
     problem:
@@ -93,7 +85,6 @@ export const works: Work[] = [
   },
   {
     name: "Logiscore",
-    category: "Rust / WebAssembly",
     status: "Web で公開中",
     summary: "テキストやコードを音楽に変えて、録音した音から元に戻せるブラウザアプリ。",
     problem:
@@ -113,7 +104,6 @@ export const works: Work[] = [
   },
   {
     name: "五十音マインスイーパー",
-    category: "Game / Expo",
     status: "Web と App Store で公開中",
     summary: "五十音表の「地雷」を手がかりに、相手のことばを当てる推理ゲーム。2 人でも、ひとりでも遊べます。",
     problem:
@@ -131,7 +121,6 @@ export const works: Work[] = [
   },
   {
     name: "あそび横丁",
-    category: "Web / Game",
     status: "Web で公開中",
     summary: "けん玉や輪投げなどを、ログインもインストールもなしで遊べるブラウザのミニゲーム集。",
     problem:
@@ -150,9 +139,7 @@ export const works: Work[] = [
   },
   {
     name: "梅田地下ナビ",
-    category: "PWA / Navigation",
     status: "開発中",
-    wip: true,
     summary: "GPS が届かない梅田の地下街で、目的の出口まで案内する Web アプリ（PWA）。",
     problem:
       "梅田の地下は出口も通路も多くて迷いやすく、GPS もほとんど当てになりません。",
@@ -171,17 +158,14 @@ export const works: Work[] = [
 
 export const capabilities = [
   {
-    label: "Backend",
     title: "あとから直しやすく作る",
     text: "Go と Rust で、API や処理の土台を作ります。エラー・状態・データの境目を先に決めて、変更したときにどこまで影響するかを追えるようにしています。",
   },
   {
-    label: "Product",
     title: "困りごとを聞いて決める",
     text: "誰が何に困っているのかを聞いて、作るものと作らないものを分けます。必要な形に合わせて、Web の画面も iOS アプリも作ります。",
   },
   {
-    label: "Operations",
     title: "公開したあとも直し続ける",
     text: "テストと CI を用意して、公開後に見つかった不具合や、届いた要望に対応します。AWS と Kubernetes は、学習用の環境を作りながら勉強しています。",
   },
@@ -202,19 +186,14 @@ export const about = [
 ];
 
 export const facts = [
-  ["University", "大阪電気通信大学", "2024.04 — 2028.03 卒業予定"],
-  ["Language", "TOEIC L&R 750", "2026.07"],
-  ["Enludus", "個人事業主", "iOS アプリと Web サービスの開発・運営"],
+  ["大阪電気通信大学", "2024.04 — 2028.03 卒業予定"],
+  ["TOEIC L&R 750", "2026.07"],
+  ["個人事業主", "iOS アプリと Web サービスの開発・運営"],
 ] as const;
 
 export const activities = [
-  ["Community", "OECU TECH", "大学で立ち上げた技術コミュニティ。学んだことを持ち寄って、共有できる場を作っています。"],
-  ["Work", "USJ / 塾講師", "USJ ではエリアリーダーを経験しました。塾講師のときに受けた相談は、StudyReel を作るきっかけになりました。"],
-  ["Outside of code", "ボルダリング", "高校ではクライミング部の部長で、県大会 3 位。登り方を考えながら壁に向かう時間が、いまも好きです。"],
-  ["Favorite", "Minecraft", "一番好きなゲームです。自由に考えて、少しずつ形にしていけるところが気に入っています。"],
+  ["OECU TECH", "大学で立ち上げた技術コミュニティ。学んだことを持ち寄って、共有できる場を作っています。"],
+  ["USJ / 塾講師", "USJ ではエリアリーダーを経験しました。塾講師のときに受けた相談は、StudyReel を作るきっかけになりました。"],
+  ["ボルダリング", "高校ではクライミング部の部長で、県大会 3 位。登り方を考えながら壁に向かう時間が、いまも好きです。"],
+  ["Minecraft", "一番好きなゲームです。自由に考えて、少しずつ形にしていけるところが気に入っています。"],
 ] as const;
-
-export const marquee = [
-  "Go", "Rust", "TypeScript", "React", "Swift", "SwiftUI", "WebAssembly",
-  "PostgreSQL", "Supabase", "AWS", "Kubernetes", "Docker",
-];

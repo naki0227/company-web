@@ -11,7 +11,6 @@ export const personEn = {
 export const worksEn: Work[] = [
   {
     name: "StudyReel",
-    category: "iOS / Learning",
     status: "On the App Store",
     summary: "An iOS app that keeps your study time together with a time-lapse of the session.",
     problem:
@@ -29,7 +28,6 @@ export const worksEn: Work[] = [
   },
   {
     name: "job match",
-    category: "Web / Applied AI",
     status: "Live on the web",
     summary: "A web tool that compares public job posts with what you want, and shows what fits and what doesn't.",
     problem: "Every company writes its requirements differently, so it is hard to tell whether a job actually fits you.",
@@ -44,7 +42,6 @@ export const worksEn: Work[] = [
   },
   {
     name: "Useful Map",
-    category: "iOS / Mobility",
     status: "On the App Store",
     summary: "An iOS map app that puts walking, trains and driving side by side before you pick a route.",
     problem: "Deciding whether to walk, take the train or drive meant switching views in a route app again and again.",
@@ -62,7 +59,6 @@ export const worksEn: Work[] = [
   },
   {
     name: "Logiscore",
-    category: "Rust / WebAssembly",
     status: "Live on the web",
     summary: "A browser app that turns text or code into music, and a recording of it back into the original.",
     problem:
@@ -81,7 +77,6 @@ export const worksEn: Work[] = [
   },
   {
     name: "Gojuon Minesweeper",
-    category: "Game / Expo",
     status: "Web and App Store",
     summary: "A word-guessing game where mines on the kana chart are the clues. For two players, or one.",
     problem: "I wanted the “reason from the numbers” fun of Minesweeper as a word game two people can play around one screen.",
@@ -97,7 +92,6 @@ export const worksEn: Work[] = [
   },
   {
     name: "Asobi Yokocho",
-    category: "Web / Game",
     status: "Live on the web",
     summary: "Browser mini games such as kendama and ring toss, with no sign-in and nothing to install.",
     problem:
@@ -116,9 +110,7 @@ export const worksEn: Work[] = [
   },
   {
     name: "Umeda Underground Navi",
-    category: "PWA / Navigation",
     status: "In development",
-    wip: true,
     summary: "A web app (PWA) that guides you to the right exit in Umeda's underground malls, where GPS doesn't reach.",
     problem: "Umeda's underground has many exits and passages and is easy to get lost in, and GPS is barely usable below ground.",
     approach:
@@ -136,17 +128,14 @@ export const worksEn: Work[] = [
 
 export const capabilitiesEn = [
   {
-    label: "Backend",
     title: "Easy to change later",
     text: "I build APIs and processing in Go and Rust. Deciding the boundaries for errors, state and data first makes it possible to see how far a change reaches.",
   },
   {
-    label: "Product",
     title: "Listen, then decide",
     text: "I ask who is stuck and on what, then separate what to build from what not to. Depending on what is needed, I build web screens or iOS apps.",
   },
   {
-    label: "Operations",
     title: "Keep fixing after release",
     text: "I set up tests and CI, then work through the bugs and requests that arrive after launch. I'm learning AWS and Kubernetes by building practice environments.",
   },
@@ -167,14 +156,14 @@ export const aboutEn = [
 ];
 
 export const factsEn = [
-  ["University", "Osaka Electro-Communication University", "2024.04 — 2028.03 (expected)"],
-  ["Language", "TOEIC L&R 750", "2026.07"],
-  ["Enludus", "Sole proprietor", "Building and running iOS apps and web services"],
+  ["Osaka Electro-Communication University", "2024.04 — 2028.03 (expected)"],
+  ["TOEIC L&R 750", "2026.07"],
+  ["Sole proprietor", "Building and running iOS apps and web services"],
 ] as const;
 
 export const activitiesEn = [
-  ["Community", "OECU TECH", "A tech community I started at my university, where people bring what they've learned and share it."],
-  ["Work", "USJ / Tutor", "Area leader at Universal Studios Japan. Questions from students as a tutor led to learning apps like StudyReel."],
-  ["Outside of code", "Bouldering", "Captain of my high-school climbing club, 3rd at the prefectural tournament. I still love working out a problem on the wall."],
-  ["Favorite", "Minecraft", "My favourite game. I like thinking freely and building things up a little at a time."],
+  ["OECU TECH", "A tech community I started at my university, where people bring what they've learned and share it."],
+  ["USJ / Tutor", "Area leader at Universal Studios Japan. Questions from students as a tutor led to learning apps like StudyReel."],
+  ["Bouldering", "Captain of my high-school climbing club, 3rd at the prefectural tournament. I still love working out a problem on the wall."],
+  ["Minecraft", "My favourite game. I like thinking freely and building things up a little at a time."],
 ] as const;

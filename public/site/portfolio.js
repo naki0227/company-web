@@ -1,4 +1,4 @@
-/* /portfolio-mono. No dependencies. Everything that moves is one kind of spring, so a press
+/* /portfolio and /en/portfolio. No dependencies. Everything that moves is one kind of spring, so a press
    in the middle of a throw carries on from the current position and speed. The loop sleeps
    when all springs are at rest. With reduced motion or Save-Data nothing moves: the stickers
    simply sit where they land. */

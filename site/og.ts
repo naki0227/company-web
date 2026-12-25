@@ -2,9 +2,11 @@ import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import { Resvg } from "@resvg/resvg-js";
 import satori from "satori";
+import { LOGO, LOGO_BOX } from "./logo";
 
 // Open Graph images (1200×630), one per page and per post, drawn at build time in the
-// site's warm look: paper ground, brown text, the logo's orange, sky and navy. Fonts are fetched from Google Fonts
+// site's warm look: paper ground, brown text, the logo's orange, sky and navy. The portfolio card is
+// ink on white with the business-card logo, like its page. Fonts are fetched from Google Fonts
 // as TrueType, with the Japanese face subset to just the characters the cards use.
 
 export type Card = {
@@ -12,7 +14,7 @@ export type Card = {
   file: string;
   kicker: string;
   title: string;
-  /** "name" sets the title huge in Latin caps; "title" is a wrapped headline. */
+  /** "name" is the portfolio card: the logo and the name; "title" is a wrapped headline. */
   variant?: "name" | "title";
 };
 
@@ -26,7 +28,7 @@ const SKY = "#92ddff";
 const ACCENT = "#c95424";
 const ACCENT_L = "#f08c4f";
 
-type Font = { name: string; data: ArrayBuffer; weight: 600 | 700; style: "normal" };
+type Font = { name: string; data: ArrayBuffer; weight: 600 | 700 | 800; style: "normal" };
 
 async function ttf(family: string, weight: number, text?: string) {
   const query = `family=${family.replace(/ /g, "+")}:wght@${weight}${text ? `&text=${encodeURIComponent(text)}` : ""}`;
@@ -41,13 +43,17 @@ async function ttf(family: string, weight: number, text?: string) {
 
 async function fonts(cards: Card[]): Promise<Font[]> {
   const chars = [...new Set(cards.map((c) => c.title + c.kicker).join("") + "長瀬唯楓enludus.com")].join("");
-  const [latin, japanese] = await Promise.all([
+  const [latin, japanese, name, nameJa] = await Promise.all([
     ttf("Fredoka", 600),
     ttf("Zen Maru Gothic", 700, chars),
+    ttf("Montserrat", 800),
+    ttf("Noto Sans JP", 700, "長瀬 唯楓"),
   ]);
   return [
     { name: "Fredoka", data: latin, weight: 600, style: "normal" },
     { name: "Zen Maru Gothic", data: japanese, weight: 700, style: "normal" },
+    { name: "Montserrat", data: name, weight: 800, style: "normal" },
+    { name: "Noto Sans JP", data: nameJa, weight: 700, style: "normal" },
   ];
 }
 
@@ -84,27 +90,39 @@ function logo(size: number) {
   ]);
 }
 
+/** The portfolio card: the business-card logo beside the name. */
+function nameCard(card: Card): Node {
+  const mark: Node = {
+    type: "svg",
+    props: { width: 350, height: 326, viewBox: LOGO_BOX, children: Object.values(LOGO).map((d) => ({ type: "path", props: { d, fill: "#232323" } })) },
+  };
+  return h("div", { width: W, height: H, display: "flex", alignItems: "center", justifyContent: "center", background: "#fcfcfc", color: "#232323" }, [
+    mark,
+    h("div", { display: "flex", flexDirection: "column", marginLeft: 64 }, [
+      h("div", { display: "flex", flexDirection: "column", fontFamily: "Montserrat", fontWeight: 800, fontSize: 142, lineHeight: 0.95, letterSpacing: -5 }, card.title.split(" ").map((x) => h("div", { display: "flex" }, x))),
+      h("div", { display: "flex", alignItems: "center", marginTop: 34, fontSize: 32 }, [
+        h("div", { display: "flex", fontFamily: "Noto Sans JP", fontWeight: 700 }, "長瀬 唯楓"),
+        h("div", { display: "flex", marginLeft: 28, fontFamily: "Montserrat", fontWeight: 800, fontSize: 28 }, "enludus.com"),
+      ]),
+    ]),
+  ]);
+}
+
 function tree(card: Card): Node {
-  const dot = h("div", { width: 30, height: 30, borderRadius: 15, background: ACCENT_L, marginLeft: 8, marginBottom: 26 });
-  const body =
-    card.variant === "name"
-      ? h("div", { display: "flex", flexDirection: "column", color: NAVY, fontFamily: "Fredoka", fontSize: 176, lineHeight: 0.9, letterSpacing: -3 }, [
-          h("div", { display: "flex" }, card.title.split(" ")[0]),
-          h("div", { display: "flex", alignItems: "flex-end", paddingLeft: 96 }, [card.title.split(" ").slice(1).join(" "), dot]),
-        ])
-      : h(
-          "div",
-          {
-            display: "flex",
-            flexWrap: "wrap",
-            fontFamily: "Zen Maru Gothic, Fredoka",
-            fontSize: card.title.length > 34 ? 52 : 62,
-            lineHeight: 1.45,
-            letterSpacing: 1.5,
-            maxWidth: 960,
-          },
-          phrases(card.title).map((p) => h("span", { whiteSpace: "pre" }, p)),
-        );
+  if (card.variant === "name") return nameCard(card);
+  const body = h(
+    "div",
+    {
+      display: "flex",
+      flexWrap: "wrap",
+      fontFamily: "Zen Maru Gothic, Fredoka",
+      fontSize: card.title.length > 34 ? 52 : 62,
+      lineHeight: 1.45,
+      letterSpacing: 1.5,
+      maxWidth: 960,
+    },
+    phrases(card.title).map((p) => h("span", { whiteSpace: "pre" }, p)),
+  );
   return h(
     "div",
     { width: W, height: H, display: "flex", padding: 36, background: GROUND, color: INK },

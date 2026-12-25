@@ -1,5 +1,4 @@
-/* Portfolio + Blog. No dependencies. Motion stops for prefers-reduced-motion and saveData,
-   and the band only runs while it is on screen and the tab is visible. */
+/* Blog, posts and 404. No dependencies. Motion stops for prefers-reduced-motion and saveData. */
 (function () {
   "use strict";
   var root = document.documentElement;
@@ -37,37 +36,6 @@
       el.classList.add("is-pre");
       io.observe(el);
     });
-  }
-
-  /* The stack band: the page's single ambient motion. It pauses off screen, in a hidden
-     tab and under the pointer, and the button stops it for good. */
-  var band = document.querySelector("[data-marquee]");
-  if (band && !still) {
-    var seen = !hasIO, over = false, stopped = false;
-    var stop = band.querySelector(".band-stop");
-    var update = function () { band.classList.toggle("is-paused", stopped || over || !seen || document.hidden); };
-    band.classList.add("is-running");
-    if (hasIO) new IntersectionObserver(function (e) { seen = e[0].isIntersecting; update(); }).observe(band);
-    document.addEventListener("visibilitychange", update);
-    band.addEventListener("mouseenter", function () { over = true; update(); });
-    band.addEventListener("mouseleave", function () { over = false; update(); });
-    stop.hidden = false;
-    stop.addEventListener("click", function () {
-      stopped = !stopped;
-      band.classList.toggle("is-stopped", stopped);
-      stop.setAttribute("aria-label", stop.getAttribute(stopped ? "data-start" : "data-stop"));
-      update();
-    });
-    update();
-  }
-
-  /* Osaka time in the hero. Updates once a minute; no animation. */
-  var clock = document.querySelector("[data-clock]");
-  if (clock) {
-    var fmt = new Intl.DateTimeFormat("ja-JP", { hour: "2-digit", minute: "2-digit", hour12: false, timeZone: "Asia/Tokyo" });
-    var tick = function () { clock.textContent = fmt.format(new Date()); };
-    tick();
-    setTimeout(function () { tick(); setInterval(tick, 60000); }, 60000 - (Date.now() % 60000));
   }
 
   /* Copy the post URL. The button stays hidden where the Clipboard API is missing. */

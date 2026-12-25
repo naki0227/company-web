@@ -1,18 +1,7 @@
-import { art, workArt } from "./art";
+import { art } from "./art";
 import { lazyCss } from "./fonts";
 import type { Post } from "./posts";
-import type { Work } from "./profile";
-import { aboutEn, activitiesEn, capabilitiesEn, factsEn, personEn, skillsEn, worksEn } from "./profile-en";
-import {
-  about,
-  activities,
-  capabilities,
-  facts,
-  marquee,
-  person,
-  skills,
-  works,
-} from "./profile";
+import { person } from "./profile";
 
 export const SITE = "https://enludus.com";
 
@@ -58,7 +47,7 @@ export function external(href: string) {
   return /^https?:\/\//.test(href) ? ' target="_blank" rel="noopener noreferrer"' : "";
 }
 
-type Head = {
+export type Head = {
   title: string;
   description: string;
   path: string;
@@ -72,44 +61,18 @@ type Head = {
   alternates?: Record<Lang, string>;
 };
 
-type Lang = "ja" | "en";
+export type Lang = "ja" | "en";
 
-const CHROME = {
-  ja: {
-    skip: "本文へ移動",
-    home: "Enludus トップページ",
-    homeHref: "/ja",
-    mainNav: "メインメニュー",
-    menu: "メニュー",
-    contact: "お問い合わせ",
-    footerNav: "フッター",
-    locale: "ja_JP",
-    nav: [
-      ["", "/ja#products", "Products", "製品", "Pin"],
-      ["blog", "/blog", "Blog", "ブログ", "Pencil"],
-      ["portfolio", "/portfolio", "Founder", "代表", "Leaf"],
-      ["", "/ja#company", "About", "運営者情報", "Mug"],
-    ],
-    footer: [["/ja", "Enludus トップ"], ["/portfolio", "代表"], ["/blog", "ブログ"], ["/blog/feed.xml", "RSS"], ["/privacy", "プライバシーポリシー"]],
-  },
-  en: {
-    skip: "Skip to content",
-    home: "Enludus home",
-    homeHref: "/",
-    mainNav: "Primary",
-    menu: "Menu",
-    contact: "Contact",
-    footerNav: "Footer",
-    locale: "en_US",
-    nav: [
-      ["", "/#products", "", "Products", "Pin"],
-      ["blog", "/blog", "", "Blog", "Pencil"],
-      ["portfolio", "/en/portfolio", "", "Founder", "Leaf"],
-      ["", "/#company", "", "About", "Mug"],
-    ],
-    footer: [["/", "Enludus"], ["/en/portfolio", "Founder"], ["/blog", "Blog (Japanese)"], ["/blog/feed.xml", "RSS"], ["/privacy", "Privacy (Japanese)"]],
-  },
-} as const;
+const LOCALE = { ja: "ja_JP", en: "en_US" } as const;
+
+const NAV = [
+  ["", "/ja#products", "Products", "製品", "Pin"],
+  ["blog", "/blog", "Blog", "ブログ", "Pencil"],
+  ["", "/portfolio", "Founder", "代表", "Leaf"],
+  ["", "/ja#company", "About", "運営者情報", "Mug"],
+] as const;
+
+const FOOTER = [["/ja", "Enludus トップ"], ["/portfolio", "代表"], ["/blog", "ブログ"], ["/blog/feed.xml", "RSS"], ["/privacy", "プライバシーポリシー"]] as const;
 
 /**
  * Fredoka for Latin, Zen Maru Gothic for Japanese — the same pair as the company top.
@@ -131,49 +94,10 @@ ${lazyCss(`https://fonts.googleapis.com/css2?family=Zen+Maru+Gothic:wght@500;700
 
 const LOGO = `<span class="logo-mark" aria-hidden="true"><span class="logo-bar logo-bar-a"></span><span class="logo-bar logo-bar-b"></span><span class="logo-bar logo-bar-c"></span><span class="logo-dot"></span></span>`;
 
-/** A work's screenshot. All but the first sit inside a closed <details>, so lazy loading keeps them off the wire until opened. */
-function shot(s: NonNullable<Work["shot"]>) {
-  const [w] = s.widths;
-  const srcset = s.widths.map((x) => `${s.base}-${x}.webp ${x}w`).join(", ");
-  const sizes = s.shape === "phone" ? "260px" : "(max-width: 600px) 82vw, 260px";
-  return `<figure class="work-shot is-${s.shape}"><img src="${s.base}-${w}.webp" srcset="${srcset}" sizes="${sizes}" width="${w}" height="${Math.round(w * s.ratio)}" alt="${esc(s.alt)}" loading="lazy" decoding="async" /></figure>`;
-}
-
-function layout(head: Head, current: "portfolio" | "blog" | "", main: string) {
+/** The head every static page shares: title, canonical, hreflang, Open Graph, analytics, JSON-LD. */
+export function htmlDocument(head: Head, assets: { fonts: string; css: string; js: string; theme: string }, body: string) {
   const url = SITE + head.path;
   const lang = head.lang ?? "ja";
-  const c = CHROME[lang];
-  const nav = c.nav
-    .map(
-      ([key, href, en, ja, icon], i) =>
-        `<a href="${href}" style="--i:${i}"${key && key === current ? ' aria-current="page"' : ""}>${art(icon, "hd-icon")}<span><small class="round">${en}</small>${ja}</span></a>`,
-    )
-    .join("");
-  const edge = ["StudyIcon", "MapIcon", "CareerIcon", "SoundIcon", "KanaIcon", "VideoIcon", "LoupeIcon"] as const;
-  const body = `<body${current === "portfolio" ? ' class="page-portfolio"' : ""}>
-<a class="skip" href="#main">${c.skip}</a>
-<header class="hd">
-  <a class="hd-brand" href="${c.homeHref}" aria-label="${c.home}">${LOGO}<span class="round">Enludus</span></a>
-  <nav class="hd-nav" id="menu" aria-label="${c.mainNav}">${nav}</nav>
-  <div class="hd-end">
-    <a class="btn btn-sm" href="mailto:${person.email}">${c.contact}</a>
-    <button class="burger" type="button" aria-expanded="false" aria-controls="menu" aria-label="${c.menu}" data-burger><span></span></button>
-  </div>
-</header>
-<main id="main">
-${main}
-</main>
-<footer class="ft">
-  <div class="ft-edge" aria-hidden="true">${[...edge, ...edge].map((n) => art(n)).join("")}</div>
-  <div class="ft-row">
-    <a class="hd-brand" href="${c.homeHref}">${LOGO}<span class="round">Enludus</span></a>
-    <nav aria-label="${c.footerNav}">
-      ${c.footer.map(([href, label]) => `<a href="${href}">${label}</a>`).join("")}
-    </nav>
-    <span class="round">© ${new Date().getFullYear()} Enludus</span>
-  </div>
-</footer>
-</body>`;
   return `<!doctype html>
 <html lang="${lang}">
 <head>
@@ -184,7 +108,7 @@ ${main}
 ${head.noindex ? '<meta name="robots" content="noindex">\n' : ""}<link rel="canonical" href="${url}">
 <meta property="og:type" content="${head.type ?? "website"}">
 <meta property="og:site_name" content="Enludus">
-<meta property="og:locale" content="${c.locale}">
+<meta property="og:locale" content="${LOCALE[lang]}">
 ${head.alternates ? Object.entries(head.alternates).map(([l, path]) => `<link rel="alternate" hreflang="${l}" href="${SITE}${path}">`).join("\n") + "\n" : ""}
 <meta property="og:title" content="${esc(head.title)}">
 <meta property="og:description" content="${esc(head.description)}">
@@ -193,13 +117,13 @@ ${head.alternates ? Object.entries(head.alternates).map(([l, path]) => `<link re
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
 <meta name="twitter:card" content="summary_large_image">
-<meta name="theme-color" content="#ffffff">
+<meta name="theme-color" content="${assets.theme}">
 <meta name="google-adsense-account" content="ca-pub-1806737602764042">
 <link rel="icon" type="image/svg+xml" href="/favicon.svg">
 <link rel="alternate" type="application/rss+xml" title="Enludus ブログ" href="/blog/feed.xml">
-${fontLinks(`${head.title} ${body}`)}
-<link rel="stylesheet" href="/site/site.css">
-<script src="/site/site.js" defer></script>
+${assets.fonts}
+<link rel="stylesheet" href="${assets.css}">
+<script src="${assets.js}" defer></script>
 <script defer src="/_vercel/insights/script.js"></script>
 ${head.jsonLd ? `<script type="application/ld+json">${JSON.stringify(head.jsonLd)}</script>\n` : ""}</head>
 ${body}
@@ -207,24 +131,44 @@ ${body}
 `;
 }
 
-const DOODLES = [
-  ["Pin", "Note"],
-  ["Pencil", "Mug"],
-  ["Leaf", "Pencil"],
-  ["Mug", "Leaf"],
-] as const;
-
-/** Round English, small Japanese, a drawing on each side — as on the company top. */
-function sectionHead(en: string, ja: string, n = 0) {
-  const [left, right] = DOODLES[n % DOODLES.length];
-  return `<div class="sh">
-    <span class="sh-side sh-left">${art(left)}</span>
-    <div>
-      <p class="sh-en round" aria-hidden="true">${en}</p>
-      <h2 class="sh-ja">${ja}</h2>
-    </div>
-    <span class="sh-side sh-right">${art(right)}</span>
-  </div>`;
+/** Header and footer of the warm pages: blog, posts and 404. */
+function layout(head: Head, current: "blog" | "", main: string) {
+  const nav = NAV
+    .map(
+      ([key, href, en, ja, icon], i) =>
+        `<a href="${href}" style="--i:${i}"${key && key === current ? ' aria-current="page"' : ""}>${art(icon, "hd-icon")}<span><small class="round">${en}</small>${ja}</span></a>`,
+    )
+    .join("");
+  const edge = ["StudyIcon", "MapIcon", "CareerIcon", "SoundIcon", "KanaIcon", "VideoIcon", "LoupeIcon"] as const;
+  const body = `<body>
+<a class="skip" href="#main">本文へ移動</a>
+<header class="hd">
+  <a class="hd-brand" href="/ja" aria-label="Enludus トップページ">${LOGO}<span class="round">Enludus</span></a>
+  <nav class="hd-nav" id="menu" aria-label="メインメニュー">${nav}</nav>
+  <div class="hd-end">
+    <a class="btn btn-sm" href="mailto:${person.email}">お問い合わせ</a>
+    <button class="burger" type="button" aria-expanded="false" aria-controls="menu" aria-label="メニュー" data-burger><span></span></button>
+  </div>
+</header>
+<main id="main">
+${main}
+</main>
+<footer class="ft">
+  <div class="ft-edge" aria-hidden="true">${[...edge, ...edge].map((n) => art(n)).join("")}</div>
+  <div class="ft-row">
+    <a class="hd-brand" href="/ja">${LOGO}<span class="round">Enludus</span></a>
+    <nav aria-label="フッター">
+      ${FOOTER.map(([href, label]) => `<a href="${href}">${label}</a>`).join("")}
+    </nav>
+    <span class="round">© ${new Date().getFullYear()} Enludus</span>
+  </div>
+</footer>
+</body>`;
+  return htmlDocument(
+    head,
+    { fonts: fontLinks(`${head.title} ${body}`), css: "/site/site.css", js: "/site/site.js", theme: "#ffffff" },
+    body,
+  );
 }
 
 /** "技術記事" / "読みもの" label shown on rows and post headers. */
@@ -234,13 +178,12 @@ function kindLabel(post: Post) {
     : '<b class="kind-label">読みもの</b>';
 }
 
-/** `reveal` rows slide in on scroll (blog). The portfolio lists only three, so they are simply there. */
-function postRows(posts: Post[], reveal = true) {
+function postRows(posts: Post[]) {
   if (!posts.length) return `<p class="empty">最初の記事を準備しています。</p>`;
   return `<ol class="posts">${posts
     .map(
       (post) => `
-    <li data-tags="${esc([`kind:${post.kind}`, ...post.tags].join("|"))}"${reveal ? " data-reveal" : ""}>
+    <li data-tags="${esc([`kind:${post.kind}`, ...post.tags].join("|"))}" data-reveal>
       <a class="post-row" href="/blog/${post.slug}">
         <time datetime="${post.date}">${dot(post.date)}</time>
         <span class="post-row-title">${post.draft ? '<b class="badge">下書き</b>' : ""}${kindLabel(post)}${esc(post.title)}</span>
@@ -252,189 +195,6 @@ function postRows(posts: Post[], reveal = true) {
     )
     .join("")}
   </ol>`;
-}
-
-const PORTFOLIO = {
-  ja: {
-    rows: ["課題", "つくり方", "学んだこと"],
-    stack: "使っている技術",
-    pause: ["流れる文字を止める", "流れる文字を動かす"],
-    next: "つくったものを見る",
-    heads: ["つくったもの", "書いたもの", "できること", "わたしについて"],
-    allPosts: "すべての記事を見る",
-    postsNote: "",
-    contactLead: "お仕事のご相談、インターンや採用のお話、技術の雑談も歓迎です。",
-    switchTo: ["/en/portfolio", "English"],
-  },
-  en: {
-    rows: ["", "", ""],
-    stack: "Tech I use",
-    pause: ["Stop the moving text", "Start the moving text"],
-    next: "See what I've made",
-    heads: ["Things I've made", "Things I've written", "What I do", "About me"],
-    allPosts: "All posts",
-    postsNote: "The blog is written in Japanese.",
-    contactLead: "Work, internships, hiring or just talking tech: email is the best way to reach me.",
-    switchTo: ["/portfolio", "日本語"],
-  },
-} as const;
-
-export function portfolioPage(posts: Post[], lang: Lang = "ja") {
-  const t = PORTFOLIO[lang];
-  const en = lang === "en";
-  const p = en ? { ...person, ...personEn } : person;
-  const works_ = en ? worksEn : works;
-  const capabilities_ = en ? capabilitiesEn : capabilities;
-  const skills_ = en ? skillsEn : skills;
-  const facts_ = en ? factsEn : facts;
-  const about_ = en ? aboutEn : about;
-  const activities_ = en ? activitiesEn : activities;
-  const workItems = works_
-    .map((work, index) => {
-      const rows = [
-        ["Problem", t.rows[0], work.problem],
-        ["Approach", t.rows[1], work.approach],
-        ...(work.learning ? [["Learning", t.rows[2], work.learning]] : []),
-      ]
-        .map(
-          ([en, ja, text]) =>
-            `<div><dt><span>${en}</span>${ja}</dt><dd>${esc(text)}</dd></div>`,
-        )
-        .join("");
-      const links = work.links
-        .map((l) => `<a href="${l.href}"${external(l.href)}>${esc(l.label)} <span aria-hidden="true">↗</span></a>`)
-        .join("");
-      return `
-    <li class="work">
-      <details${index === 0 ? " open" : ""}>
-        <summary>
-          <span class="work-no">${art(workArt[work.name] ?? "Note", "work-icon")}</span>
-          <span class="work-title"><span class="work-name${/^[\x20-\x7e]+$/.test(work.name) ? "" : " is-ja"}">${esc(work.name)}</span><span class="work-summary">${esc(work.summary)}</span></span>
-          <span class="work-meta"><span class="work-cat">${esc(work.category)}</span><span class="work-status${work.wip ? " is-wip" : ""}">${esc(work.status)}</span></span>
-          <span class="work-toggle" aria-hidden="true"></span>
-        </summary>
-        <div class="work-body">
-          ${work.shot ? shot(work.shot) : ""}
-          <dl class="work-notes">${rows}</dl>
-          <p class="work-stack">${esc(work.stack.join(" / "))}</p>
-          ${links ? `<p class="work-links">${links}</p>` : ""}
-        </div>
-      </details>
-    </li>`;
-    })
-    .join("");
-
-  const band = marquee.map((m) => `<li>${esc(m)}</li>`).join("");
-  const name = en ? "Ibuki Nagase" : person.name;
-
-  const main = `
-<section class="hero paper-a" aria-labelledby="hero-name">
-  <div class="hero-meta round">
-    <span>Portfolio — ${new Date().getFullYear()}</span>
-    <span><time data-clock>--:--</time> JST</span>
-    <a href="${t.switchTo[0]}" hreflang="${en ? "ja" : "en"}" lang="${en ? "ja" : "en"}">${t.switchTo[1]}</a>
-  </div>
-  ${art("Studio", "hero-art")}
-  <h1 class="hero-name round" id="hero-name">
-    ${en ? "" : `<span class="sr">${esc(person.name)}（</span>`}<span class="l1">${person.latinFirst}</span><span class="l2">${person.latinLast}<i class="dot" aria-hidden="true"></i></span>${en ? "" : '<span class="sr">）</span>'}
-  </h1>
-  <div class="hero-foot">
-    <p class="hero-who"><strong>${esc(name)}</strong><span>${esc(p.role)}</span>${p.school.map((line) => `<span>${esc(line)}</span>`).join("")}</p>
-    <p class="hero-lead">${esc(p.lead)}</p>
-    <a class="btn hero-next" href="#works">${t.next} <span aria-hidden="true">↓</span></a>
-  </div>
-</section>
-
-<div class="band" data-marquee role="group" aria-label="${t.stack}">
-  <button class="band-stop" type="button" aria-label="${t.pause[0]}" data-stop="${t.pause[0]}" data-start="${t.pause[1]}" hidden></button>
-  <div class="band-track"><ul>${band}</ul><ul aria-hidden="true">${band}</ul></div>
-</div>
-
-<section class="sec paper-b curve" id="works" aria-label="Works">
-  ${sectionHead("Works", t.heads[0], 0)}
-  <ol class="works">${workItems}
-  </ol>
-</section>
-
-<section class="sec paper-a curve" id="writing" aria-label="Writing">
-  ${sectionHead("Writing", t.heads[1], 1)}
-  ${t.postsNote ? `<p class="sec-lead">${t.postsNote}</p>` : ""}
-  ${postRows(posts.slice(0, 3), false)}
-  <p class="more"><a href="/blog">${t.allPosts} <span aria-hidden="true">→</span></a></p>
-</section>
-
-<section class="sec paper-b curve" id="skills" aria-label="Skills">
-  ${sectionHead("Skills", t.heads[2], 2)}
-  <div class="caps">${capabilities_
-    .map(
-      (c) => `
-    <article class="cap">
-      <h3>${esc(c.title)}</h3>
-      <p>${esc(c.text)}</p>
-    </article>`,
-    )
-    .join("")}
-  </div>
-  <dl class="skills">${skills_
-    .map(([area, primary, detail]) => `<div><dt>${area}</dt><dd><strong>${esc(primary)}</strong><span>${esc(detail)}</span></dd></div>`)
-    .join("")}
-  </dl>
-</section>
-
-<section class="sec paper-a curve" id="about" aria-label="About">
-  ${sectionHead("About", t.heads[3], 3)}
-  <div class="about">
-    <dl class="facts">${facts_
-      .map(([label, value, note]) => `<div><dt>${label}</dt><dd>${esc(value)}<small>${esc(note)}</small></dd></div>`)
-      .join("")}
-    </dl>
-    <div class="about-text">${about_.map((x) => `<p>${esc(x)}</p>`).join("")}</div>
-  </div>
-  <ul class="acts">${activities_
-    .map(
-      ([label, title, text]) => `
-    <li><span>${label}</span><h3>${esc(title)}</h3><p>${esc(text)}</p></li>`,
-    )
-    .join("")}
-  </ul>
-</section>
-
-<section class="contact" id="contact" aria-label="Contact">
-  <h2 class="contact-en round">Contact</h2>
-  <p class="contact-lead">${t.contactLead}</p>
-  <a class="contact-mail round" href="mailto:${person.email}">${person.email}</a>
-  <p class="contact-links">${person.links
-    .map((l) => (en && l.href === "/ja" ? { ...l, href: "/" } : l))
-    .map((l) => `<a href="${l.href}"${external(l.href)}>${l.label} <span aria-hidden="true">↗</span></a>`)
-    .join("")}</p>
-</section>`;
-
-  return layout(
-    {
-      title: en ? "Ibuki Nagase — Portfolio | Enludus" : "長瀬 唯楓 — Portfolio | Enludus",
-      description: en
-        ? `Portfolio of Ibuki Nagase. ${personEn.lead} StudyReel, job match, Useful Map, Logiscore and more — what I've made and how I think.`
-        : `${person.name}（Ibuki Nagase）のポートフォリオ。${person.lead}StudyReel・job match・Useful Map・Logiscore など、つくったものと考え方をまとめています。`,
-      path: en ? "/en/portfolio" : "/portfolio",
-      image: "/og/portfolio.png",
-      lang,
-      alternates: { ja: "/portfolio", en: "/en/portfolio" },
-      jsonLd: {
-        "@context": "https://schema.org",
-        "@type": "ProfilePage",
-        mainEntity: {
-          "@type": "Person",
-          name: en ? "Ibuki Nagase" : person.name,
-          alternateName: en ? person.name : "Ibuki Nagase",
-          jobTitle: en ? "Software engineer" : "ソフトウェアエンジニア",
-          worksFor: { "@type": "Organization", name: "Enludus", url: SITE },
-          sameAs: person.links.filter((l) => l.href.startsWith("http")).map((l) => l.href),
-        },
-      },
-    },
-    "portfolio",
-    main,
-  );
 }
 
 export function blogIndexPage(posts: Post[]) {

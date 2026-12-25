@@ -1,4 +1,4 @@
-/* /portfolio-mono (trial).
+/* /portfolio and /en/portfolio.
    主の色：#232323（名刺のロゴの墨）。地 #fcfcfc、差し色 #f08c4f は「いま動いている物」だけ。
    ほかの色は、作品の画面が持つ。
    Type: Montserrat for the name, Latin product names and the wordmark (it matches the card);
@@ -87,6 +87,7 @@ h1 { font-size: clamp(64px, 10.4vw, 156px); line-height: 0.92; }
 /* Sections */
 .sec { max-width: 1320px; margin: 0 auto; padding: clamp(72px, 10vw, 150px) var(--gutter); }
 h2 { margin-bottom: clamp(40px, 6vw, 88px); font-size: clamp(34px, 5vw, 68px); font-weight: 700; line-height: 1.25; letter-spacing: 0.01em; }
+h2.lat { font-weight: 800; letter-spacing: -0.03em; }
 
 /* Works: the screen is the colour, the sticker sits on its corner. Sides and sizes change row by row. */
 .w { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 6fr); align-items: center; gap: clamp(32px, 7vw, 110px); scroll-margin-top: 40px; }
@@ -116,7 +117,7 @@ h2 { margin-bottom: clamp(40px, 6vw, 88px); font-size: clamp(34px, 5vw, 68px); f
 .w details div { padding: 6px 0 4px 22px; }
 .w-links { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 20px; }
 .w-links a, .pill { display: inline-flex; align-items: center; min-height: 46px; padding: 0 22px; border-radius: 23px; background: #efefef; font-size: 15px; font-weight: 700; text-decoration: none; }
-.w-links a:nth-child(2) { color: #fff; background: var(--ink); }
+.w-links .main { color: #fff; background: var(--ink); }
 
 /* Writing */
 .posts li + li { margin-top: clamp(32px, 4vw, 52px); }
@@ -124,7 +125,7 @@ h2 { margin-bottom: clamp(40px, 6vw, 88px); font-size: clamp(34px, 5vw, 68px); f
 .posts time { font: 700 16px/2.1 var(--lat); }
 .posts strong { font-size: clamp(20px, 2.2vw, 30px); line-height: 1.55; }
 .posts span { grid-column: 2; color: var(--sub); }
-.posts + p { margin-top: 48px; padding-left: calc(8em + 28px); }
+.posts-all { display: flex; flex-wrap: wrap; align-items: center; gap: 12px 24px; margin-top: 48px; padding-left: calc(8em + 28px); }
 
 /* Skills: each point inks one piece of the logo. */
 .caps { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: clamp(28px, 5vw, 80px); }
@@ -161,7 +162,7 @@ h2 { margin-bottom: clamp(40px, 6vw, 88px); font-size: clamp(34px, 5vw, 68px); f
 @media (hover: hover) and (pointer: fine) {
   .top a:not(.top-brand):hover, .posts a:hover strong { text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: 6px; }
   .w-links a:hover, .pill:hover { color: #fff; background: var(--ink); }
-  .w-links a:nth-child(2):hover { background: #000; }
+  .w-links .main:hover { background: #000; }
   .play:hover path { fill: var(--hot); }
 }
 @media (prefers-reduced-motion: no-preference) {
@@ -182,7 +183,8 @@ h2 { margin-bottom: clamp(40px, 6vw, 88px); font-size: clamp(34px, 5vw, 68px); f
 @media (max-width: 900px) {
   body { font-size: 16px; }
   .top nav { display: none; }
-  .top-mail { margin-left: auto; }
+  .top { gap: 4px; }
+  .top-lang { margin-left: auto; }
   .stage { height: clamp(560px, 80svh, 700px); }
   .stage-st { --u: clamp(0.9px, 100vw / 390, 1.35px); --s: var(--ms) !important; left: calc(var(--mx) * 1%); top: calc(var(--my) * 1%); }
   .lock { top: 53%; flex-direction: column; gap: 26px; }
@@ -200,7 +202,7 @@ h2 { margin-bottom: clamp(40px, 6vw, 88px); font-size: clamp(34px, 5vw, 68px); f
   .w.is-screen:nth-of-type(n) .w-st { top: -64px; right: -6px; left: auto; }
   .posts a { grid-template-columns: minmax(0, 1fr); gap: 2px; }
   .posts span { grid-column: 1; }
-  .posts + p { padding-left: 0; }
+  .posts-all { padding-left: 0; }
   .caps { grid-template-columns: minmax(0, 1fr); gap: 48px; }
   .cap-mark { width: 130px; margin-bottom: 18px; }
   .skills div { grid-template-columns: minmax(0, 1fr); gap: 0; }
