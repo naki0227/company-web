@@ -2,9 +2,12 @@
 // moving, and all other colour comes from the product screens. The logo's play triangle is
 // a real button: it throws the products out as die-cut stickers. Facts are the ones in
 // site/profile.ts and site/profile-en.ts.
-import { art, workArt } from "./art";
+import { createElement, Fragment, type ReactNode } from "react";
+import { renderToStaticMarkup } from "react-dom/server";
+import { LOGO, LOGO_BOX } from "../src/logo";
+import type { StickerId } from "../src/sticker-list";
+import { BusinessCard, Mark, Sticker, StickerBody, StickerDefs } from "../src/stickers";
 import { lazyCss } from "./fonts";
-import { LOGO, LOGO_BOX } from "./logo";
 import { SITE, dot, esc, external, htmlDocument, type Lang } from "./pages";
 import type { Post } from "./posts";
 import { about, activities, capabilities, facts, person, skills, works, type Work } from "./profile";
@@ -39,26 +42,26 @@ const COPY = {
   },
 } as const;
 
-const slug = (w: Work) => (workArt[w.name] ?? "Note").replace(/Icon$/, "").toLowerCase();
+/** Which sticker a product is. Also its anchor on the page. */
+const STICKER_OF: Record<string, StickerId> = {
+  StudyReel: "study",
+  "job match": "career",
+  "Useful Map": "map",
+  Logiscore: "sound",
+  "五十音マインスイーパー": "kana",
+  "Gojuon Minesweeper": "kana",
+  "あそび横丁": "stall",
+  "Asobi Yokocho": "stall",
+  "梅田地下ナビ": "underground",
+  "Umeda Underground Navi": "underground",
+};
+const slug = (w: Work) => STICKER_OF[w.name];
 
-/** Each drawing once as ink and once as a fat white silhouette, for <use>. */
-function symbols() {
-  return works
-    .map((w) => {
-      const inner = art(workArt[w.name]).replace(/^<svg[^>]*>|<\/svg>$/g, "");
-      return `<symbol id="ink-${slug(w)}" viewBox="0 0 96 96" overflow="visible"><g class="ink">${inner}</g></symbol><symbol id="cut-${slug(w)}" viewBox="0 0 96 96" overflow="visible"><g class="cut">${inner}</g></symbol>`;
-    })
-    .join("");
-}
-
-/** A die-cut sticker: a shadow on the page, a few stacked silhouettes for thickness, the drawing on top. */
-function sticker(id: string) {
-  const copy = (kind: string, cls: string, z = "") => `<svg class="${cls}" viewBox="0 0 96 96"${z}><use href="#${kind}-${id}"/></svg>`;
-  return `<span class="st-sh">${copy("cut", "")}</span><span class="st-bd">${[0, 1, 2, 3].map((i) => copy("cut", i === 3 ? "st-top" : "st-side", ` style="transform:translateZ(${i * 3 - 9}px)"`)).join("")}${copy("ink", "st-ink")}</span>`;
-}
+const html = (node: ReactNode) => renderToStaticMarkup(createElement(Fragment, null, node));
+const sticker = (id: StickerId, className: string) => html(createElement(Sticker, { id, className, land: true }));
 
 /** Home of each sticker on the stage: x%, y%, size, tilt — then the same for a phone. */
-const HOMES: Record<string, string> = {
+const HOMES: Partial<Record<StickerId, string>> = {
   study: "--x:15;--y:25;--s:172;--r:-9;--mx:16;--my:15;--ms:92",
   career: "--x:41;--y:13.5;--s:126;--r:7;--mx:48;--my:9;--ms:74",
   map: "--x:82;--y:21;--s:150;--r:-6;--mx:86;--my:18;--ms:84",
@@ -68,8 +71,8 @@ const HOMES: Record<string, string> = {
   underground: "--x:69;--y:88;--s:156;--r:6;--mx:75;--my:91;--ms:92",
 };
 
-const piece = (key: keyof typeof LOGO, cls = "") => `<path class="lg-${key}${cls}" d="${LOGO[key]}"/>`;
-const mark = (cls: string) => `<svg class="${cls}" viewBox="${LOGO_BOX}" aria-hidden="true">${piece("bar")}${piece("base")}${piece("play")}</svg>`;
+const piece = (key: keyof typeof LOGO) => `<path class="lg-${key}" d="${LOGO[key]}"/>`;
+const mark = (className: string) => html(createElement(Mark, { className }));
 
 function media(w: Work) {
   if (!w.shot) return "";
@@ -85,7 +88,7 @@ function workRow(w: Work, lang: Lang) {
   const main = w.links.find((l) => isProduct(l.href));
   return `
   <article class="w is-${w.shot?.shape ?? "none"}" id="${id}">
-    <div class="w-media">${media(w)}<span class="st w-st" aria-hidden="true">${sticker(id)}</span></div>
+    <div class="w-media" data-tilt>${media(w)}${sticker(id, "w-st")}</div>
     <div class="w-text">
       <h3${/^[\x20-\x7e]+$/.test(w.name) ? ' class="lat"' : ""}>${esc(w.name)}</h3>
       <p class="w-sum">${esc(w.summary)}</p>
@@ -117,14 +120,12 @@ export function portfolioPage(posts: Post[], lang: Lang = "ja") {
   const list = en ? worksEn : works;
   /** Japanese set inside the English page. */
   const jp = en ? ' lang="ja"' : "";
-  const heading = (id: string, text: string) => `<h2 id="h-${id}"${en ? ' class="lat"' : ""}>${text}</h2>`;
+  const heading = (id: string, text: string) => `<h2 id="h-${id}"${en ? ' class="lat"' : ""} data-letters>${text}</h2>`;
   const body = `<body>
-<svg class="defs" aria-hidden="true"><defs>
-<filter id="puff" x="-20%" y="-20%" width="140%" height="140%" color-interpolation-filters="sRGB"><feGaussianBlur in="SourceAlpha" stdDeviation="3.2" result="b"/><feSpecularLighting in="b" surfaceScale="5" specularConstant=".55" specularExponent="16" lighting-color="#fff" result="l"><feDistantLight azimuth="235" elevation="48"/></feSpecularLighting><feComposite in="l" in2="SourceAlpha" operator="in" result="c"/><feComposite in="SourceGraphic" in2="c" operator="arithmetic" k1="0" k2="1" k3=".42" k4="0"/></filter>
-${symbols()}</defs></svg>
+${html(createElement(StickerDefs, { ids: [...list.map(slug), "mug", "pencil"] }))}
 <a class="skip" href="#main">${t.skip}</a>
 <header class="top">
-  <a class="top-brand" href="${t.home[0]}" aria-label="${t.home[1]}">${mark("top-mark")}</a>
+  <a class="top-brand" href="${t.home[0]}" aria-label="${t.home[1]}">${mark("mark top-mark")}</a>
   <nav aria-label="${t.navLabel}">${["works", "writing", "skills", "about"].map((id, i) => `<a href="#${id}">${t.nav[i]}</a>`).join("")}</nav>
   <a class="top-lang" href="${t.switchTo[0]}" hreflang="${t.switchTo[1]}" lang="${t.switchTo[1]}">${t.switchTo[2]}</a>
   <a class="top-mail" href="#contact">${t.nav[4]}</a>
@@ -132,7 +133,7 @@ ${symbols()}</defs></svg>
 <main id="main">
 <section class="hero" aria-labelledby="name">
   <div class="stage" data-stage>
-    ${list.map((w) => `<a class="st stage-st" href="#${slug(w)}" aria-label="${esc(w.name)}" style="${HOMES[slug(w)]}">${sticker(slug(w))}</a>`).join("\n    ")}
+    ${list.map((w) => `<a class="st stage-st" href="#${slug(w)}" aria-label="${esc(w.name)}" style="${HOMES[slug(w)]}">${html(createElement(StickerBody, { id: slug(w) }))}</a>`).join("\n    ")}
     <div class="lock">
       <div class="lock-mark">
         <svg class="lg" viewBox="${LOGO_BOX}" aria-hidden="true">${piece("bar")}${piece("base")}</svg>
@@ -155,16 +156,16 @@ ${symbols()}</defs></svg>
 
 <section class="sec" id="writing" aria-labelledby="h-writing">
   ${heading("writing", t.nav[1])}
-  <ul class="posts"${jp}>${posts.slice(0, 3).map((x) => `
+  <ul class="news"${jp}>${posts.slice(0, 3).map((x) => `
     <li><a href="/blog/${x.slug}"><time datetime="${x.date}">${dot(x.date)}</time><strong>${esc(x.title)}</strong><span>${esc(x.description)}</span></a></li>`).join("")}
   </ul>
-  <p class="posts-all"><a class="pill" href="/blog">${t.allPosts}</a>${t.postsNote ? `<span>${t.postsNote}</span>` : ""}</p>
+  <p class="news-all"><a class="pill" href="/blog">${t.allPosts}</a>${t.postsNote ? `<span>${t.postsNote}</span>` : ""}</p>
 </section>
 
 <section class="sec" id="skills" aria-labelledby="h-skills">
   ${heading("skills", t.nav[2])}
   <ul class="caps">${(en ? capabilitiesEn : capabilities).map((c, i) => `
-    <li><svg class="cap-mark" viewBox="${LOGO_BOX}" aria-hidden="true">${(["bar", "base", "play"] as const).map((k) => piece(k, k === PIECES[i] ? " on" : "")).join("")}</svg><h3>${esc(c.title)}</h3><p>${esc(c.text)}</p></li>`).join("")}
+    <li><span data-piece="${i}">${html(createElement(Mark, { className: "cap-mark", on: PIECES[i] }))}</span><h3>${esc(c.title)}</h3><p>${esc(c.text)}</p></li>`).join("")}
   </ul>
   <dl class="skills">${(en ? skillsEn : skills).map(([a, b, c]) => `<div><dt>${esc(a)}</dt><dd><strong>${esc(b)}</strong><span>${esc(c)}</span></dd></div>`).join("")}</dl>
 </section>
@@ -174,15 +175,14 @@ ${symbols()}</defs></svg>
   <div class="about">
     <div class="about-text">${(en ? aboutEn : about).map((x) => `<p>${esc(x)}</p>`).join("")}</div>
     <dl class="about-side">${[...(en ? factsEn : facts), ...(en ? activitiesEn : activities)].map(([a, b]) => `<div><dt>${esc(a)}</dt><dd>${esc(b)}</dd></div>`).join("")}</dl>
+    ${sticker("mug", "about-st-0")}${sticker("pencil", "about-st-1")}
   </div>
 </section>
 
 <section class="sec contact" id="contact" aria-labelledby="h-contact">
   ${heading("contact", t.nav[4])}
   <p>${t.contact}</p>
-  <div class="card-wrap" data-card>
-    <a class="card" href="mailto:${person.email}">${mark("card-mark")}<span class="card-word">ENLUDUS</span><span class="card-mail">${person.email}</span></a>
-  </div>
+  ${html(createElement(BusinessCard, { email: person.email, stickers: ["study", "kana", "stall"] }))}
   <p class="contact-links">${person.links.map((l) => `<a href="${l.href === "/ja" ? t.home[0] : l.href}"${external(l.href)}>${l.label}</a>`).join("")}${t.foot.map(([href, label]) => `<a href="${href}">${label}</a>`).join("")}</p>
 </section>
 </main>
@@ -210,7 +210,7 @@ ${symbols()}</defs></svg>
         },
       },
     },
-    { fonts: fonts(body), css: "/site/portfolio.css", js: "/site/portfolio.js", theme: "#fcfcfc" },
+    { fonts: fonts(body), css: ["/site/ink.css", "/site/portfolio.css"], js: ["/site/stickers.js"], motion: true },
     body,
   );
 }

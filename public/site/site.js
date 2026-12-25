@@ -68,7 +68,7 @@
     });
   }
 
-  /* Blog tag filter. Without JS every post is listed and the buttons stay hidden. */
+  /* Blog filter. A tag link on a post opens /blog?tag=…, which gets a button of its own. Without JS every post is listed and the buttons stay hidden. */
   var filter = document.querySelector("[data-filter]");
   if (filter) {
     var rows = [].slice.call(document.querySelectorAll(".posts > li"));
@@ -92,6 +92,15 @@
       if (b) apply(b.getAttribute("data-tag"), true);
     });
     var initial = new URLSearchParams(location.search).get("tag");
-    if (initial) apply(initial, false);
+    if (initial) {
+      if (![].some.call(filter.children, function (b) { return b.getAttribute("data-tag") === initial; })) {
+        var own = document.createElement("button");
+        own.type = "button";
+        own.setAttribute("data-tag", initial);
+        own.textContent = "#" + initial;
+        filter.appendChild(own);
+      }
+      apply(initial, false);
+    }
   }
 })();

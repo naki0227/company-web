@@ -30,6 +30,8 @@ const en = {
     homeLabel: "Enludus home",
     navLabel: "Primary",
     switchLabel: "Language",
+    menuLabel: "Menu",
+    footerLabel: "Footer",
   },
   nav: {
     products: "Products",
@@ -39,15 +41,12 @@ const en = {
     contact: "Contact",
   },
   hero: {
-    label: "Enludus — independent software",
-    title: "Five apps, made and run by Enludus.",
-    lead: "A study recorder, a travel-mode comparer, a job-fit checker, a tool that sends data as sound, and a word-guessing game. Each one started from a specific annoyance.",
-    indexHead: ["No.", "Name", "What it does", "Runs on", "Since"],
+    title: "Everyday tools, and a little play.",
+    lead: "When something feels like it should be easier, Enludus turns it into an app or a web service. There are small games too, for the breaks in between.",
   },
   products: {
     label: "Products",
-    specsLabel: "Details",
-    guide: "Guide (Japanese)",
+    guide: "Open (Japanese)",
     items: [
       {
         id: "studyreel",
@@ -59,11 +58,11 @@ const en = {
         body: "A timer alone says “2 hours”. StudyReel also keeps what those two hours looked like — a short time-lapse, saved by date, with faces mosaicked if you want. Recording is optional: it works as a plain timer too. Recent updates added goals with a D-day countdown, a weekly vlog, iCloud backup and study buddies.",
         specs: [
           ["Platform", "iOS 18.0+, iPhone and iPad"],
-          ["Released", "December 2025 on the App Store (version 1.8, October 2026)"],
+          ["Released", "December 2025 on the App Store (version 2.3, December 2026)"],
           ["Built with", "Swift, SwiftUI, SwiftData, WidgetKit"],
           ["Price", "Free; StudyReel Pro is monthly or yearly"],
         ],
-        image: { base: "/img/products/studyreel-en", widths: [400, 800], ratio: 869 / 400, alt: "StudyReel gallery: study sessions listed by date", shape: "phone" },
+        image: { base: "/img/products/studyreel-en", widths: [400, 800], ratio: 869 / 400, alt: "StudyReel home: days left until the goal, and study sessions by date", shape: "phone" },
         links: [
           { label: "App Store", href: "https://apps.apple.com/jp/app/studyreel/id6756177589" },
         ],
@@ -117,7 +116,7 @@ const en = {
           ["Built with", "Rust, WebAssembly, React, Web Audio"],
           ["Data", "Processed in the browser only"],
         ],
-        image: { base: "/img/products/logiscore", widths: [800, 1440], ratio: 900 / 1440, alt: "Logiscore: source code on the left, the generated score on the right", shape: "screen" },
+        image: { base: "/img/products/logiscore-phone", widths: [400, 800], ratio: 869 / 400, alt: "Logiscore on a phone: the steps for sending data as sound, and source code", shape: "phone" },
         links: [
           { label: "Try Logiscore", href: "https://logiscore.enludus.com" },
           { label: "Source", href: "https://github.com/naki0227/logiscore" },
@@ -154,7 +153,7 @@ const en = {
     } as Record<string, string>,
     extra: {
       id: "asobi",
-      label: "Beyond the five apps",
+      label: "Also",
       name: "Asobi Yokocho",
       what: "Mini games",
       headline: "A row of little stalls, each one a game you can play right away.",
@@ -217,6 +216,8 @@ const ja: Copy = {
     homeLabel: "Enludus トップページ",
     navLabel: "メインメニュー",
     switchLabel: "表示言語",
+    menuLabel: "メニュー",
+    footerLabel: "フッター",
   },
   nav: {
     products: "製品",
@@ -226,15 +227,12 @@ const ja: Copy = {
     contact: "お問い合わせ",
   },
   hero: {
-    label: "Enludus — 個人でつくるソフトウェア",
-    title: "5つのアプリを、つくって、運営しています。",
-    lead: "勉強の記録、移動手段の比較、求人の見比べ、音でデータを送る道具、ことば当てゲーム。どれも、身近な「ちょっと面倒」をひとつ減らすところから始めました。",
-    indexHead: ["No.", "名前", "できること", "対応", "公開"],
+    title: "毎日の道具と、遊びをつくる。",
+    lead: "「これ、本当はもっと楽なはず」と感じたことを、アプリや Web サービスにしています。合間に遊べる小さなゲームもあります。",
   },
   products: {
     label: "製品",
-    specsLabel: "仕様",
-    guide: "使い方を読む",
+    guide: "本をひらく",
     items: [
       {
         id: "studyreel",
@@ -246,11 +244,11 @@ const ja: Copy = {
         body: "タイマーだけだと「2時間」という数字しか残りません。StudyReel はその2時間の様子も、短いタイムラプスとして日付ごとに残します。顔はモザイクで隠せます。撮影はしなくても、ふつうのタイマーとして使えます。最近のアップデートで、目標と D-day、1 週間の Vlog、iCloud バックアップ、勉強仲間が加わりました。",
         specs: [
           ["対応", "iOS 18.0 以降、iPhone・iPad"],
-          ["公開", "2025年12月、App Store（最新は 2026年10月の 1.8）"],
+          ["公開", "2025年12月、App Store（最新は 2026年12月の 2.3）"],
           ["技術", "Swift, SwiftUI, SwiftData, WidgetKit"],
           ["料金", "無料（StudyReel Pro は月額・年額）"],
         ],
-        image: { base: "/img/products/studyreel-ja", widths: [400, 800], ratio: 869 / 400, alt: "StudyReel のギャラリー画面。勉強の記録が日付ごとに並ぶ", shape: "phone" },
+        image: { base: "/img/products/studyreel-ja", widths: [400, 800], ratio: 869 / 400, alt: "StudyReel のホーム画面。目標の日までの日数と、日付ごとに並ぶ勉強の写真", shape: "phone" },
         links: [{ label: "App Store", href: "https://apps.apple.com/jp/app/studyreel/id6756177589" }],
       },
       {
@@ -302,7 +300,7 @@ const ja: Copy = {
           ["技術", "Rust, WebAssembly, React, Web Audio"],
           ["データ", "ブラウザの中だけで処理"],
         ],
-        image: { base: "/img/products/logiscore", widths: [800, 1440], ratio: 900 / 1440, alt: "Logiscore の画面。左にソースコード、右に生成された楽譜", shape: "screen" },
+        image: { base: "/img/products/logiscore-phone", widths: [400, 800], ratio: 869 / 400, alt: "スマホで開いた Logiscore。音にして送る手順と、ソースコードの入力欄", shape: "phone" },
         links: [
           { label: "Logiscore を試す", href: "https://logiscore.enludus.com" },
           { label: "ソースコード", href: "https://github.com/naki0227/logiscore" },

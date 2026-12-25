@@ -46,7 +46,7 @@ export const works: Work[] = [
       { label: "App Store", href: "https://apps.apple.com/jp/app/studyreel/id6756177589" },
       { label: "記事", href: "/blog/studyreel-behind" },
     ],
-    shot: { base: "/img/products/studyreel-ja", widths: [400, 800], ratio: 869 / 400, alt: "StudyReel のギャラリー画面。勉強の記録が日付ごとに並ぶ", shape: "phone" },
+    shot: { base: "/img/products/studyreel-ja", widths: [400, 800], ratio: 869 / 400, alt: "StudyReel のホーム画面。目標の日までの日数と、日付ごとに並ぶ勉強の写真", shape: "phone" },
   },
   {
     name: "job match",

@@ -24,8 +24,8 @@ function pages(posts: Post[]) {
 function cards(posts: Post[]): Card[] {
   const dot = (date: string) => date.replace(/-/g, ".");
   return [
-    { file: "og/home.png", kicker: "INDEPENDENT SOFTWARE", title: "Five apps, made and run by Enludus." },
-    { file: "og/ja.png", kicker: "個人でつくるソフトウェア", title: "5つのアプリを、つくって、運営しています。" },
+    { file: "og/home.png", kicker: "INDEPENDENT SOFTWARE", title: "Everyday tools, and a little play." },
+    { file: "og/ja.png", kicker: "個人でつくるソフトウェア", title: "毎日の道具と、遊びをつくる。" },
     { file: "og/portfolio.png", kicker: "PORTFOLIO", title: "Ibuki Nagase", variant: "name" },
     { file: "og/blog.png", kicker: "BLOG", title: "つくっているもの、学んだこと、考えたことの記録。" },
     ...posts.map((p) => ({ file: `og/blog/${p.slug}.png`, kicker: `BLOG — ${dot(p.date)}`, title: p.title })),
@@ -54,25 +54,24 @@ function strings(value: unknown): string[] {
 }
 
 /**
- * Font links for the company top. Zen Maru Gothic is requested with `text=` holding
+ * Font links for the company top. Noto Sans JP is requested with `text=` holding
  * every character the page can show (both languages, the newest post titles, ASCII),
  * so Google Fonts returns a few dozen KB instead of the whole Japanese face.
  */
 function fontLinks(titles: string[]) {
   const ascii = Array.from({ length: 95 }, (_, i) => String.fromCharCode(32 + i)).join("");
   const chars = [...new Set([...strings(copy).join(""), ...titles.join(""), ...ascii, ..."→←↗©·—「」、。・（）"])]
-    .filter((c) => c.trim())
     .sort()
     .join("");
-  const zen = `https://fonts.googleapis.com/css2?family=Zen+Maru+Gothic:wght@500;700&display=swap&text=${encodeURIComponent(chars)}`;
+  const jp = `https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@400;700&display=swap&text=${encodeURIComponent(chars)}`;
   return [
     '<link rel="preconnect" href="https://fonts.googleapis.com" />',
     '<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />',
-    ...[FREDOKA, zen].map(lazyCss),
+    ...[MONTSERRAT, jp].map(lazyCss),
   ].join("\n    ");
 }
 
-const FREDOKA = "https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600&display=swap";
+const MONTSERRAT = "https://fonts.googleapis.com/css2?family=Montserrat:wght@700;800&display=swap";
 
 export function contentPages(): Plugin {
   let root = process.cwd();

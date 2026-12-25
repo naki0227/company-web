@@ -2,7 +2,7 @@
 
 Official website for **Enludus**, the trade name under which Ibuki Nagase (sole proprietor) makes and runs software.
 
-A single-page site built with Vite, React and TypeScript, in lp-anatomy's "warm" mood (modelled on Bikkuri Donkey): two paper colours with oval edges, the logo's three colours only, hand-drawn SVG illustrations in those colours (`src/illustrations.tsx`), Fredoka and Zen Maru Gothic (subset to the page text at build time), a centre slider of real product screens, and arched product cards. It presents five products:
+Built with Vite, React and TypeScript: ink on white, thick die-cut stickers, and one accent that only shows on what is moving. Links into a product are closed books: pressing one opens it, riffles its pages and moves into the page, and going back shuts it again. Each page can have its own pale ground and accent, taken from the product's own screens. It presents five products:
 
 - **StudyReel** — study recorder for iPhone and iPad
 - **UsefulMap** — travel-mode comparison for iPhone and iPad
@@ -42,7 +42,6 @@ No environment variables are required.
 | `/` | English top page (`index.html` → `src/App.tsx`) |
 | `/ja` | Japanese top page (`ja.html` → same app, `lang="ja"`) |
 | `/portfolio` | Founder portfolio, static HTML from `site/profile.ts` |
-| `/portfolio-mono` | Trial look for the portfolio (`site/mono.ts`, `public/site/mono.{css,js}`): same facts, ink on white with the business-card logo. `noindex`, not in the sitemap, not linked |
 | `/blog`, `/blog/<slug>` | Blog, static HTML from `content/blog/*.md` |
 | `/blog/feed.xml`, `/sitemap.xml`, `/404` | Generated at build time |
 | `/og/*.png` | Open Graph cards for every page and post, generated at build time (`site/og.ts`) |
@@ -54,7 +53,17 @@ A visitor whose browser prefers Japanese is sent from `/` to `/ja` on the first 
 
 Company copy and product facts (specs, release months, screenshots) for both languages live in `src/i18n.ts`. Product screenshots are WebP files in `public/img/products/`, two widths each, taken from the App Store listings and the live web apps. The Japanese object is typed from the English one, so a missing or extra key fails `npm run build`. The visual system and responsive behavior live in `src/styles.css`.
 
-The portfolio's facts live in `site/profile.ts`. Portfolio, blog, posts and 404 share the company top's warm look: `public/site/site.css`, the same SVG drawings (rendered to static markup at build time by `site/art.ts`), and Fredoka + Zen Maru Gothic subset to each page's text. `public/site/site.js` adds the mobile menu, reveal-once (blog rows), the stack band and its stop button, the JST clock and the blog tag filter — all motion off for reduced motion and Save-Data. The hand-written product guides and privacy pages use the same palette and fonts through `public/products/product.css`.
+The portfolio's facts live in `site/profile.ts` (Japanese) and `site/profile-en.ts` (English).
+
+Shared by every page, in `public/site/`:
+
+| File | What it does |
+|---|---|
+| `ink.css` | Type, colours, each world's `--bg` / `--ink` / `--hot` (`.t-study`, `.t-map`, …), stickers, header, footer, business card, paper sheets, and the page and book animations (at the end) |
+| `stickers.js` | Stickers that are thrown and slapped down, letters that drop, the logo's pieces, the card. Off for reduced motion and Save-Data |
+| `paper.js` | Picks the page animation: open a book (`a.bk`), shut it, or turn one page. Uses cross-page view transitions; other browsers just load the page |
+
+Layout is per page type: `src/styles.css` (top), `portfolio.css`, `site.css` (blog, posts, 404) and `public/products/product.css`. Stickers are the drawings in `src/illustrations.tsx`, listed in `src/sticker-list.ts` and rendered by `src/stickers.tsx`; the product pages hold a pasted copy of that markup. Fonts are Montserrat and Noto Sans JP.
 
 ## Writing a blog post
 

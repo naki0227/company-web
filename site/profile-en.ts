@@ -24,7 +24,7 @@ export const worksEn: Work[] = [
       { label: "App Store", href: "https://apps.apple.com/jp/app/studyreel/id6756177589" },
       { label: "Blog post", href: "/blog/studyreel-behind" },
     ],
-    shot: { base: "/img/products/studyreel-en", widths: [400, 800], ratio: 869 / 400, alt: "StudyReel gallery: study sessions listed by date", shape: "phone" },
+    shot: { base: "/img/products/studyreel-en", widths: [400, 800], ratio: 869 / 400, alt: "StudyReel home: days left until the goal, and study sessions by date", shape: "phone" },
   },
   {
     name: "job match",

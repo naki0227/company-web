@@ -3,10 +3,10 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <meta name="theme-color" content="#ffffff" />
+    <meta name="theme-color" content="#fcfcfc" />
     <meta name="google-adsense-account" content="ca-pub-1806737602764042" />
     <meta name="description" content="Enludus is an independent software maker run by Ibuki Nagase. It makes and runs StudyReel, Useful Map, job match, Logiscore and Gojuon Minesweeper, plus Asobi Yokocho, a collection of browser mini games." />
-    <meta property="og:title" content="Enludus — Five apps, made and run by Enludus" />
+    <meta property="og:title" content="Enludus — Everyday tools, and a little play" />
     <meta property="og:description" content="A study recorder, a travel-mode comparer, a job-fit checker, a tool that sends data as sound, and a word-guessing game." />
     <meta property="og:type" content="website" />
     <meta property="og:image" content="https://enludus.com/og/home.png" />
@@ -29,9 +29,13 @@
         if (location.pathname === "/" && (saved === "ja" || (!saved && prefersJa))) location.replace("/ja" + location.hash);
       } catch (e) {}
     </script>
-    <!-- fonts: injected by site/plugin.ts (Zen Maru Gothic subset to the page text) -->
+    <!-- fonts: injected by site/plugin.ts (Noto Sans JP subset to the page text) -->
+    <script>if(!matchMedia("(prefers-reduced-motion: reduce)").matches&&!(navigator.connection&&navigator.connection.saveData)){document.documentElement.classList.add("wait");setTimeout(function(){document.documentElement.classList.remove("wait")},3000)}</script>
+    <link rel="stylesheet" href="/site/ink.css" />
+    <script src="/site/paper.js"></script>
+    <script defer src="/site/stickers.js"></script>
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
-    <title>Enludus — Five apps, made and run by Enludus</title>
+    <title>Enludus — Everyday tools, and a little play</title>
     <script defer src="/_vercel/insights/script.js"></script>
   </head>
   <body>

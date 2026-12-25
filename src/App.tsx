@@ -1,54 +1,40 @@
-import { useEffect, useRef, useState, type CSSProperties, type ReactNode } from "react";
+import { useEffect, useState, type CSSProperties } from "react";
 import latestPosts from "virtual:latest-posts";
 import { LangContext, useCopy, useLang } from "./copy-context";
 import { homePath, type Lang, type Product } from "./i18n";
-import {
-  CameraSwitchIcon,
-  CareerIcon,
-  HandoffIcon,
-  KanaIcon,
-  Leaf,
-  LockedWindowIcon,
-  MapIcon,
-  Mug,
-  Note,
-  Pencil,
-  Pin,
-  SoundIcon,
-  StallIcon,
-  Studio,
-  StudyIcon,
-} from "./illustrations";
+import type { StickerId } from "./sticker-list";
+import { BusinessCard, Mark, Sticker, StickerBody, StickerDefs } from "./stickers";
 
-const productIcons: Record<string, typeof StudyIcon> = {
-  studyreel: StudyIcon,
-  usefulmap: MapIcon,
-  career: CareerIcon,
-  logiscore: SoundIcon,
-  minesweeper: KanaIcon,
-};
+// The company top: ink on white, colour only from the product screens. The hero's stickers
+// are the product switch — press one and the phone turns over to that product's screen.
+// The look is shared with the portfolio and the blog (public/site/ink.css), and so is the
+// motion (public/site/stickers.js); this file only adds the phone's turn.
 
-// Mood: lp-anatomy §7-2 "warm" (Bikkuri Donkey), translated to Enludus. Two paper
-// colours alternate with oval curves between them; colour comes only from the logo
-// (orange, sky, navy) and the illustrations use the same three. Latin is a round face
-// (Fredoka), Japanese a round gothic (Zen Maru Gothic, subset at build time). Motion:
-// one centre slider (3 s), hover wobble (.75 s, ±3°), rows that slide 10 px (.5 s
-// cubic-bezier(.19,1,.22,1)), and a mobile menu whose items drop in .125 s apart.
-
-const still = () =>
-  matchMedia("(prefers-reduced-motion: reduce)").matches ||
-  Boolean((navigator as Navigator & { connection?: { saveData?: boolean } }).connection?.saveData);
-
-function LogoMark() {
-  return (
-    <span className="logo-mark" aria-hidden="true">
-      <span className="logo-bar logo-bar-a" />
-      <span className="logo-bar logo-bar-b" />
-      <span className="logo-bar logo-bar-c" />
-      <span className="logo-dot" />
-    </span>
-  );
+declare global {
+  interface Window {
+    Stickers?: { mount: () => void };
+  }
 }
+
+const EMAIL = "contact@enludus.com";
+
+/** Each product's sticker and its home around the phone (x%, y%, size, tilt; then the same on a phone). */
+const HERO: Record<string, { id: StickerId; home: string }> = {
+  studyreel: { id: "study", home: "11 17 176 -9 12 17 104" },
+  usefulmap: { id: "map", home: "88 13 150 8 88 14 92" },
+  career: { id: "career", home: "93 47 136 -7 92 47 80" },
+  logiscore: { id: "sound", home: "6 53 126 7 8 50 78" },
+  minesweeper: { id: "kana", home: "17 87 158 6 14 85 94" },
+};
+/** The world each guide opens into (ink.css). */
+const THEME: Record<string, string> = { studyreel: "t-study", usefulmap: "t-map", career: "t-career", logiscore: "t-sound", minesweeper: "t-kana" };
+const WAYS: StickerId[] = ["camera", "window", "handoff"];
+
+const homeStyle = (home: string) => {
+  const [x, y, s, r, mx, my, ms] = home.split(" ");
+  return { "--x": x, "--y": y, "--s": s, "--r": r, "--mx": mx, "--my": my, "--ms": ms } as CSSProperties;
+};
+const isLatin = (text: string) => /^[\x20-\x7e]+$/.test(text);
 
 function rememberLang(lang: Lang) {
   try {
@@ -85,10 +71,10 @@ function useNav() {
   const t = useCopy();
   const lang = useLang();
   return [
-    { href: "#products", label: t.nav.products, en: "Products", Icon: Pin },
-    { href: "/blog", label: t.nav.journal, en: "Blog", Icon: Pencil },
-    { href: lang === "en" ? "/en/portfolio" : "/portfolio", label: t.nav.founder, en: "Founder", Icon: Leaf },
-    { href: "#company", label: t.nav.company, en: "About", Icon: Mug },
+    { href: "#products", label: t.nav.products },
+    { href: "/blog", label: t.nav.journal },
+    { href: lang === "en" ? "/en/portfolio" : "/portfolio", label: t.nav.founder },
+    { href: "#company", label: t.nav.company },
   ];
 }
 
@@ -99,28 +85,19 @@ function Header() {
   return (
     <header className={`hd${open ? " is-open" : ""}`}>
       <a className="hd-brand" href="#top" aria-label={t.meta.homeLabel}>
-        <LogoMark />
-        <span className="round">Enludus</span>
+        <Mark className="mark" />
+        Enludus
       </a>
       <nav className="hd-nav" id="menu" aria-label={t.meta.navLabel}>
-        {nav.map(({ href, label, en, Icon }, i) => (
-          <a
-            key={href}
-            href={href}
-            style={{ "--i": i } as CSSProperties}
-            onClick={() => setOpen(false)}
-          >
-            <Icon className="hd-icon" />
-            <span>
-              <small className="round">{en}</small>
-              {label}
-            </span>
+        {nav.map(({ href, label }, i) => (
+          <a key={href} href={href} style={{ "--i": i } as CSSProperties} onClick={() => setOpen(false)}>
+            {label}
           </a>
         ))}
       </nav>
       <div className="hd-end">
         <LangSwitch />
-        <a className="btn btn-sm" href="mailto:contact@enludus.com">
+        <a className="pill main" href="#contact">
           {t.nav.contact}
         </a>
         <button
@@ -128,7 +105,7 @@ function Header() {
           type="button"
           aria-expanded={open}
           aria-controls="menu"
-          aria-label="Menu"
+          aria-label={t.meta.menuLabel}
           onClick={() => setOpen((v) => !v)}
         >
           <span />
@@ -138,258 +115,193 @@ function Header() {
   );
 }
 
-function SectionHead({ en, ja, left, right }: { en: string; ja: string; left: ReactNode; right: ReactNode }) {
-  return (
-    <div className="sh">
-      <span className="sh-side sh-left">{left}</span>
-      <div>
-        <p className="sh-en round" aria-hidden="true">
-          {en}
-        </p>
-        <h2 className="sh-ja">{ja}</h2>
-      </div>
-      <span className="sh-side sh-right">{right}</span>
-    </div>
-  );
-}
-
-function Shot({ image, sizes, priority = false }: { image: Product["image"]; sizes: string; priority?: boolean }) {
+function Shot({ image, priority = false }: { image: Product["image"]; priority?: boolean }) {
   const [small] = image.widths;
   return (
     <img
       src={`${image.base}-${small}.webp`}
       srcSet={image.widths.map((w) => `${image.base}-${w}.webp ${w}w`).join(", ")}
-      sizes={sizes}
+      sizes={image.shape === "screen" ? "900px" : "(max-width: 900px) 56vw, 310px"}
       width={small}
       height={Math.round(small * image.ratio)}
       alt={image.alt}
-      // The first slide is the largest thing on the first screen: fetch it right away.
-      loading={priority ? "eager" : "lazy"}
       fetchPriority={priority ? "high" : "auto"}
       decoding="async"
     />
   );
 }
 
-/** Centre slider (Bikkuri Donkey's main visual): one big card, neighbours darkened. */
-function Slider() {
-  const t = useCopy();
-  const items = t.products.items;
-  const n = items.length;
-  const [index, setIndex] = useState(0);
-  const [paused, setPaused] = useState(false);
-  const ref = useRef<HTMLDivElement>(null);
-
-  useEffect(() => {
-    if (still() || paused) return;
-    const el = ref.current;
-    let visible = true;
-    const io = new IntersectionObserver(([e]) => (visible = e.isIntersecting));
-    if (el) io.observe(el);
-    const id = window.setInterval(() => {
-      if (visible && !document.hidden) setIndex((i) => (i + 1) % n);
-    }, 3000);
-    return () => {
-      window.clearInterval(id);
-      io.disconnect();
-    };
-  }, [n, paused]);
-
-  return (
-    <div
-      className="slider"
-      ref={ref}
-      role="region"
-      aria-roledescription="carousel"
-      aria-label={t.products.label}
-      onMouseEnter={() => setPaused(true)}
-      onMouseLeave={() => setPaused(false)}
-      onFocus={() => setPaused(true)}
-    >
-      <div className="slider-track">
-        {items.map((p, i) => {
-          let offset = (i - index + n) % n;
-          if (offset > n / 2) offset -= n;
-          const Icon = productIcons[p.id];
-          return (
-            <a
-              key={p.id}
-              href={`#${p.id}`}
-              className={`slide${offset === 0 ? " is-center" : ""}${Math.abs(offset) > 1 ? " is-far" : ""}`}
-              style={{ "--o": offset } as CSSProperties}
-              aria-hidden={offset !== 0}
-              tabIndex={offset === 0 ? 0 : -1}
-            >
-              <span className={`slide-frame slide-${p.image.shape}`}>
-                <Shot image={p.image} sizes="(max-width: 760px) 70vw, 340px" priority={i === 0} />
-              </span>
-              <span className="slide-cap">
-                <Icon className="slide-icon" />
-                <span>
-                  <strong className="round">{p.name}</strong>
-                  {p.what}
-                </span>
-              </span>
-            </a>
-          );
-        })}
-      </div>
-      <div className="slider-ui">
-        <button type="button" className="slider-btn" aria-label="Previous" onClick={() => setIndex((i) => (i - 1 + n) % n)}>
-          ←
-        </button>
-        <div className="dots">
-          {items.map((p, i) => (
-            <button
-              key={p.id}
-              type="button"
-              aria-label={p.name}
-              aria-current={i === index ? "true" : undefined}
-              onClick={() => setIndex(i)}
-            />
-          ))}
-        </div>
-        <button type="button" className="slider-btn" aria-label="Next" onClick={() => setIndex((i) => (i + 1) % n)}>
-          →
-        </button>
-      </div>
-    </div>
-  );
-}
-
+/** The phone has two faces. Turning puts the next product on the hidden one and rotates by half a turn. */
 function Hero() {
   const t = useCopy();
+  const items = t.products.items;
+  const [{ turn, faces }, setPhone] = useState({ turn: 0, faces: [0, 0] });
+  const index = faces[turn % 2];
+  const shown = items[index];
+  const show = (i: number) =>
+    setPhone((p) => {
+      if (p.faces[p.turn % 2] === i) return p;
+      const turn = p.turn + 1;
+      return { turn, faces: turn % 2 ? [p.faces[0], i] : [i, p.faces[1]] };
+    });
+  // Fetch the screen as soon as a sticker is about to be pressed, so the back is never blank.
+  const warm = ({ image }: Product) => {
+    const img = new Image();
+    img.sizes = "310px";
+    img.srcset = image.widths.map((w) => `${image.base}-${w}.webp ${w}w`).join(", ");
+  };
   return (
-    <section className="hero paper-a" id="top">
+    <section className="hero" id="top">
       <div className="hero-copy">
-        <p className="label round">{t.hero.label}</p>
-        <h1>{t.hero.title}</h1>
-        <p className="hero-lead">{t.hero.lead}</p>
-        <Note className="doodle doodle-note" />
-        <Pencil className="doodle doodle-pencil" />
+        <h1 className={isLatin(t.hero.title) ? "lat" : undefined}>{t.hero.title}</h1>
+        <p>{t.hero.lead}</p>
       </div>
-      <Slider />
-    </section>
-  );
-}
-
-function ProductCard({ product, index }: { product: Product; index: number }) {
-  const t = useCopy();
-  const Icon = productIcons[product.id];
-  const guide = t.products.guidePaths[product.id];
-  return (
-    <article className={`card ${index % 2 ? "tone-s" : "tone-o"}`} id={product.id}>
-      <div className="card-arch">
-        <span className="card-no round">{String(index + 1).padStart(2, "0")}</span>
-        <Icon className="card-icon wobble" />
-      </div>
-      <div className="card-body">
-        <p className="card-what">{product.what}</p>
-        <h3 className="round" lang={/^[\x20-\x7e]+$/.test(product.name) ? "en" : "ja"}>
-          {product.name}
-        </h3>
-        <p className="card-headline">{product.headline}</p>
-        <p className="card-text">{product.body}</p>
-        <dl className="specs">
-          {product.specs.map(([k, v]) => (
-            <div key={k}>
-              <dt>{k}</dt>
-              <dd>{v}</dd>
-            </div>
-          ))}
-        </dl>
-        <p className="card-links">
-          {product.links.map((l) => (
-            <a key={l.href} className="btn" href={l.href} target="_blank" rel="noopener noreferrer">
-              {l.label} <span aria-hidden="true">↗</span>
-            </a>
-          ))}
-          {guide && (
-            <a className="btn btn-line" href={guide}>
-              {t.products.guide}
-            </a>
-          )}
-        </p>
-      </div>
-    </article>
-  );
-}
-
-/** Outside the five apps: the mini-game collection, as one wide card after the list. */
-function ExtraCard() {
-  const t = useCopy();
-  const x = t.products.extra;
-  return (
-    <div className="extra">
-      <p className="extra-label">
-        <span className="round" aria-hidden="true">
-          Also
-        </span>
-        {x.label}
-      </p>
-      <article className="card card-wide tone-o" id={x.id}>
-        <div className="card-arch">
-          <StallIcon className="card-icon wobble" />
+      <div className="show" data-stage="">
+        <div className="phone" data-origin="">
+          <div className="flip" style={{ transform: `rotateY(${turn * 180}deg)` }}>
+            {faces.map((f, side) => (
+              <div key={side} className={`face is-${items[f].image.shape}`} aria-hidden={side !== turn % 2}>
+                {/* The back is empty until the first turn. */}
+                {(side === 0 || turn > 0) && <Shot image={items[f].image} priority={turn === 0} />}
+              </div>
+            ))}
+          </div>
         </div>
-        <div className="card-body">
-          <p className="card-what">{x.what}</p>
-          <h3 className="round" lang={/^[\x20-\x7e]+$/.test(x.name) ? "en" : "ja"}>
-            {x.name}
-          </h3>
-          <p className="card-headline">{x.headline}</p>
-          <p className="card-text">{x.body}</p>
-          <p className="card-links">
-            {x.links.map((l) =>
-              l.href.startsWith("/") ? (
-                <a key={l.href} className="btn btn-line" href={l.href}>
-                  {l.label}
-                </a>
-              ) : (
-                <a key={l.href} className="btn" href={l.href} target="_blank" rel="noopener noreferrer">
-                  {l.label} <span aria-hidden="true">↗</span>
-                </a>
-              ),
-            )}
+        {items.map((p, i) => (
+          <button
+            key={p.id}
+            type="button"
+            className="st show-st"
+            style={homeStyle(HERO[p.id].home)}
+            aria-label={p.name}
+            aria-pressed={i === index}
+            onPointerEnter={() => warm(p)}
+            onFocus={() => warm(p)}
+            onClick={() => show(i)}
+          >
+            <StickerBody id={HERO[p.id].id} />
+          </button>
+        ))}
+        <div className="show-cap">
+          <p aria-live="polite">
+            <strong className={isLatin(shown.name) ? "lat" : undefined}>{shown.name}</strong>
+            <span>{shown.what}</span>
           </p>
+          <BookLink href={t.products.guidePaths[shown.id]} theme={THEME[shown.id]} sticker={HERO[shown.id].id} title={shown.name} label={t.products.guide} />
         </div>
-      </article>
-    </div>
+      </div>
+    </section>
   );
 }
 
 function Products() {
   const t = useCopy();
+  const x = t.products.extra;
+  const article = x.links.find((l) => l.href.startsWith("/"))!;
   return (
-    <section className="sec paper-b curve" id="products">
-      <SectionHead en="Products" ja={t.products.label} left={<Pin />} right={<Note />} />
-      <div className="cards">
-        {t.products.items.map((p, i) => (
-          <ProductCard product={p} index={i} key={p.id} />
-        ))}
-      </div>
-      <ExtraCard />
+    <section className="sec" id="products" aria-labelledby="h-products">
+      <Heading id="h-products">{t.products.label}</Heading>
+      {t.products.items.map((p) => {
+        const guide = t.products.guidePaths[p.id];
+        return (
+          <article className="p" id={p.id} key={p.id}>
+            <div className="p-art">
+              <BookLink href={guide} theme={THEME[p.id]} sticker={HERO[p.id].id} title={p.name} label={t.products.guide} land />
+            </div>
+            <div className="p-text">
+              <h3 className={isLatin(p.name) ? "lat" : undefined}>{p.name}</h3>
+              <p className="p-headline">{p.headline}</p>
+              <p>{p.body}</p>
+            </div>
+            <div className="p-side">
+              <dl>
+                {p.specs.map(([k, v]) => (
+                  <div key={k}>
+                    <dt>{k}</dt>
+                    <dd>{v}</dd>
+                  </div>
+                ))}
+              </dl>
+              <p className="p-links">
+                {p.links.map((l, i) => (
+                  <a key={l.href} className={`pill${i ? "" : " main"}`} href={l.href} target="_blank" rel="noopener noreferrer">
+                    {l.label}
+                  </a>
+                ))}
+              </p>
+            </div>
+          </article>
+        );
+      })}
+      <article className="p" id={x.id}>
+        <div className="p-art">
+          <BookLink href={article.href} theme="t-blog" sticker="stall" title={x.name} label={article.label} land />
+        </div>
+        <div className="p-text">
+          <p className="p-also">{x.label}</p>
+          <h3 className={isLatin(x.name) ? "lat" : undefined}>{x.name}</h3>
+          <p className="p-headline">{x.headline}</p>
+          <p>{x.body}</p>
+        </div>
+        <div className="p-side">
+          <p className="p-links">
+            {x.links.filter((l) => l !== article).map((l) => (
+              <a
+                key={l.href}
+                className="pill main"
+                href={l.href}
+                target="_blank"
+                rel="noopener noreferrer"
+              >
+                {l.label}
+              </a>
+            ))}
+          </p>
+        </div>
+      </article>
     </section>
+  );
+}
+
+/** The way into a page is a closed book. Pressing it opens it (public/site/paper.js). */
+function BookLink({ href, theme, sticker, title, label, land }: { href: string; theme: string; sticker: StickerId; title: string; label: string; land?: boolean }) {
+  return (
+    <a className={`bk ${theme}`} href={href}>
+      <span className="bk-page" />
+      <span className="bk-front">
+        <Sticker id={sticker} land={land} />
+        <b className={isLatin(title) ? "lat" : undefined}>{title}</b>
+        <small>{label}</small>
+      </span>
+    </a>
+  );
+}
+
+function Heading({ id, children }: { id: string; children: string }) {
+  return (
+    <h2 id={id} className={isLatin(children) ? "lat" : undefined} data-letters="">
+      {children}
+    </h2>
   );
 }
 
 function Decisions() {
   const t = useCopy();
-  const icons = [CameraSwitchIcon, LockedWindowIcon, HandoffIcon];
   return (
-    <section className="sec paper-a curve">
-      <SectionHead en="Our way" ja={t.decisions.label} left={<Leaf />} right={<Pencil />} />
+    <section className="sec" aria-labelledby="h-ways">
+      <Heading id="h-ways">{t.decisions.label}</Heading>
       <ol className="ways">
-        {t.decisions.items.map((d, i) => {
-          const Icon = icons[i];
-          return (
-            <li key={d.title}>
-              <Icon className="way-icon wobble" />
-              <span className="way-tag round">{d.product}</span>
+        {t.decisions.items.map((d, i) => (
+          <li key={d.title}>
+            <div className="way-art">
+              <Sticker id={WAYS[i]} land />
+            </div>
+            <div>
               <h3>{d.title}</h3>
               <p>{d.body}</p>
-            </li>
-          );
-        })}
+            </div>
+          </li>
+        ))}
       </ol>
     </section>
   );
@@ -397,28 +309,26 @@ function Decisions() {
 
 function Journal() {
   const t = useCopy();
+  const lang = useLang();
   if (!latestPosts.length) return null;
   return (
-    <section className="sec paper-b curve">
-      <SectionHead en="News" ja={t.journal.label} left={<Pencil />} right={<Mug />} />
-      <ul className="news">
+    <section className="sec" aria-labelledby="h-news">
+      <Heading id="h-news">{t.journal.label}</Heading>
+      <ul className="news" lang={lang === "en" ? "ja" : undefined}>
         {latestPosts.map((p) => (
           <li key={p.slug}>
             <a href={`/blog/${p.slug}`}>
-              <time className="round" dateTime={p.date}>
-                {p.date.replace(/-/g, ".")}
-              </time>
-              <span lang="ja">{p.title}</span>
-              <i aria-hidden="true">→</i>
+              <time dateTime={p.date}>{p.date.replace(/-/g, ".")}</time>
+              <strong>{p.title}</strong>
             </a>
           </li>
         ))}
       </ul>
-      <p className="more">
-        <a className="btn btn-line" href="/blog">
+      <p className="news-all">
+        <a className="pill" href="/blog">
           {t.journal.all}
         </a>
-        {t.journal.note && <small>{t.journal.note}</small>}
+        {t.journal.note && <span>{t.journal.note}</span>}
       </p>
     </section>
   );
@@ -429,25 +339,23 @@ function Company() {
   const lang = useLang();
   const [, founderRow] = t.company.rows;
   return (
-    <section className="sec paper-a curve" id="company">
-      <SectionHead en="About" ja={t.company.label} left={<Mug />} right={<Leaf />} />
+    <section className="sec" id="company" aria-labelledby="h-company">
+      <Heading id="h-company">{t.company.label}</Heading>
       <div className="company">
-        <dl className="company-table">
+        <span data-piece="0">
+          <Mark className="company-mark" on="play" />
+        </span>
+        <dl>
           {t.company.rows.map(([k, v]) => (
             <div key={k}>
               <dt>{k}</dt>
               <dd>
                 {v.includes("@") ? <a href={`mailto:${v}`}>{v}</a> : v}
-                {k === founderRow[0] && (
-                  <a className="inline" href={lang === "en" ? "/en/portfolio" : "/portfolio"}>
-                    {t.company.founderLink} →
-                  </a>
-                )}
+                {k === founderRow[0] && <a href={lang === "en" ? "/en/portfolio" : "/portfolio"}>{t.company.founderLink}</a>}
               </dd>
             </div>
           ))}
         </dl>
-        <Studio className="studio" />
       </div>
     </section>
   );
@@ -456,15 +364,10 @@ function Company() {
 function Contact() {
   const t = useCopy();
   return (
-    <section className="band" id="contact" aria-labelledby="contact-title">
-      <p className="round band-en" aria-hidden="true">
-        Contact
-      </p>
-      <h2 id="contact-title">{t.contact.label}</h2>
+    <section className="sec contact" id="contact" aria-labelledby="h-contact">
+      <Heading id="h-contact">{t.contact.label}</Heading>
       <p>{t.contact.lead}</p>
-      <a className="btn btn-white" href="mailto:contact@enludus.com">
-        contact@enludus.com
-      </a>
+      <BusinessCard email={EMAIL} stickers={["map", "sound", "career"]} />
     </section>
   );
 }
@@ -472,36 +375,30 @@ function Contact() {
 function Footer() {
   const t = useCopy();
   const nav = useNav();
-  const Icons = Object.values(productIcons);
   return (
     <footer className="ft">
-      <div className="ft-edge" aria-hidden="true">
-        {[...Icons, ...Icons].map((Icon, i) => (
-          <Icon key={i} />
+      <a className="hd-brand" href="#top">
+        <Mark className="mark" />
+        Enludus
+      </a>
+      <nav aria-label={t.meta.footerLabel}>
+        {nav.map(({ href, label }) => (
+          <a key={href} href={href}>
+            {label}
+          </a>
         ))}
-      </div>
-      <div className="ft-row">
-        <a className="hd-brand" href="#top">
-          <LogoMark />
-          <span className="round">Enludus</span>
-        </a>
-        <nav aria-label="Footer">
-          {nav.map(({ href, label }) => (
-            <a key={href} href={href}>
-              {label}
-            </a>
-          ))}
-          <a href="/privacy">{t.footer.privacy}</a>
-        </nav>
-        <span className="round">© 2026 Enludus</span>
-      </div>
+        <a href="/privacy">{t.footer.privacy}</a>
+      </nav>
+      <span>© 2026 Enludus</span>
     </footer>
   );
 }
 
 export default function App({ lang }: { lang: Lang }) {
+  useEffect(() => window.Stickers?.mount(), []);
   return (
     <LangContext.Provider value={lang}>
+      <StickerDefs ids={[...Object.values(HERO).map((h) => h.id), "stall", ...WAYS]} />
       <Header />
       <main>
         <Hero />

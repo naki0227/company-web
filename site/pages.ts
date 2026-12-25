@@ -1,4 +1,7 @@
-import { art } from "./art";
+import { createElement as el } from "react";
+import { renderToStaticMarkup as html } from "react-dom/server";
+import type { StickerId } from "../src/sticker-list";
+import { Mark, Sticker, StickerDefs } from "../src/stickers";
 import { lazyCss } from "./fonts";
 import type { Post } from "./posts";
 import { person } from "./profile";
@@ -63,19 +66,17 @@ export type Head = {
 
 export type Lang = "ja" | "en";
 
+/** Hides the hero's stickers until stickers.js throws them, for three seconds at most. index.html and ja.html hold the same line. */
+const WAIT = `<script>if(!matchMedia("(prefers-reduced-motion: reduce)").matches&&!(navigator.connection&&navigator.connection.saveData)){document.documentElement.classList.add("wait");setTimeout(function(){document.documentElement.classList.remove("wait")},3000)}</script>\n`;
+
 const LOCALE = { ja: "ja_JP", en: "en_US" } as const;
 
-const NAV = [
-  ["", "/ja#products", "Products", "製品", "Pin"],
-  ["blog", "/blog", "Blog", "ブログ", "Pencil"],
-  ["", "/portfolio", "Founder", "代表", "Leaf"],
-  ["", "/ja#company", "About", "運営者情報", "Mug"],
-] as const;
+const NAV = [["", "/ja#products", "製品"], ["blog", "/blog", "ブログ"], ["", "/portfolio", "代表"], ["", "/ja#company", "運営者情報"]] as const;
 
 const FOOTER = [["/ja", "Enludus トップ"], ["/portfolio", "代表"], ["/blog", "ブログ"], ["/blog/feed.xml", "RSS"], ["/privacy", "プライバシーポリシー"]] as const;
 
 /**
- * Fredoka for Latin, Zen Maru Gothic for Japanese — the same pair as the company top.
+ * Montserrat for Latin headings and dates, Noto Sans JP for the rest — the same pair as the company top.
  * The Japanese face is requested with `text=` holding exactly the characters on this
  * page, so each page downloads a small subset instead of the whole face.
  */
@@ -85,21 +86,25 @@ function fontLinks(html: string) {
     .replace(/<[^>]+>/g, "")
     .replace(/&[a-z#0-9]+;/gi, "");
   const ascii = Array.from({ length: 95 }, (_, i) => String.fromCharCode(32 + i)).join("");
-  const chars = [...new Set([...text, ...ascii])].filter((c) => c.trim()).sort().join("");
+  const chars = [...new Set([...text, ...ascii])].filter((c) => !/[\n\t]/.test(c)).sort().join("");
   return `<link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-${lazyCss("https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600&display=swap")}
-${lazyCss(`https://fonts.googleapis.com/css2?family=Zen+Maru+Gothic:wght@500;700&display=swap&text=${encodeURIComponent(chars)}`)}`;
+${lazyCss("https://fonts.googleapis.com/css2?family=Montserrat:wght@700;800&display=swap")}
+${lazyCss(`https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@400;700&display=swap&text=${encodeURIComponent(chars)}`)}`;
 }
 
-const LOGO = `<span class="logo-mark" aria-hidden="true"><span class="logo-bar logo-bar-a"></span><span class="logo-bar logo-bar-b"></span><span class="logo-bar logo-bar-c"></span><span class="logo-dot"></span></span>`;
+const BRAND = `${html(el(Mark, { className: "mark" }))}Enludus`;
+/** One sticker for a page's heading. stickers.js slaps it on. */
+const postSticker = (post: Post): StickerId => (post.kind === "tech" ? "pencil" : "mug");
+const onSheet = (id: StickerId) => html(el(Sticker, { id, className: "sheet-st", land: true }));
+const sticker = (id: StickerId) => html(el(StickerDefs, { ids: [id] })) + html(el(Sticker, { id, className: "head-st", land: true }));
 
 /** The head every static page shares: title, canonical, hreflang, Open Graph, analytics, JSON-LD. */
-export function htmlDocument(head: Head, assets: { fonts: string; css: string; js: string; theme: string }, body: string) {
+export function htmlDocument(head: Head, assets: { theme?: string; ground?: string; fonts: string; css: string[]; js: string[]; /** The page throws stickers on load. */ motion?: boolean }, body: string) {
   const url = SITE + head.path;
   const lang = head.lang ?? "ja";
   return `<!doctype html>
-<html lang="${lang}">
+<html lang="${lang}"${assets.theme ? ` class="${assets.theme}"` : ""}>
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -117,13 +122,14 @@ ${head.alternates ? Object.entries(head.alternates).map(([l, path]) => `<link re
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
 <meta name="twitter:card" content="summary_large_image">
-<meta name="theme-color" content="${assets.theme}">
+<meta name="theme-color" content="${assets.ground ?? "#fcfcfc"}">
 <meta name="google-adsense-account" content="ca-pub-1806737602764042">
-<link rel="icon" type="image/svg+xml" href="/favicon.svg">
+<script src="/site/paper.js"></script>
+${assets.motion ? WAIT : ""}<link rel="icon" type="image/svg+xml" href="/favicon.svg">
 <link rel="alternate" type="application/rss+xml" title="Enludus ブログ" href="/blog/feed.xml">
 ${assets.fonts}
-<link rel="stylesheet" href="${assets.css}">
-<script src="${assets.js}" defer></script>
+${assets.css.map((x) => `<link rel="stylesheet" href="${x}">`).join("\n")}
+${assets.js.map((x) => `<script src="${x}" defer></script>`).join("\n")}
 <script defer src="/_vercel/insights/script.js"></script>
 ${head.jsonLd ? `<script type="application/ld+json">${JSON.stringify(head.jsonLd)}</script>\n` : ""}</head>
 ${body}
@@ -131,22 +137,16 @@ ${body}
 `;
 }
 
-/** Header and footer of the warm pages: blog, posts and 404. */
+/** Header and footer of the blog, posts and 404. */
 function layout(head: Head, current: "blog" | "", main: string) {
-  const nav = NAV
-    .map(
-      ([key, href, en, ja, icon], i) =>
-        `<a href="${href}" style="--i:${i}"${key && key === current ? ' aria-current="page"' : ""}>${art(icon, "hd-icon")}<span><small class="round">${en}</small>${ja}</span></a>`,
-    )
-    .join("");
-  const edge = ["StudyIcon", "MapIcon", "CareerIcon", "SoundIcon", "KanaIcon", "VideoIcon", "LoupeIcon"] as const;
+  const nav = NAV.map(([key, href, label], i) => `<a href="${href}" style="--i:${i}"${key && key === current ? ' aria-current="page"' : ""}>${label}</a>`).join("");
   const body = `<body>
 <a class="skip" href="#main">本文へ移動</a>
 <header class="hd">
-  <a class="hd-brand" href="/ja" aria-label="Enludus トップページ">${LOGO}<span class="round">Enludus</span></a>
+  <a class="hd-brand" href="/ja" aria-label="Enludus トップページ">${BRAND}</a>
   <nav class="hd-nav" id="menu" aria-label="メインメニュー">${nav}</nav>
   <div class="hd-end">
-    <a class="btn btn-sm" href="mailto:${person.email}">お問い合わせ</a>
+    <a class="pill main" href="mailto:${person.email}">お問い合わせ</a>
     <button class="burger" type="button" aria-expanded="false" aria-controls="menu" aria-label="メニュー" data-burger><span></span></button>
   </div>
 </header>
@@ -154,29 +154,21 @@ function layout(head: Head, current: "blog" | "", main: string) {
 ${main}
 </main>
 <footer class="ft">
-  <div class="ft-edge" aria-hidden="true">${[...edge, ...edge].map((n) => art(n)).join("")}</div>
-  <div class="ft-row">
-    <a class="hd-brand" href="/ja">${LOGO}<span class="round">Enludus</span></a>
-    <nav aria-label="フッター">
-      ${FOOTER.map(([href, label]) => `<a href="${href}">${label}</a>`).join("")}
-    </nav>
-    <span class="round">© ${new Date().getFullYear()} Enludus</span>
-  </div>
+  <a class="hd-brand" href="/ja">${BRAND}</a>
+  <nav aria-label="フッター">
+    ${FOOTER.map(([href, label]) => `<a href="${href}">${label}</a>`).join("")}
+  </nav>
+  <span>© ${new Date().getFullYear()} Enludus</span>
 </footer>
 </body>`;
   return htmlDocument(
     head,
-    { fonts: fontLinks(`${head.title} ${body}`), css: "/site/site.css", js: "/site/site.js", theme: "#ffffff" },
+    { ...(current ? { theme: "t-blog", ground: "#f8f3e9" } : { theme: "t-lost", ground: "#efefef" }), fonts: fontLinks(`${head.title} ${body}`), css: ["/site/ink.css", "/site/site.css"], js: ["/site/site.js", "/site/stickers.js"] },
     body,
   );
 }
 
-/** "技術記事" / "読みもの" label shown on rows and post headers. */
-function kindLabel(post: Post) {
-  return post.kind === "tech"
-    ? '<b class="kind-label kind-label-tech">技術記事</b>'
-    : '<b class="kind-label">読みもの</b>';
-}
+const kindLabel = (post: Post) => (post.kind === "tech" ? "技術記事" : "読みもの");
 
 function postRows(posts: Post[]) {
   if (!posts.length) return `<p class="empty">最初の記事を準備しています。</p>`;
@@ -186,10 +178,9 @@ function postRows(posts: Post[]) {
     <li data-tags="${esc([`kind:${post.kind}`, ...post.tags].join("|"))}" data-reveal>
       <a class="post-row" href="/blog/${post.slug}">
         <time datetime="${post.date}">${dot(post.date)}</time>
-        <span class="post-row-title">${post.draft ? '<b class="badge">下書き</b>' : ""}${kindLabel(post)}${esc(post.title)}</span>
+        <strong class="post-row-title">${post.draft ? '<b class="badge">下書き</b>' : ""}${esc(post.title)}</strong>
         <span class="post-row-desc">${esc(post.description)}</span>
-        <span class="post-row-tags">${post.tags.map((t) => `#${esc(t)}`).join(" ")}</span>
-        <span class="arrow" aria-hidden="true">→</span>
+        <span class="post-row-tags">${[kindLabel(post), ...post.tags.map((t) => `#${esc(t)}`)].join("　")}</span>
       </a>
     </li>`,
     )
@@ -198,26 +189,19 @@ function postRows(posts: Post[]) {
 }
 
 export function blogIndexPage(posts: Post[]) {
-  const tags = [...new Set(posts.flatMap((p) => p.tags))].sort((a, b) => a.localeCompare(b, "ja"));
-  const filter = tags.length
-    ? `<div class="filter" role="group" aria-label="種類とタグで絞り込む" data-filter hidden>
-    <button type="button" aria-pressed="true" data-tag="">すべて</button><button type="button" class="kind" aria-pressed="false" data-tag="kind:story">読みもの</button><button type="button" class="kind kind-tech" aria-pressed="false" data-tag="kind:tech">技術記事</button>${tags
-      .map((t) => `<button type="button" aria-pressed="false" data-tag="${esc(t)}">#${esc(t)}</button>`)
-      .join("")}
+  // Two kinds only. Tags are links on each post; site.js adds a button for the one in ?tag=.
+  const filter = posts.length
+    ? `<div class="filter" role="group" aria-label="記事を絞り込む" data-filter hidden>
+    <button type="button" aria-pressed="true" data-tag="">すべて</button><button type="button" aria-pressed="false" data-tag="kind:story">読みもの</button><button type="button" aria-pressed="false" data-tag="kind:tech">技術記事</button>
   </div>`
     : "";
   const main = `
-<section class="hero hero-sm paper-a" aria-labelledby="blog-title">
-  <div class="hero-meta round">
-    <span>Blog — ${posts.length} posts</span>
-    <span>長瀬 唯楓 / Enludus</span>
-    <a href="/blog/feed.xml">RSS</a>
-  </div>
-  ${art("Pencil", "hero-art hero-art-sm")}
-  <h1 class="hero-name round" id="blog-title"><span class="l1">Blog<i class="dot" aria-hidden="true"></i></span></h1>
-  <p class="hero-lead">つくっているもの、学んだこと、考えたことの記録。</p>
+<section class="head" aria-labelledby="blog-title">
+  <h1 class="lat" id="blog-title" data-letters>Blog</h1>
+  ${sticker("pencil")}
+  <p>つくっているもの、学んだこと、考えたことの記録。</p>
 </section>
-<section class="sec paper-b curve" aria-label="記事一覧">
+<section class="list" aria-label="記事一覧">
   ${filter}
   ${postRows(posts)}
   <p class="empty" data-filter-empty hidden>このタグの記事はまだありません。</p>
@@ -267,18 +251,18 @@ export function postPage(post: Post, all: Post[]) {
           .join("")}</ol></nav>`
       : "";
   const pager = [
-    older ? `<a class="pager-old" href="/blog/${older.slug}"><span>← 前の記事</span>${esc(older.title)}</a>` : "<span></span>",
-    newer ? `<a class="pager-new" href="/blog/${newer.slug}"><span>次の記事 →</span>${esc(newer.title)}</a>` : "<span></span>",
-  ].join("");
+    older && `<a class="sheet is-prev" href="/blog/${older.slug}"><small>前の記事</small><strong>${esc(older.title)}</strong>${onSheet(postSticker(older))}</a>`,
+    newer && `<a class="sheet" href="/blog/${newer.slug}"><small>次の記事</small><strong>${esc(newer.title)}</strong>${onSheet(postSticker(newer))}</a>`,
+  ].filter(Boolean).join("");
   const main = `
-<article class="post paper-a">
+<article class="post">
   <header class="post-head">
-    <p class="post-meta"><a href="/blog">Blog</a><span aria-hidden="true">/</span><time datetime="${post.date}">${dot(post.date)}</time>${
+    <p class="post-meta"><a href="/blog">Blog</a><time datetime="${post.date}">${dot(post.date)}</time>${
       post.updated ? `<span>更新 <time datetime="${post.updated}">${dot(post.updated)}</time></span>` : ""
-    }<span>${post.minutes}分で読めます</span>${kindLabel(post)}${post.draft ? '<b class="badge">下書き</b>' : ""}</p>
+    }<span>${post.minutes}分で読めます</span><span>${kindLabel(post)}</span>${post.draft ? '<b class="badge">下書き</b>' : ""}</p>
     <h1>${esc(post.title)}</h1>
     ${post.description ? `<p class="post-lead">${esc(post.description)}</p>` : ""}
-    ${post.tags.length ? `<ul class="chips">${post.tags.map((t) => `<li><a href="/blog?tag=${encodeURIComponent(t)}">#${esc(t)}</a></li>`).join("")}</ul>` : ""}
+    ${post.tags.length ? `<ul class="tags">${post.tags.map((t) => `<li><a href="/blog?tag=${encodeURIComponent(t)}">#${esc(t)}</a></li>`).join("")}</ul>` : ""}
   </header>
   <div class="post-body${toc ? " has-toc" : ""}">
     ${toc}
@@ -287,19 +271,18 @@ ${post.html}
     </div>
   </div>
   <footer class="post-foot">
-    <div class="share">
-      <span>Share</span>
-      <a href="${share}" target="_blank" rel="noopener noreferrer">X でシェア <span aria-hidden="true">↗</span></a>
-      <button type="button" data-copy="${url}" hidden>リンクをコピー</button>
-    </div>
     <a class="author" href="/portfolio">
-      <span class="author-mark" aria-hidden="true">IN</span>
+      ${html(el(Mark, { className: "mark" }))}
       <span><strong>${esc(person.name)}</strong>${esc(person.role)}</span>
     </a>
-    <nav class="pager" aria-label="前後の記事">${pager}</nav>
+    <div class="share">
+      <a class="pill" href="${share}" target="_blank" rel="noopener noreferrer">X でシェア</a>
+      <button class="pill" type="button" data-copy="${url}" hidden>リンクをコピー</button>
+    </div>
   </footer>
+  ${pager ? `${html(el(StickerDefs, { ids: ["pencil", "mug"] }))}<nav class="sheets" aria-label="前後の記事">${pager}</nav>` : ""}
   ${more.length ? `<section class="related" aria-labelledby="related-title">
-    <p class="related-title" id="related-title"><span class="round">Related</span>関連する記事</p>
+    <h2 id="related-title">関連する記事</h2>
     ${postRows(more)}
   </section>` : ""}
 </article>`;
@@ -332,16 +315,12 @@ ${post.html}
 
 export function notFoundPage(posts: Post[]) {
   const main = `
-<section class="hero hero-sm paper-a" aria-labelledby="nf-title">
-  <div class="hero-meta round">
-    <span>Error — 404</span>
-    <span>Not found</span>
-  </div>
-  ${art("HandoffIcon", "hero-art hero-art-sm")}
-  <h1 class="hero-name round" id="nf-title"><span class="l1">404<i class="dot" aria-hidden="true"></i></span></h1>
-  <p class="hero-lead">お探しのページは見つかりませんでした。<br>移動したか、URL が変わった可能性があります。</p>
+<section class="head" aria-labelledby="nf-title">
+  <h1 class="lat" id="nf-title" data-letters>404</h1>
+  ${sticker("handoff")}
+  <p>お探しのページは見つかりませんでした。<br>移動したか、URL が変わった可能性があります。</p>
 </section>
-<section class="sec paper-b curve" aria-label="行き先">
+<section class="list" aria-label="行き先">
   <ol class="posts nf-links">
     ${[
       ["/ja", "Enludus トップ", "Enludus とプロダクトの紹介"],
@@ -350,7 +329,7 @@ export function notFoundPage(posts: Post[]) {
       ["/blog", "Blog", posts[0] ? `最新：${posts[0].title}` : "記事の一覧"],
     ]
       .map(
-        ([href, title, desc]) => `<li><a class="post-row" href="${href}"><time>${href}</time><span class="post-row-title">${esc(title)}</span><span class="post-row-desc">${esc(desc)}</span><span class="post-row-tags"></span><span class="arrow" aria-hidden="true">→</span></a></li>`,
+        ([href, title, desc]) => `<li><a class="post-row" href="${href}"><time>${href}</time><strong class="post-row-title">${esc(title)}</strong><span class="post-row-desc">${esc(desc)}</span></a></li>`,
       )
       .join("")}
   </ol>

@@ -22,6 +22,7 @@
     "vite.config.ts",
     "site",
     "src/illustrations.tsx",
+    "src/stickers.tsx",
     "src/i18n.ts"
   ]
 }

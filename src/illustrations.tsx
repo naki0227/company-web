@@ -141,6 +141,18 @@ export function Pencil({ className }: Props) {
   );
 }
 
+/** An open book whose right page holds the logo's triangle. */
+export function Book({ className }: Props) {
+  return (
+    <svg {...svg(className, "0 0 96 96")}>
+      <path className="f-w ln" d="M48 26C38 17 24 15 10 18v54c14-3 28-1 38 8z" />
+      <path className="f-w ln" d="M48 26c10-9 24-11 38-8v54c-14-3-28-1-38 8z" />
+      <path className="ln" d="M20 33c6 0 12 1 17 4M20 45c6 0 12 1 17 4M20 57c5 0 9 1 13 3" />
+      <path className="f-o ln" d="M61 37l15 7-15 12z" />
+    </svg>
+  );
+}
+
 export function Mug({ className }: Props) {
   return (
     <svg {...svg(className, "0 0 64 64")}>
