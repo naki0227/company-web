@@ -81,6 +81,10 @@ export function SiteFooter({ lang, page, children }: { lang: Lang; page: Page; c
         <a href={ROUTES.contact[lang]}>{t.contact}</a>
         {page === "blog" && <a href="/blog/feed.xml">RSS</a>}
         <a href="/privacy">{t.privacy}</a>
+        {/* Shown by public/site/analytics.js, where there is something to set. */}
+        <button type="button" hidden data-analytics="" aria-controls="consent" aria-expanded="false">
+          {t.analytics}
+        </button>
       </nav>
       <span>© 2026 Enludus</span>
     </footer>

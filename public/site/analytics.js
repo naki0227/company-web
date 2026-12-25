@@ -9,7 +9,7 @@
   let choice;
   try { choice = localStorage.getItem(key); } catch { /* storage unavailable: default to no tracking */ }
   window[disabled] = choice !== "granted";
-  let started = false;
+  let started = false, asked = false;
 
   function start() {
     if (started) return;
@@ -43,15 +43,17 @@
     }
   }
 
-  const root = document.createElement("aside");
-  root.className = "analytics-settings";
-  root.setAttribute("aria-label", ja ? "アクセス解析設定" : "Analytics settings");
-  root.innerHTML = ja
-    ? '<button type="button" data-settings aria-expanded="false">アクセス解析設定</button><section hidden data-panel><p>サイト改善のため、同意した場合のみGoogle Analyticsを使用します。<a href="/privacy">詳細</a></p><button type="button" data-deny>拒否する</button> <button type="button" data-allow>同意する</button></section>'
-    : '<button type="button" data-settings aria-expanded="false">Analytics settings</button><section hidden data-panel><p>We use Google Analytics to improve this site only if you agree. <a href="/privacy">Privacy (Japanese)</a></p><button type="button" data-deny>Decline</button> <button type="button" data-allow>Accept</button></section>';
-  document.body.append(root);
-  const settings = root.querySelector("[data-settings]");
-  const panel = root.querySelector("[data-panel]");
+  const panel = document.createElement("aside");
+  panel.className = "consent";
+  panel.id = "consent";
+  panel.setAttribute("aria-label", ja ? "アクセス解析設定" : "Analytics settings");
+  panel.innerHTML = ja
+    ? '<p>サイト改善のため、同意した場合のみGoogle Analyticsを使用します。<a href="/privacy">詳細</a></p><button class="pill" type="button" data-deny>拒否する</button><button class="pill" type="button" data-allow>同意する</button>'
+    : '<p>We use Google Analytics to improve this site only if you agree. <a href="/privacy">Privacy (Japanese)</a></p><button class="pill" type="button" data-deny>Decline</button><button class="pill" type="button" data-allow>Accept</button>';
+  document.body.append(panel);
+  // The way back to the choice is in the footer of every page (src/shell.tsx).
+  const settings = document.querySelector("[data-analytics]");
+  settings.hidden = false;
   function show(open) {
     panel.hidden = !open;
     settings.setAttribute("aria-expanded", String(open));
@@ -59,8 +61,10 @@
   function choose(value) {
     try { localStorage.setItem(key, value); } catch { /* choice applies to this page */ }
     choice = value;
+    // Back to the button only if it was the one that opened this: it lies at the end of the page.
+    if (asked) settings.focus({ preventScroll: true });
+    asked = false;
     show(false);
-    settings.focus();
     if (value === "granted") start();
     else {
       window[disabled] = true;
@@ -69,9 +73,12 @@
       if (started) location.reload();
     }
   }
-  settings.addEventListener("click", () => show(panel.hidden));
-  root.querySelector("[data-allow]").addEventListener("click", () => choose("granted"));
-  root.querySelector("[data-deny]").addEventListener("click", () => choose("denied"));
+  settings.addEventListener("click", () => {
+    asked = panel.hidden;
+    show(panel.hidden);
+  });
+  panel.querySelector("[data-allow]").addEventListener("click", () => choose("granted"));
+  panel.querySelector("[data-deny]").addEventListener("click", () => choose("denied"));
   if (choice === "granted") start();
-  else if (choice !== "denied") show(true);
+  show(choice !== "granted" && choice !== "denied");
 })();

@@ -48,6 +48,10 @@ function browser(initial, hostname = "enludus.com") {
     };
   }
   const document = {
+    querySelector: (selector) => {
+      if (!controls.has(selector)) controls.set(selector, element());
+      return controls.get(selector);
+    },
     documentElement: { lang: "ja" }, referrer: "", cookie: "",
     createElement: element, head: { append: (script) => scripts.push(script) },
     body: { append() {} },

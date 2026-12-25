@@ -1,30 +1,20 @@
-.analytics-settings {
-  position: fixed;
-  bottom: max(0.75rem, env(safe-area-inset-bottom));
-  right: 0.75rem;
-  z-index: 1000;
-  max-width: min(24rem, calc(100vw - 1.5rem));
-  color: #292522;
-  font: 14px/1.5 system-ui, sans-serif;
-  text-align: right;
+/* The question asked once, before Google Analytics may load. Colours, type and .pill come from ink.css. */
+.consent {
+  position: fixed; z-index: 25; right: 16px; bottom: max(16px, env(safe-area-inset-bottom));
+  display: grid; grid-template-columns: 1fr 1fr; gap: 12px 8px; width: min(340px, 100vw - 32px); padding: 18px;
+  border-radius: 18px; background: var(--bg); box-shadow: 0 0 0 1px var(--pale), 3px 7px 22px rgba(0, 0, 0, 0.16);
+  font-size: 14px; line-height: 1.7;
+  view-transition-name: consent; /* lies still while a page turns; when a book opens it leaves with the camera and comes back */
 }
-.analytics-settings button {
-  font: inherit;
-  cursor: pointer;
-  border: 1px solid #756d65;
-  border-radius: 4px;
-  padding: 0.35rem 0.7rem;
-  background: #fff;
-  color: #292522;
+.consent[hidden] { display: none; }
+.consent p { grid-column: 1 / -1; }
+.consent a { text-underline-offset: 4px; }
+.consent .pill { min-height: 44px; border: 0; font-size: 14px; cursor: pointer; }
+::view-transition-group(consent) { z-index: 60; }
+/* While it is open, nothing at the bottom of the page is left under it. */
+html:has(.consent:not([hidden])) .ft { padding-bottom: 190px; }
+@media (max-width: 900px) {
+  .consent { right: 10px; bottom: max(10px, env(safe-area-inset-bottom)); left: 10px; gap: 8px; width: auto; padding: 12px 14px 14px; font-size: 13px; line-height: 1.6; }
+  .consent .pill { min-height: 40px; border-radius: 20px; }
+  html:has(.consent:not([hidden])) .to-toc { bottom: 142px; }
 }
-.analytics-settings section {
-  margin-top: 0.25rem;
-  padding: 0.8rem;
-  background: #fff;
-  border: 1px solid #756d65;
-  border-radius: 6px;
-  text-align: left;
-}
-.analytics-settings section[hidden] { display: none; }
-.analytics-settings p { margin: 0 0 0.5rem; }
-.analytics-settings a { color: #174c8b; text-decoration: underline; }
