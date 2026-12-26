@@ -40,9 +40,9 @@ const TEXT = {
     quick: {
       title: "リンクまとめ",
       lead: "長瀬 唯楓がつくっているものと、書いているところ。",
-      description: "Enludus（長瀬唯楓）のリンク集。アプリとゲームの App Store と Web、GitHub、Zenn、ポートフォリオ、ブログ、お問い合わせへすぐに飛べます。",
+      description: "Enludus（長瀬唯楓）のリンク集。アプリとゲームの App Store と Web、GitHub、Zenn、SNS、ポートフォリオ、ブログ、お問い合わせへすぐに飛べます。",
     },
-    links: { apps: "アプリとゲーム", me: "コードと記事", site: "このサイト" },
+    links: { apps: "アプリとゲーム", me: "コード・記事・SNS", site: "このサイト" },
     kinds: { use: "つかう", play: "あそぶ" },
     small: [
       { id: "encura", sticker: "museum", kind: "use", name: "EnCura", headline: "美術館に行く前も、行ったあとも楽しめるアートガイド。", meta: "iPhone・iPad（iOS 15 以降）。無料。", links: [{ label: "App Store", href: `${STORE}/id6756042890` }, { label: "プライバシーポリシー", href: "/products/encura-privacy" }] },
@@ -77,9 +77,9 @@ const TEXT = {
     quick: {
       title: "All links",
       lead: "What Ibuki Nagase makes, and where to find the rest.",
-      description: "Every Enludus link in one place: apps and games on the App Store and the web, GitHub, Zenn, the portfolio, the blog and contact.",
+      description: "Every Enludus link in one place: apps and games on the App Store and the web, GitHub, Zenn, social accounts, the portfolio, the blog and contact.",
     },
-    links: { apps: "Apps and games", me: "Code and articles", site: "On this site" },
+    links: { apps: "Apps and games", me: "Code, articles, social", site: "On this site" },
     kinds: { use: "Tools", play: "Games" },
     small: [
       { id: "encura", sticker: "museum", kind: "use", name: "EnCura", headline: "An art guide for before and after the museum.", meta: "iOS 15+, iPhone and iPad. Free. In Japanese.", links: [{ label: "App Store", href: `${STORE}/id6756042890` }, { label: "Privacy", href: "/products/encura-privacy" }] },
