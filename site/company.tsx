@@ -334,8 +334,15 @@ const KEYS = Object.keys(PAGES) as Key[];
 /** Output path and HTML of each page. */
 export const companyPages = () => KEYS.flatMap((key) => (["ja", "en"] as const).map((lang): [string, string] => [`${ROUTES[key][lang].slice(1)}.html`, PAGES[key](lang)]));
 
+/** What a page's share card shows. */
+const CARD: Record<Key, Partial<Card>> = {
+  products: { fan: ["map-2", "study-2", "kana-2"] },
+  about: { sticker: STICKER.about },
+  contact: { sticker: STICKER.contact },
+  quick: { fan: ["career-2", "study-2", "stall-2"] },
+};
 export const companyCards = (): Card[] =>
   KEYS.flatMap((key) => [
-    { file: `og/${key}.png`, kicker: key.toUpperCase(), title: TEXT.ja[key].title },
-    { file: `og/${key}-en.png`, kicker: "ENLUDUS", title: TEXT.en[key].title },
+    { file: `og/${key}.png`, kicker: "", title: TEXT.ja[key].title, ...CARD[key] },
+    { file: `og/${key}-en.png`, kicker: "", title: TEXT.en[key].title, ...CARD[key] },
   ]);

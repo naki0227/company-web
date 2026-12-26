@@ -2,7 +2,7 @@
 
 Official website for **Enludus**, the trade name under which Ibuki Nagase (sole proprietor) makes and runs software.
 
-Built with Vite, React and TypeScript: ink on white, thick die-cut stickers, and one accent that only shows on what is moving. Links into a product are closed books: pressing one opens it, riffles its pages and moves into the page, and going back shuts it again. Each page can have its own pale ground and accent, taken from the product's own screens. The main products:
+Built with Vite, React and TypeScript: ink on white, puffy stickers in each product's own colour, and one accent that only shows on what is moving. Links into a product are closed books: pressing one opens it, riffles its pages and moves into the page, and going back shuts it again. Each page can have its own pale ground and accent, taken from the product's own screens. The main products:
 
 - **StudyReel** — study recorder for iPhone and iPad
 - **UsefulMap** — travel-mode comparison for iPhone and iPad
@@ -48,7 +48,7 @@ No environment variables are required.
 | `/blog/<slug>/log`, `/blog/<slug>/log/<date>` | The `## 更新（YYYY-MM-DD）` sections of a post that has five or more, taken out of it by the build. `short:` in the front matter is what the post is called there. No new ones are added |
 | `/products/<app>#releases` | An app's versions, from `content/releases/<app>.md` |
 | `/blog/feed.xml`, `/sitemap.xml`, `/404` | Generated at build time |
-| `/og/*.png` | Open Graph cards for every page and post, generated at build time (`site/og.ts`) |
+| `/og/*.png` | Open Graph cards for every page and post, generated at build time (`site/og.ts`): the page's colours, its title, and the product's screens or a sticker. Hand-written pages get theirs from their `<title>` ("name — a line about it") |
 | `/products/*`, `/privacy` | Hand-written pages in `public/`. The build fills in `<header data-site></header>` and `<footer data-site>…</footer>` and `<nav data-toc></nav>`, the contents (`site/shell.ts`) |
 
 Japanese is the default, at the root; English is under `/en`. Nobody is sent to a language by their browser: the JA / EN switch in the header leads to the other one. `/ja`, the old address of the Japanese top, redirects to `/` (`vercel.json`).
@@ -75,7 +75,7 @@ Shared by every page, in `public/site/`:
 | File | What it does |
 |---|---|
 | `ink.css` | Type, colours, each world's `--bg` / `--ink` / `--hot` (`.t-study`, `.t-map`, …), stickers, header, footer, business card, paper sheets, and the page and book animations (at the end) |
-| `stickers.js` | Stickers that are thrown and slapped down, letters that drop, the logo's pieces, the card. Off for reduced motion and Save-Data |
+| `stickers.js` | Stickers that swell up, the portfolio's opening book, letters that drop, the logo's pieces, the card. Off for reduced motion and Save-Data |
 | `paper.js` | Picks the page animation: open a book (`a.bk`), shut it, or turn one page. Uses cross-page view transitions; other browsers just load the page |
 
 Layout is per page type: `src/styles.css` (top), `portfolio.css`, `company.css` (products, about, contact), `site.css` (blog, posts, 404) and `public/products/product.css`. Stickers are the drawings in `src/illustrations.tsx`, listed in `src/sticker-list.ts` and rendered by `src/stickers.tsx`; the product pages hold a pasted copy of that markup. Fonts are Montserrat and Noto Sans JP.

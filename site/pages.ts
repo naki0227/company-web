@@ -2,12 +2,13 @@ import { createElement as el } from "react";
 import { PostList, Toc } from "../src/blocks";
 import { ROUTES, SHELL, type Lang } from "../src/i18n";
 import { SiteFooter, SiteHeader, type Page } from "../src/shell";
+import { PRODUCTS, type ProductId } from "../src/products";
 import type { StickerId } from "../src/sticker-list";
 import { BookLink, Mark, Sticker, StickerDefs } from "../src/stickers";
 import { lazyCss } from "./fonts";
 import type { Post, Update } from "./posts";
 import { person } from "./profile";
-import { html, trail } from "./shell";
+import { cardTags, html, trail } from "./shell";
 
 export const SITE = "https://enludus.com";
 
@@ -90,6 +91,12 @@ ${lazyCss(`https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@400;700&di
 }
 
 /** One sticker for a page's heading. stickers.js slaps it on. */
+/** The sticker of the product a post is about, by its tags; without one, that of its kind. */
+export const subject = (post: Post): StickerId => {
+  const product = (Object.keys(ABOUT) as (keyof typeof ABOUT)[]).find((tag) => post.tags.includes(tag));
+  return product ? PRODUCTS[ABOUT[product]].sticker : postSticker(post);
+};
+const ABOUT = { StudyReel: "studyreel", UsefulMap: "usefulmap", "job match": "career", Logiscore: "logiscore", 五十音マインスイーパー: "minesweeper", あそび横丁: "asobi", umeda_underground_map: "umeda" } as const satisfies Record<string, ProductId>;
 const postSticker = (post: Post): StickerId => (post.kind === "tech" ? "pencil" : "mug");
 
 type Sheet = { href: string; kind: string; title: string; sticker: StickerId; prev?: boolean };
@@ -119,10 +126,7 @@ ${head.alternates ? Object.entries(head.alternates).map(([l, path]) => `<link re
 <meta property="og:title" content="${esc(head.title)}">
 <meta property="og:description" content="${esc(head.description)}">
 <meta property="og:url" content="${url}">
-<meta property="og:image" content="${SITE}${head.image}">
-<meta property="og:image:width" content="1200">
-<meta property="og:image:height" content="630">
-<meta name="twitter:card" content="summary_large_image">
+${cardTags(head.image, head.title)}
 <meta name="theme-color" content="${assets.ground ?? "#fcfcfc"}">
 <meta name="google-adsense-account" content="ca-pub-1806737602764042">
 <script src="/site/paper.js"></script>

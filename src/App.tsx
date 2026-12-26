@@ -59,7 +59,7 @@ function Hero() {
             <StickerBody id={PRODUCTS[p.id].sticker} />
           </button>
         ))}
-        <div className={`show-bk${turned ? " is-new" : ""}`} key={shown.id} data-origin="">
+        <div className={`show-bk${turned ? " is-new" : ""}`} key={shown.id}>
           <BookLink title={shown.name} {...bookOf(shown.id, lang)} />
         </div>
         <p className="sr" aria-live="polite">

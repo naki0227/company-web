@@ -28,6 +28,7 @@
     "globals": "^16.4.0",
     "marked": "^16.4.2",
     "satori": "^0.18.4",
+    "sharp": "^0.35.6",
     "shiki": "^3.23.0",
     "typescript": "~5.9.3",
     "typescript-eslint": "^8.46.1"

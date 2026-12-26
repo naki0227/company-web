@@ -1,12 +1,11 @@
 // /portfolio, and below it /works and /experience, in both languages. The first is the short version:
 // one screen for each thing there is to say, and books that go on. It is ink on white; orange appears only on what is
 // moving, and all other colour comes from the product screens. The logo's play triangle is
-// a real button: it throws the products out as die-cut stickers. Facts are the ones in
+// a real button: it turns a page of the book the hero is, and other products look out of it. Facts are the ones in
 // site/profile.ts and site/profile-en.ts.
 import { createElement as el } from "react";
 import { Heading, PageIndex, PostList, ProductRow, ToToc } from "../src/blocks";
 import { ROUTES, SHELL } from "../src/i18n";
-import { LOGO, LOGO_BOX } from "../src/logo";
 import { breakable, homeStyle, latin } from "../src/look";
 import { PRODUCTS, type ProductId } from "../src/products";
 import { SiteFooter, SiteHeader } from "../src/shell";
@@ -31,7 +30,7 @@ const COPY = {
     jobs: { long: "長期インターン", short: "短期インターン", contract: "業務委託" },
     open: ["募集中です", "Web・iOS・バックエンドの開発をお受けします。まだ形が決まっていない段階でも、ご相談ください。", "相談する"],
     post: "Zenn の記事を読む",
-    play: ["つくったものを飛ばす", "おしてみて"],
+    play: ["ページをめくる", "おしてみて"],
     more: ["つくり方", "つくり方と、学んだこと"],
     postsNote: "",
     allPosts: "すべての記事を見る",
@@ -47,7 +46,7 @@ const COPY = {
     jobs: { long: "Internships", short: "Short internships", contract: "Contract work" },
     open: ["Open to work", "I take on web, iOS and backend development. It is fine if the idea has no fixed shape yet.", "Talk to me"],
     post: "Read my post on Zenn (Japanese)",
-    play: ["Scatter my work", "press me"],
+    play: ["Turn the page", "press me"],
     more: ["How I built it", "How I built it, and what I learned"],
     postsNote: "The blog is written in Japanese.",
     allPosts: "All posts",
@@ -57,16 +56,25 @@ const COPY = {
 
 /** Where each sticker lies on the stage (homeStyle). */
 const HOMES: Record<ProductId, string> = {
-  studyreel: "16 20 122 -9 13 12 66",
-  career: "40 11 92 7 47 6 54",
-  usefulmap: "81 17 112 -6 87 13 62",
-  logiscore: "8 62 90 8 9 45 50",
-  minesweeper: "92 60 116 9 91 47 58",
-  asobi: "29 90 114 -5 23 92 66",
-  umeda: "70 91 108 6 76 92 64",
+  studyreel: "13 27 118 -9 13 16 62",
+  career: "28 13 88 7 8 34 50",
+  usefulmap: "87 24 108 -6 87 13 58",
+  logiscore: "7 66 88 8 7 62 50",
+  minesweeper: "94 62 110 9 93 59 54",
+  asobi: "23 95 108 -5 23 95 60",
+  umeda: "78 94 104 6 76 95 58",
 };
 
-const piece = (key: keyof typeof LOGO) => `<path class="lg-${key}" d="${LOGO[key]}"/>`;
+/** What looks out over the book, three screens at a time, and the colour the triangle takes with them. */
+const PEEK = [
+  { hot: "#5b8dbb", screens: ["kana-2", "study-2", "stall-2"] },
+  { hot: "#5a9c4c", screens: ["career-2", "map-2", "underground-2"] },
+  { hot: "#8b80d8", screens: ["study-3", "sound-2", "kana-1"] },
+];
+const peek = PEEK.map(
+  ({ hot, screens }, i) =>
+    `<span class="peek-set${i ? "" : " is-on"}" data-hot="${hot}">${screens.map((s, o) => `<img src="/img/fan/${s}-600.webp" srcset="/img/fan/${s}-300.webp 300w, /img/fan/${s}-600.webp 600w" sizes="(max-width: 900px) 28vw, 210px" width="600" height="1080" alt="" decoding="async" style="--o:${o - 1}">`).join("")}</span>`,
+).join("");
 
 function workRow(w: Work, lang: Lang, at: number) {
   const { id, name, summary, alt, links } = w;
@@ -127,15 +135,22 @@ ${html(el(SiteHeader, { lang, page: "portfolio" }))}
 <section class="hero" aria-labelledby="name">
   <div class="stage" data-stage>
     ${html(list.map((w) => el("a", { key: w.id, className: "st st-home stage-st", href: `${to.works}#${w.id}`, "aria-label": w.name, style: homeStyle(HOMES[w.id]) }, el(StickerBody, { id: PRODUCTS[w.id].sticker }))))}
-    <div class="lock">
-      <div class="lock-mark">
-        <svg class="lg" viewBox="${LOGO_BOX}" aria-hidden="true">${piece("bar")}${piece("base")}</svg>
-        <button class="play" type="button" aria-label="${t.play[0]}" data-play disabled><svg viewBox="236 92 90 100" aria-hidden="true">${piece("play")}</svg></button>
-        <p class="note" aria-hidden="true">${t.play[1]}<svg viewBox="0 0 60 46"><path d="M56 6C44 2 30 8 30 18s14 10 13 1S24 14 8 36M8 36l1-12M8 36l12-3"/></svg></p>
+    <div class="book" data-book style="--hot:${PEEK[0].hot}">
+      <div class="peek" aria-hidden="true">${peek}</div>
+      <div class="lid">
+        <div class="pg pg-l">
+          <div class="lock-mark">
+            <button class="play" type="button" aria-label="${t.play[0]}" data-play disabled>${html(el(Mark, { className: "lg" }))}</button>
+            <p class="note" aria-hidden="true"><span>${t.play[1]}</span><svg viewBox="0 0 40 44"><path d="M27 2C36 9 32 20 24 19s-6-10 1-9 3 19-13 30M12 40l0-12M12 40l12-3"/></svg></p>
+          </div>
+        </div>
+        <div class="cover" aria-hidden="true">${html(el(Mark, { className: "cover-mark" }))}</div>
       </div>
-      <div>
-        <h1 id="name">${en ? "" : `<span class="sr">${esc(person.name)}（</span>`}<span class="lat">Ibuki <br>Nagase</span>${en ? "" : '<span class="sr">）</span>'}</h1>
-        <p class="lock-field">${esc(p.field)}</p>
+      <div class="pg pg-r">
+        <div>
+          <h1 id="name">${en ? "" : `<span class="sr">${esc(person.name)}（</span>`}<span class="lat">Ibuki <br>Nagase</span>${en ? "" : '<span class="sr">）</span>'}</h1>
+          <p class="lock-field">${esc(p.field)}</p>
+        </div>
       </div>
     </div>
   </div>
@@ -260,10 +275,12 @@ export const portfolioPages = (posts: Post[]) =>
     ...KEYS.map((key): [string, string] => [`${ROUTES[key][lang].slice(1)}.html`, PAGES[key](lang)]),
   ]);
 
+/** What a page's share card shows. */
+const CARD: Record<Key, Partial<Card>> = { works: { fan: FRONT }, experience: { sticker: STICKER.experience } };
 export const portfolioCards = (): Card[] => [
   { file: "og/portfolio.png", kicker: "PORTFOLIO", title: "Ibuki Nagase", variant: "name" },
   ...KEYS.flatMap((key) => [
-    { file: `og/${key}.png`, kicker: "PORTFOLIO", title: COPY.ja[key].title },
-    { file: `og/${key}-en.png`, kicker: "PORTFOLIO", title: COPY.en[key].title },
+    { file: `og/${key}.png`, kicker: "長瀬 唯楓のポートフォリオ", title: COPY.ja[key].title, ...CARD[key] },
+    { file: `og/${key}-en.png`, kicker: "Portfolio of Ibuki Nagase", title: COPY.en[key].title, ...CARD[key] },
   ]),
 ];

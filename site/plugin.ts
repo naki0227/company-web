@@ -4,11 +4,11 @@ import type { Plugin } from "vite";
 import { copy, SHELL } from "../src/i18n";
 import { BOOK_LABEL } from "../src/products";
 import { companyCards, companyPages } from "./company";
-import { fillPages, withShell } from "./shell";
+import { fillPages, handWrittenCards, withShell } from "./shell";
 import { renderCards, type Card } from "./og";
 import { loadPosts, type Post } from "./posts";
 import { portfolioCards, portfolioPages } from "./portfolio";
-import { blogIndexPage, feed, fontLinks, logPages, notFoundPage, postPage, sitemap } from "./pages";
+import { blogIndexPage, feed, fontLinks, logPages, notFoundPage, postPage, sitemap, subject } from "./pages";
 
 /** The notes of one version are read from the app's page; every list of posts leaves them out. */
 const listed = (posts: Post[]) => posts.filter((p) => p.kind !== "release");
@@ -31,16 +31,19 @@ function pages(posts: Post[]) {
   return files;
 }
 
-/** Open Graph cards: the two tops, the portfolio, the other company pages, the blog and every post. */
-function cards(posts: Post[]): Card[] {
+/** Open Graph cards: the two tops, the portfolio, the other company pages, the blog, every post and the hand-written pages. */
+const TOP = ["kana-2", "study-2", "map-2"];
+
+function cards(posts: Post[], root: string): Card[] {
   const dot = (date: string) => date.replace(/-/g, ".");
   return [
-    { file: "og/home.png", kicker: "INDEPENDENT SOFTWARE", title: "Things to get excited about." },
-    { file: "og/ja.png", kicker: "個人でつくるソフトウェア", title: "ワクワクをつくる。" },
-    { file: "og/blog.png", kicker: "BLOG", title: "つくっているもの、学んだこと、考えたことの記録。" },
+    { file: "og/home.png", kicker: "Apps and games by one person", title: "Things to get excited about.", fan: TOP },
+    { file: "og/ja.png", kicker: "個人でつくるアプリとゲーム", title: "ワクワクを\u200bつくる。", fan: TOP },
+    { file: "og/blog.png", kicker: "つくっているもの、学んだこと、考えたことの記録。", title: "Blog", theme: "t-blog", sticker: "pencil" },
     ...portfolioCards(),
     ...companyCards(),
-    ...posts.map((p) => ({ file: `og/blog/${p.slug}.png`, kicker: `BLOG — ${dot(p.date)}`, title: p.title })),
+    ...posts.map((p): Card => ({ file: `og/blog/${p.slug}.png`, kicker: dot(p.date), title: p.title, theme: "t-blog", sticker: subject(p) })),
+    ...handWrittenCards(root),
   ];
 }
 
@@ -106,7 +109,7 @@ export function contentPages(): Plugin {
         try {
           const posts = await loadPosts(root, { includeDrafts: true });
           if (file.startsWith("og/")) {
-            const card = cards(posts).find((c) => c.file === file);
+            const card = cards(posts, root).find((c) => c.file === file);
             if (!card) return next();
             const key = JSON.stringify(card);
             if (!ogCache.has(key)) {
@@ -116,7 +119,7 @@ export function contentPages(): Plugin {
             res.setHeader("Content-Type", "image/png");
             return res.end(ogCache.get(key));
           }
-          const body = pages(posts).get(file) ?? (await readFile(`${root}/public/${file}`, "utf8").then((page) => withShell(page, root), () => undefined));
+          const body = pages(posts).get(file) ?? (await readFile(`${root}/public/${file}`, "utf8").then((page) => withShell(page, root, file), () => undefined));
           if (body === undefined) return next();
           res.setHeader("Content-Type", file.endsWith(".xml") ? "application/xml; charset=utf-8" : "text/html; charset=utf-8");
           res.end(body);
@@ -136,7 +139,7 @@ export function contentPages(): Plugin {
       for (const [fileName, source] of pages(posts)) {
         this.emitFile({ type: "asset", fileName, source });
       }
-      for (const [fileName, source] of await renderCards(root, cards(posts), (m) => this.warn(m))) {
+      for (const [fileName, source] of await renderCards(root, cards(posts, root), (m) => this.warn(m))) {
         this.emitFile({ type: "asset", fileName, source });
       }
     },

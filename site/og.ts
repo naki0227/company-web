@@ -1,26 +1,93 @@
-import { readFileSync } from "node:fs";
+import { mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { tmpdir } from "node:os";
 import { join } from "node:path";
-import { Resvg } from "@resvg/resvg-js";
+import { renderAsync } from "@resvg/resvg-js";
 import satori from "satori";
+import sharp from "sharp";
+import { createElement } from "react";
+import { renderToStaticMarkup } from "react-dom/server";
 import { LOGO, LOGO_BOX } from "../src/logo";
+import { STICKERS, TINTS, type StickerId } from "../src/sticker-list";
 
-// Open Graph images (1200×630), one per page and per post, drawn at build time: ink on white
-// with the business-card logo, like the site. Fonts are fetched from Google Fonts as TrueType,
+// Open Graph images (1200×630), one per page and per post, drawn at build time: the page's own
+// ground and ink (ink.css), its title, and beside it the product's screens or a sticker. Fonts are fetched from Google Fonts as TrueType,
 // with the Japanese face subset to just the characters the cards use.
 
 export type Card = {
   /** Output path, e.g. "og/blog/site-renewal.png". */
   file: string;
+  /** One line under the title. */
   kicker: string;
   title: string;
   /** "name" is the portfolio card: the logo and the name; "title" is a wrapped headline. */
   variant?: "name" | "title";
+  /** The page's world in ink.css, e.g. "t-study". White without one. */
+  theme?: string;
+  /** Three screens under public/img/fan. */
+  fan?: readonly string[];
+  /** Lies on the screens, or alone in their place. */
+  sticker?: StickerId;
 };
 
 const W = 1200;
 const H = 630;
 const GROUND = "#fcfcfc";
 const INK = "#232323";
+
+type Rgb = [number, number, number];
+const rgb = (hex: string) => [1, 3, 5].map((i) => parseInt(hex.slice(i, i + 2), 16)) as Rgb;
+/** What `color-mix(in srgb, a share%, b)` is in the browser: the drawing library has no such thing. */
+const mix = (a: string, share: number, b: string) => `#${rgb(a).map((x, i) => Math.round((x * share + rgb(b)[i] * (100 - share)) / 100).toString(16).padStart(2, "0")).join("")}`;
+
+/** Ground and ink of a world, read from the stylesheet the pages use. */
+function world(css: string, theme?: string) {
+  const [, ground, ink] = (theme && new RegExp(`\\.${theme} \\{ --bg: (#\\w{6}); --ink: (#\\w{6});`).exec(css)) || [];
+  if (theme && !ground) throw new Error(`no colours for ${theme} in ink.css`);
+  return { ground: ground ?? GROUND, ink: ink ?? INK };
+}
+
+/** A sticker as the site draws it (ink.css, StickerBody), with the colours worked out. */
+function sticker(css: string, id: StickerId, x: number, y: number, size: number, turn: number) {
+  const st = TINTS[id];
+  const value = (name: string) => {
+    const [, share, other] = new RegExp(`--${name}: color-mix\\(in srgb, var\\(--st\\) (\\d+)%, (#\\w+)\\)`).exec(css) ?? [];
+    if (!share) throw new Error(`ink.css: how is --${name} mixed?`);
+    return mix(st, Number(share), other.length === 4 ? "#ffffff" : other);
+  };
+  const paint: Record<string, string> = { ink: value("ink"), in: value("in"), deep: value("deep"), lat: "Montserrat", jp: "Noto Sans JP" };
+  const rules = [...css.matchAll(/^\.ink [^{]+\{[^}]+\}/gm)].map((m) => m[0].replace(/var\(--(\w+)\)/g, (_, k: string) => paint[k]).replace(/font: (\d+) (\d+px) ([^;]+);/g, "font-weight: $1; font-size: $2; font-family: $3;")).join("");
+  const width = /stroke-width: (\d+);/.exec(css.slice(css.indexOf(".cut *")))![1];
+  const drawing = renderToStaticMarkup(createElement(STICKERS[id])).replace(/^<svg[^>]*>|<\/svg>$/g, "");
+  const body = (fill: string, more = "") => `<g ${more}><g class="body" style="color:${fill}">${drawing}</g></g>`;
+  return `<style>${rules} .body * { fill: currentColor; stroke: currentColor; stroke-width: ${width}; stroke-linecap: round; stroke-linejoin: round; } .body text { display: none; }</style>
+<g transform="translate(${x} ${y}) rotate(${turn}) scale(${size / 96}) translate(-48 -48)">
+${body("#000", 'transform="translate(5 8)" opacity=".2" filter="url(#soft)"')}${body(mix(st, 74, "#000000"), 'transform="translate(1.6 2.4)"')}${body(st, 'filter="url(#puff)"')}<g class="ink" filter="url(#puff)">${drawing}</g></g>`;
+}
+
+const FILTERS = `<filter id="soft" x="-30%" y="-30%" width="160%" height="160%"><feGaussianBlur stdDeviation="4"/></filter>
+<filter id="puff" x="-20%" y="-20%" width="140%" height="140%" color-interpolation-filters="sRGB"><feGaussianBlur in="SourceAlpha" stdDeviation="3.2" result="b"/><feSpecularLighting in="b" surfaceScale="5" specularConstant=".55" specularExponent="16" lighting-color="#fff" result="l"><feDistantLight azimuth="235" elevation="48"/></feSpecularLighting><feComposite in="l" in2="SourceAlpha" operator="in" result="c"/><feComposite in="SourceGraphic" in2="c" operator="arithmetic" k1="0" k2="1" k3=".42" k4="0"/></filter>
+<filter id="cast" x="-30%" y="-20%" width="160%" height="150%"><feGaussianBlur stdDeviation="16"/></filter>`;
+
+const shots = new Map<string, Promise<string>>();
+/** A screen as a PNG: the drawing library reads no WebP. */
+const shot = (root: string, base: string) => {
+  if (!shots.has(base)) shots.set(base, sharp(join(root, `public/img/fan/${base}-600.webp`)).resize(420).png().toBuffer().then((b) => `data:image/png;base64,${b.toString("base64")}`));
+  return shots.get(base)!;
+};
+
+/** What lies beside the title: three screens fanned out and melting into the ground, and a sticker. */
+async function art(root: string, css: string, card: Card, ground: string) {
+  if (!card.fan) return card.sticker ? sticker(css, card.sticker, 982, 300, 270, 9) : "";
+  const w = 262;
+  const h = (w * 9) / 5;
+  const cx = 915;
+  const y = 74;
+  const [left, front, right] = await Promise.all(card.fan.map((base) => shot(root, base)));
+  const screen = (href: string, o: number) =>
+    `<g transform="rotate(${o * 13} ${cx} ${y + h * 1.95})"><rect x="${cx - w / 2 + 6}" y="${y + 14}" width="${w}" height="${h}" rx="${w / 8}" opacity=".2" filter="url(#cast)"/><g transform="translate(${cx - w / 2} ${y})"><rect x="-1" y="-1" width="${w + 2}" height="${h + 2}" rx="${w / 8}" opacity=".1"/><image width="${w}" height="${h}" href="${href}" clip-path="url(#round)"/></g></g>`;
+  return `<defs><clipPath id="round"><rect width="${w}" height="${h}" rx="${w / 8}"/></clipPath><linearGradient id="veil" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${ground}" stop-opacity="0"/><stop offset=".8" stop-color="${ground}"/></linearGradient></defs>
+${screen(left, -1)}${screen(right, 1)}${screen(front, 0)}<rect x="560" y="360" width="640" height="270" fill="url(#veil)"/>${card.sticker ? sticker(css, card.sticker, 742, 452, 150, -9) : ""}`;
+}
 
 type Font = { name: string; data: ArrayBuffer; weight: 700 | 800; style: "normal" };
 
@@ -36,7 +103,7 @@ async function ttf(family: string, weight: number, text?: string) {
 }
 
 async function fonts(cards: Card[]): Promise<Font[]> {
-  const chars = [...new Set(cards.map((c) => c.title + c.kicker).join("") + "長瀬 唯楓enludus.com")].join("");
+  const chars = [...new Set(cards.map((c) => c.title + c.kicker).join("") + "長瀬 唯楓enludus.com…あ1")].join("");
   const [latin, japanese] = await Promise.all([ttf("Montserrat", 800), ttf("Noto Sans JP", 700, chars)]);
   return [
     { name: "Montserrat", data: latin, weight: 800, style: "normal" },
@@ -55,24 +122,29 @@ const h = (type: string, style: Record<string, unknown>, children?: unknown): No
  * Splits a Japanese headline into phrases (word + trailing kana/punctuation), so the
  * card wraps between phrases instead of in the middle of a word like ポー|トフォリオ.
  */
-function phrases(text: string) {
+function phrases(text: string): string[] {
+  /* A zero-width space is a break of one's own. */
+  if (text.includes("\u200b")) return text.split("\u200b").flatMap(phrases);
   const out: string[] = [];
   for (const { segment } of new Intl.Segmenter("ja", { granularity: "word" }).segment(text)) {
     const tail = /^[\p{Script=Hiragana}\p{P}ー\s]+$/u.test(segment);
-    if (tail && out.length) out[out.length - 1] += segment;
+    const before = out[out.length - 1] ?? "";
+    /* ころがれ！タマ|ヘビ and 7 |日 stay together too. */
+    const whole = (/[\p{Script=Katakana}ー]$/u.test(before) && /^\p{Script=Katakana}/u.test(segment)) || (/\d\s*$/.test(before) && /^[^\x20-\x7e]/.test(segment));
+    if ((tail || whole) && out.length) out[out.length - 1] += segment;
     else out.push(segment);
   }
   return out;
 }
 
-const mark = (width: number): Node => ({
+const mark = (width: number, ink = INK): Node => ({
   type: "svg",
-  props: { width, height: (width * 302) / 324, viewBox: LOGO_BOX, children: Object.values(LOGO).map((d) => ({ type: "path", props: { d, fill: INK } })) },
+  props: { width, height: (width * 302) / 324, viewBox: LOGO_BOX, children: Object.values(LOGO).map((d) => ({ type: "path", props: { d, fill: ink } })) },
 });
 
 /** The portfolio card: the business-card logo beside the name. */
 function nameCard(card: Card): Node {
-  return h("div", { width: W, height: H, display: "flex", alignItems: "center", justifyContent: "center", background: GROUND, color: INK }, [
+  return h("div", { width: W, height: H, display: "flex", alignItems: "center", justifyContent: "center", color: INK }, [
     mark(350),
     h("div", { display: "flex", flexDirection: "column", marginLeft: 64 }, [
       h("div", { display: "flex", flexDirection: "column", fontFamily: "Montserrat", fontWeight: 800, fontSize: 142, lineHeight: 0.95, letterSpacing: -5 }, card.title.split(" ").map((x) => h("div", { display: "flex" }, x))),
@@ -84,21 +156,21 @@ function nameCard(card: Card): Node {
   ]);
 }
 
-function tree(card: Card): Node {
+/** The title keeps to the left of the picture; the lower left corner stays empty, X writes there. */
+function tree(card: Card, ink: string): Node {
   if (card.variant === "name") return nameCard(card);
   const latin = /^[\x20-\x7e]+$/.test(card.title);
-  const size = card.title.length > 44 ? 52 : card.title.length > 26 ? 60 : card.title.length > 12 ? 78 : 118;
-  return h("div", { width: W, height: H, display: "flex", flexDirection: "column", justifyContent: "space-between", padding: "62px 76px 58px", background: GROUND, color: INK }, [
-    h("div", { display: "flex", fontFamily: "Montserrat, Noto Sans JP", fontWeight: latin ? 800 : 700, fontSize: 26 }, card.kicker),
-    h(
-      "div",
-      { display: "flex", flexWrap: "wrap", maxWidth: 1040, fontFamily: latin ? "Montserrat" : "Noto Sans JP, Montserrat", fontWeight: latin ? 800 : 700, fontSize: latin ? 92 : size, lineHeight: latin ? 1.05 : 1.42, letterSpacing: latin ? -3 : 0 },
-      phrases(card.title).map((p) => h("span", { whiteSpace: "pre" }, p)),
-    ),
-    h("div", { display: "flex", alignItems: "center", justifyContent: "space-between" }, [
-      h("div", { display: "flex", alignItems: "center", fontFamily: "Montserrat", fontWeight: 800, fontSize: 40, letterSpacing: -1 }, [mark(74), h("div", { display: "flex", marginLeft: 24 }, "Enludus")]),
-      h("div", { display: "flex", fontFamily: "Montserrat", fontWeight: 800, fontSize: 26 }, "enludus.com"),
-    ]),
+  const room = card.fan ? 505 : card.sticker ? 730 : 1056;
+  /* The longest phrase has to fit on a line, and the whole in four. */
+  const width = (text: string) => [...text].reduce((n, c) => n + (/[\x20-\x7e]/.test(c) ? 0.62 : 1), 0);
+  const parts = phrases(card.title);
+  const size = Math.min(card.fan ? 84 : 104, room / Math.max(...parts.map((p) => width(p.trimEnd()))), Math.max(46, (room * 2.4) / width(card.title)));
+  return h("div", { width: W, height: H, display: "flex", flexDirection: "column", padding: "56px 72px", color: ink }, [
+    h("div", { display: "flex", alignItems: "center", fontFamily: "Montserrat", fontWeight: 800, fontSize: 36, letterSpacing: -1 }, [mark(62, ink), h("div", { display: "flex", marginLeft: 20 }, "Enludus")]),
+    h("div", { display: "flex", flexDirection: "column", justifyContent: "center", flexGrow: 1, width: room, paddingBottom: 48 }, [
+      h("div", { display: "flex", flexWrap: "wrap", fontFamily: latin ? "Montserrat" : "Noto Sans JP, Montserrat", fontWeight: latin ? 800 : 700, fontSize: size, lineHeight: latin ? 1.08 : 1.36, letterSpacing: latin ? size * -0.03 : 0 }, parts.map((p) => h("span", { whiteSpace: "pre" }, p))),
+      card.kicker && h("div", { display: "flex", flexWrap: "wrap", marginTop: 22, fontFamily: "Noto Sans JP, Montserrat", fontWeight: 700, fontSize: 28, lineHeight: 1.6, opacity: 0.86 }, phrases(card.kicker).map((p) => h("span", { whiteSpace: "pre" }, p))),
+    ].filter(Boolean)),
   ]);
 }
 
@@ -117,9 +189,22 @@ export async function renderCards(root: string, cards: Card[], warn: (m: string)
     for (const card of cards) out.set(card.file, fallback);
     return out;
   }
-  for (const card of cards) {
-    const svg = await satori(tree(card) as never, { width: W, height: H, fonts: loaded });
-    out.set(card.file, new Resvg(svg, { fitTo: { mode: "width", value: W } }).render().asPng());
+  const css = readFileSync(join(root, "public/site/ink.css"), "utf8");
+  /* The words are drawn as outlines by satori; only the stickers' own letters need the font files. */
+  const dir = mkdtempSync(join(tmpdir(), "og-"));
+  const fontFiles = loaded.map((_, i) => join(dir, `${i}.ttf`));
+  loaded.forEach((f, i) => writeFileSync(fontFiles[i], Buffer.from(f.data)));
+  try {
+    const drawn = cards.map(async (card): Promise<[string, Uint8Array]> => {
+      const { ground, ink } = world(css, card.theme);
+      const words = await satori(tree(card, ink) as never, { width: W, height: H, fonts: loaded });
+      const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="${W}" height="${H}"><defs>${FILTERS}</defs><rect width="${W}" height="${H}" fill="${ground}"/>${await art(root, css, card, ground)}${words}</svg>`;
+      const png = (await renderAsync(svg, { font: { fontFiles, loadSystemFonts: false } })).asPng();
+      return [card.file, await sharp(png).png({ palette: true, quality: 92 }).toBuffer()];
+    });
+    for (const [file, png] of await Promise.all(drawn)) out.set(file, png);
+  } finally {
+    rmSync(dir, { recursive: true });
   }
   return out;
 }

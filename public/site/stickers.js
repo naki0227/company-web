@@ -2,13 +2,14 @@
    Everything physical is one kind of spring, so an interruption carries on from the current
    position and speed; the loop sleeps when all springs rest. Each section has its own move,
    and every one of them plays once:
-     [data-letters]  a heading's letters drop in, orange, and turn to ink
-     .st[data-land]  a sticker flies in and slaps down; what is under it gives a little
+     [data-letters]  a heading's letters drop in, in the page's accent, and turn to ink
+     .st[data-land]  a sticker swells up out of the page, like a mochi on the grill
      .sh             a product's screens come out of its book and open into a fan
      [data-piece]    one piece of the logo slides into the others
      [data-card]     the business card swings round and lands
-     [data-stage]    a hero: the stickers are thrown out of [data-play] (the logo's triangle, which
-                     throws them again when pressed) or [data-origin] (the book in front of the fan)
+     [data-stage]    a hero: its stickers swell up one after the other
+     [data-book]     the portfolio's book opens and screens look out over its top; [data-play], the
+                     logo's triangle, turns a page and the next three come up
    With reduced motion or Save-Data nothing here runs and everything is already in place.
    Static pages mount by themselves; the company top calls Stickers.mount() after React. */
 (function () {
@@ -16,7 +17,7 @@
   var still = matchMedia("(prefers-reduced-motion: reduce)").matches || !!(navigator.connection && navigator.connection.saveData);
   var rad = Math.PI / 180;
   var springs = [], stickers = [], boards = [];
-  var stage, play, origin, tri, raf = 0, last = 0, mounted = false, timers = [];
+  var stage, raf = 0, last = 0, mounted = false, timers = [];
 
   /* stiffness = (2π / seconds)², damping = 4π(1 − bounce) / seconds */
   function make(x, seconds, bounce) {
@@ -24,6 +25,7 @@
     springs.push(o);
     return o;
   }
+  var hot = getComputedStyle(document.documentElement).getPropertyValue("--hot").trim(), ink = getComputedStyle(document.documentElement).getPropertyValue("--ink").trim();
   function clamp(x, a) { return Math.max(-a, Math.min(a, x)); }
   function later(fn, ms) { timers.push(setTimeout(fn, ms)); }
 
@@ -31,8 +33,8 @@
     var r = parseFloat(getComputedStyle(el).getPropertyValue("--r")) || 0;
     var o = {
       el: el, sh: el.querySelector(".st-sh"), bd: el.querySelector(".st-bd"), rest: r,
-      x: make(0, 0.62, 0.22), y: make(0, 0.62, 0.22), h: make(0, 0.6, 0.12), s: make(1, 0.5, 0.2),
-      rx: make(0, 0.8, 0.3), ry: make(0, 0.8, 0.3), rz: make(r, 0.8, 0.25), busy: 0, falling: null
+      h: make(0, 0.6, 0.12), s: make(1, 0.62, 0.52), /* the size wobbles */
+      rx: make(0, 0.8, 0.3), ry: make(0, 0.8, 0.3), rz: make(r, 0.8, 0.25), busy: 0
     };
     stickers.push(o);
     return o;
@@ -47,16 +49,13 @@
   function draw() {
     stickers.forEach(function (o) {
       var h = Math.max(0, o.h.x);
-      if (o.falling && h < 0.06) { o.falling.s.v = -0.5; o.falling = null; } /* touches down: the board gives */
-      o.el.style.transform = "translate(" + o.x.x.toFixed(2) + "px," + o.y.x.toFixed(2) + "px)";
       o.el.style.zIndex = h > 0.12 ? 3 : "";
-      o.el.classList.toggle("is-fly", o.s.x < 0.97 || Math.abs(o.rx.x) > 24 || Math.abs(o.ry.x) > 36);
+      o.el.classList.toggle("is-fly", Math.abs(o.s.x - o.s.to) > 0.04);
       o.bd.style.transform = "perspective(900px) translateZ(" + (h * 150).toFixed(1) + "px) rotateX(" + o.rx.x.toFixed(2) + "deg) rotateY(" + o.ry.x.toFixed(2) + "deg) rotate(" + o.rz.x.toFixed(2) + "deg) scale(" + Math.max(0.01, o.s.x).toFixed(3) + ")";
       /* the higher it flies, the further away and the fainter its shadow */
       o.sh.style.transform = "translate(" + (6 + h * 60).toFixed(1) + "px," + (10 + h * 120).toFixed(1) + "px) scale(" + (Math.max(0.12, Math.abs(Math.cos(o.ry.x * rad))) * o.s.x).toFixed(3) + "," + (Math.max(0.12, Math.abs(Math.cos(o.rx.x * rad))) * o.s.x).toFixed(3) + ") rotate(" + o.rz.x.toFixed(2) + "deg)";
       o.sh.style.opacity = (0.17 / (1 + h * 1.2)).toFixed(3);
     });
-    if (tri) play.style.transform = "translate(" + tri.x.x.toFixed(2) + "px," + tri.y.x.toFixed(2) + "px) rotate(" + tri.a.x.toFixed(2) + "deg) scale(" + tri.s.x.toFixed(3) + ")";
     boards.forEach(function (b) {
       b.el.style.transform = "perspective(1400px) translateY(" + b.y.x.toFixed(1) + "px) rotateX(" + b.rx.x.toFixed(2) + "deg) rotateY(" + b.ry.x.toFixed(2) + "deg) scale(" + b.s.x.toFixed(4) + ")";
     });
@@ -74,71 +73,63 @@
   }
   function wake() { if (!raf) { last = performance.now(); raf = requestAnimationFrame(tick); } }
 
-  /* ---- the hero stage: suck the stickers into the triangle, then throw them out ---- */
-  function toPlay(o) {
-    var p = origin.getBoundingClientRect(), e = stage.getBoundingClientRect();
-    return [p.left + p.width / 2 - e.left - (o.el.offsetLeft + o.el.offsetWidth / 2), p.top + p.height / 2 - e.top - (o.el.offsetTop + o.el.offsetHeight / 2)];
-  }
-  function throwOut(o, i) {
-    var d = toPlay(o), side = d[0] > 0 ? -1 : 1;
-    o.busy = 0;
-    o.x.x = d[0]; o.y.x = d[1]; o.s.x = 0.08; o.h.x = 0.1; o.h.v = 7;
-    o.x.v = o.y.v = o.s.v = 0;
-    o.x.to = o.y.to = o.h.to = o.rx.to = o.ry.to = 0; o.s.to = 1; o.rz.to = o.rest;
-    o.rx.x = (i % 2 ? 1 : -1) * (150 + i * 22); o.ry.x = side * (260 - i * 14); o.rz.x = o.rest - side * 60;
-    o.el.style.visibility = "";
-  }
+  /* ---- stickers ---- */
+  function shrink(o) { o.el.style.visibility = "hidden"; o.busy = 1; o.s.x = 0.01; o.s.v = 0; }
+  function swell(o) { o.busy = 0; o.el.style.visibility = ""; o.s.to = 1; o.rz.x = o.rest * 2.4; o.h.v = 2.4; wake(); }
+
   function setStage() {
     var own = [].filter.call(stage.querySelectorAll(".st"), function (el) { return !el.closest(".bk"); }).map(Sticker);
-    if (play) tri = { a: make(0, 0.35, 0.1), x: make(0, 0.35, 0.1), y: make(0, 0.35, 0.1), s: make(1, 0.3, 0.35) };
-    if (play) play.disabled = false;
-    function burst() {
-      if (tri) {
-        play.classList.add("is-hot");
-        tri.s.v = 7;
-        later(function () { play.classList.remove("is-hot"); }, 1100);
-      }
-      own.forEach(function (o, i) { later(function () { throwOut(o, i); wake(); }, i * 45); });
-      wake();
-    }
-    if (play) play.addEventListener("click", function () {
-      timers.forEach(clearTimeout); timers = [];
-      play.classList.add("is-hot");
-      tri.s.v = -6;
-      own.forEach(function (o) {
-        var d = toPlay(o);
-        o.busy = 1; o.x.to = d[0]; o.y.to = d[1]; o.s.to = 0.08; o.h.to = 0.25;
-      });
-      later(burst, 330);
-      wake();
-    });
-    /* On the company top the stickers are buttons: the pressed one hops and turns once. */
+    var book = stage.querySelector("[data-book]");
+    function up(wait) { own.forEach(function (o, i) { later(function () { swell(o); }, wait + i * 70); }); }
     own.forEach(function (o) {
-      if (o.el.tagName === "BUTTON") o.el.addEventListener("click", function () { o.ry.x -= 360; o.h.v = 6; wake(); });
-    });
-    /* The keyboard gets the same lift as the pointer. */
-    own.forEach(function (o) {
+      /* On the company top the stickers are buttons: the pressed one is squeezed and springs back. */
+      if (o.el.tagName === "BUTTON") o.el.addEventListener("click", function () { o.s.v = -5; wake(); });
+      /* The keyboard gets the same lift as the pointer. */
       o.el.addEventListener("focus", function () { if (o.el.matches(":focus-visible")) { o.h.to = 0.22; o.rx.to = 12; wake(); } });
       o.el.addEventListener("blur", function () { o.h.to = 0; o.rx.to = 0; wake(); });
     });
-    /* First throw, once the mark is in place — unless the page opened further down. */
-    if (scrollY < innerHeight / 2) {
-      own.forEach(function (o) { o.el.style.visibility = "hidden"; });
-      if (window.pageTurn) window.pageTurn.then(burst, burst); else later(burst, 420);
+    if (book) setBook(book, function () { own.forEach(function (o) { o.s.v = -4; }); wake(); });
+    /* Unless the page opened further down. */
+    if (scrollY >= innerHeight / 2) return;
+    own.forEach(shrink);
+    if (book) book.classList.add("is-shut");
+    function begin() {
+      if (book) later(function () { book.style.setProperty("--first", "620ms"); book.classList.remove("is-shut"); }, 260);
+      up(book ? 1150 : 420);
     }
+    if (window.pageTurn) window.pageTurn.then(begin, begin); else begin();
+  }
+
+  /* ---- the portfolio's book ---- */
+  function setBook(book, nudge) {
+    var play = book.querySelector("[data-play]"), sets = book.querySelectorAll(".peek-set"), at = 0, turning = 0;
+    play.disabled = false;
+    play.addEventListener("click", function () {
+      if (turning) return;
+      turning = 1;
+      var leaf = document.createElement("div"), next = (at + 1) % sets.length;
+      leaf.className = "leaf"; leaf.setAttribute("aria-hidden", "true"); leaf.inert = true;
+      /* The leaf that turns has the right page on its front and the left page on its back. */
+      [".pg-r", ".pg-l"].forEach(function (side) {
+        var page = book.querySelector(side).cloneNode(true);
+        page.removeAttribute("id");
+        [].forEach.call(page.querySelectorAll("[id]"), function (el) { el.removeAttribute("id"); });
+        leaf.appendChild(page);
+      });
+      book.appendChild(leaf);
+      book.style.setProperty("--first", "0ms"); /* on a narrow screen the first three wait for the lid */
+      book.style.setProperty("--hot", sets[next].getAttribute("data-hot"));
+      play.classList.add("is-hot");
+      sets[at].classList.remove("is-on");
+      void leaf.offsetWidth;
+      leaf.classList.add("is-over");
+      setTimeout(function () { at = next; sets[at].classList.add("is-on"); nudge(); }, 420);
+      setTimeout(function () { leaf.remove(); play.classList.remove("is-hot"); turning = 0; }, 900);
+    });
   }
 
   /* ---- leaning towards the pointer ---- */
   function look(px, py) {
-    if (tri) {
-      var r = play.parentElement.getBoundingClientRect();
-      if (r.bottom > 0) {
-        var dx = px - (r.left + r.width * 0.87), dy = py - (r.top + r.height * 0.47), len = Math.hypot(dx, dy) || 1, near = Math.min(1, len / 160);
-        tri.x.to = (dx / len) * (dx < 0 ? 4 : 9) * near;
-        tri.y.to = (dy / len) * 9 * near;
-        tri.a.to = clamp(Math.atan2(dy, Math.abs(dx)) / rad, 14) * near; /* behind it, it only tips up or down: the mark never faces backwards */
-      }
-    }
     stickers.forEach(function (o) {
       if (o.busy) return;
       var b = o.el.getBoundingClientRect();
@@ -174,31 +165,23 @@
     var end;
     all.forEach(function (s, i) {
       end = s.animate([
-        { transform: "translateY(-0.95em) rotate(" + (i % 2 ? 16 : -16) + "deg)", opacity: 0, color: "#f08c4f", easing: "cubic-bezier(.5,0,.9,.6)" },
-        { transform: "none", opacity: 1, color: "#f08c4f", offset: 0.42, easing: "cubic-bezier(0,0,.3,1)" },
-        { transform: "translateY(-0.12em) scale(.98,1.03)", color: "#f08c4f", offset: 0.62, easing: "cubic-bezier(.7,0,1,1)" },
+        { transform: "translateY(-0.95em) rotate(" + (i % 2 ? 16 : -16) + "deg)", opacity: 0, color: hot, easing: "cubic-bezier(.5,0,.9,.6)" },
+        { transform: "none", opacity: 1, color: hot, offset: 0.42, easing: "cubic-bezier(0,0,.3,1)" },
+        { transform: "translateY(-0.12em) scale(.98,1.03)", color: hot, offset: 0.62, easing: "cubic-bezier(.7,0,1,1)" },
         { transform: "none", offset: 0.8 },
-        { transform: "none", color: "#232323" }
+        { transform: "none", color: ink }
       ], { duration: 620, delay: i * 38, fill: "backwards" });
     });
     if (end) end.finished.then(function () { el.textContent = text; }, function () { el.textContent = text; });
-  }
-  function land(o, board) {
-    var side = o.rest > 0 ? 1 : -1;
-    o.h.x = 1.7; o.h.v = -3; o.y.x = -150; o.x.x = side * 90;
-    o.ry.x = side * 300; o.rx.x = -120; o.rz.x = o.rest + side * 40;
-    o.falling = board; o.busy = 0;
-    o.el.style.visibility = "";
-    wake();
   }
   var FROM = { "lg-bar": "translate(-92px,43px)", "lg-base": "translate(-96px,12px)", "lg-play": "translate(110px,0)" };
   function slidePiece(el) {
     var on = el.querySelector(".on"), key = on.getAttribute("class").split(" ")[0];
     el.style.opacity = "";
     on.animate([
-      { transform: FROM[key], opacity: 0, fill: "#f08c4f", easing: "cubic-bezier(.05,.7,.1,1)" },
-      { transform: "none", opacity: 1, fill: "#f08c4f", offset: 0.55 },
-      { transform: "none", fill: "#232323" }
+      { transform: FROM[key], opacity: 0, fill: hot, easing: "cubic-bezier(.05,.7,.1,1)" },
+      { transform: "none", opacity: 1, fill: hot, offset: 0.55 },
+      { transform: "none", fill: ink }
     ], { duration: 950, delay: (parseInt(el.getAttribute("data-piece"), 10) || 0) * 170, fill: "backwards" });
   }
 
@@ -221,9 +204,8 @@
     if (still || mounted) return;
     mounted = true;
     document.documentElement.classList.add("js");
-    stage = document.querySelector("[data-stage]"); play = document.querySelector("[data-play]");
-    origin = play || document.querySelector("[data-origin]");
-    if (stage && origin) setStage();
+    stage = document.querySelector("[data-stage]");
+    if (stage) setStage();
     var shelves = new IntersectionObserver(function (es) {
       es.forEach(function (e) { if (e.isIntersecting) { shelves.unobserve(e.target); open(e.target); } });
     }, { threshold: 0.45 });
@@ -259,10 +241,9 @@
     });
     [].forEach.call(document.querySelectorAll(".st"), function (el) {
       if (stage && stage.contains(el)) return;
-      var o = Sticker(el), host = el.closest("[data-tilt], [data-card]"), board = null;
-      boards.forEach(function (b) { if (host && (b.el === host || b.el.parentElement === host)) board = b; });
-      if (el.hasAttribute("data-land") && !(window.pageTurn && el.closest(".bk"))) when(el, function () { el.style.visibility = "hidden"; o.busy = 1; }, function (i) {
-        later(function () { land(o, board); }, 160 + i * 130 + (board && board.busy ? 520 : 0));
+      var o = Sticker(el), onCard = el.closest("[data-card]");
+      if (el.hasAttribute("data-land") && !(window.pageTurn && el.closest(".bk"))) when(el, function () { shrink(o); }, function (i) {
+        later(function () { swell(o); }, 160 + i * 130 + (onCard ? 520 : 0));
       });
     });
     [].forEach.call(document.querySelectorAll("[data-letters]"), function (el) { when(el, function () { el.style.opacity = 0; }, function () { dropLetters(el); }); });

@@ -1,14 +1,14 @@
 /** @jsxRuntime automatic */
 /** @jsxImportSource react */
-// The site's shared look: the business-card logo and the products as die-cut stickers.
+// The site's shared look: the business-card logo and the products as puffy stickers, each in its own colour.
 // Used by the company top (React) and, rendered to strings, by the static pages in site/.
 // Styles: public/site/ink.css. Motion: public/site/stickers.js.
 import type { CSSProperties, ReactNode } from "react";
 import { LOGO, LOGO_BOX } from "./logo";
 import { latin } from "./look";
-import { STICKERS, type StickerId } from "./sticker-list";
+import { STICKERS, TINTS, type StickerId } from "./sticker-list";
 
-/** Each drawing once in ink and once as a fat white silhouette, for <use>. Put it once, first in <body>. */
+/** Each drawing once in ink and once as the body it lies on, for <use>. Put it once, first in <body>. */
 export function StickerDefs({ ids }: { ids: StickerId[] }) {
   return (
     <svg className="defs" aria-hidden="true">
@@ -25,7 +25,7 @@ export function StickerDefs({ ids }: { ids: StickerId[] }) {
           const Drawing = STICKERS[id];
           return (["ink", "cut"] as const).map((kind) => (
             <symbol key={kind + id} id={`${kind}-${id}`} viewBox="0 0 96 96" overflow="visible">
-              <g className={kind}>
+              <g className={kind} style={{ "--st": TINTS[id] } as CSSProperties}>
                 <Drawing />
               </g>
             </symbol>

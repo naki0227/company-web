@@ -1,6 +1,6 @@
 /* The look shared by the company top, the portfolio, the blog and 404.
-   主の色：#232323（名刺のロゴの墨）。地 #fcfcfc、差し色 #f08c4f は「いま動いている物」だけ。
-   ほかの色は、製品の画面が持つ。
+   主の色：#232323（名刺のロゴの墨）。地 #fcfcfc、差し色 --hot は「いま動いている物」だけで、
+   開いた本ごとに変わる。ほかの色は、製品の画面とシールが持つ。
    Montserrat for Latin headings, names and the wordmark (it matches the card); Noto Sans JP for the rest. */
 @property --peel { syntax: "<length>"; inherits: true; initial-value: 38px; }
 :root {
@@ -9,7 +9,7 @@
   --sub: #505050;
   --soft: #efefef;
   --pale: #e4e4e4;
-  --hot: #f08c4f;
+  --hot: #3d84b8;
   --lat: "Montserrat", "Noto Sans JP", sans-serif;
   --jp: "Noto Sans JP", "Hiragino Sans", "Yu Gothic", sans-serif;
   --gutter: clamp(20px, 5vw, 80px);
@@ -38,10 +38,10 @@ button { font: inherit; color: inherit; }
 .t-kana { --bg: #dff1ef; --ink: #14262f; --hot: #2f86ad; }
 .t-town { --bg: #eef5da; --ink: #232d17; --hot: #e5573f; }
 /* The portfolio stays white; only its book is black, like the business card. */
-.t-card { --bg: #fcfcfc; --ink: #232323; --hot: #f08c4f; }
-.t-paper { --bg: #fcfcfc; --ink: #232323; --hot: #f08c4f; }
+.t-card { --bg: #fcfcfc; --ink: #232323; --hot: #3d84b8; }
+.t-paper { --bg: #fcfcfc; --ink: #232323; --hot: #3d84b8; }
 .t-blog { --bg: #f8f3e9; --ink: #2a2320; --hot: #f08c4f; }
-.t-lost { --bg: #efefef; --ink: #232323; --hot: #f08c4f; }
+.t-lost { --bg: #efefef; --ink: #232323; --hot: #3d84b8; }
 [class*="t-"]:is(html, .sheet, .bk, .loose-pages) { --sub: color-mix(in srgb, var(--ink) 93%, var(--bg)); --soft: color-mix(in srgb, var(--ink) 8%, var(--bg)); --pale: color-mix(in srgb, var(--ink) 18%, var(--bg)); color: var(--ink); background-color: var(--bg); }
 .sheet[class*="t-"], .bk[class*="t-"] { background: none; }
 .lat { font-family: var(--lat); font-weight: 800; letter-spacing: -0.035em; }
@@ -50,28 +50,28 @@ button { font: inherit; color: inherit; }
 
 /* The drawings of src/illustrations.tsx, redrawn by CSS: ink lines, white fills. */
 .ink svg, .cut svg { overflow: visible; }
+.ink { --ink: color-mix(in srgb, var(--st) 34%, #17171f); --in: color-mix(in srgb, var(--st) 52%, #fff); --deep: color-mix(in srgb, var(--st) 72%, #1d2a4a); }
 .ink .ln, .ink .ln-s, .ink .ln-w { fill: none; stroke: var(--ink); stroke-width: 4.6; stroke-linecap: round; stroke-linejoin: round; }
-.ink .ln-w, .ink .ln.w { stroke: #fff; }
-.ink .f-s, .ink .f-w { fill: #fff; }
-.ink .f-o, .ink .f-n { fill: var(--ink); }
+.ink .ln-w, .ink .ln.w { stroke: var(--in); }
+.ink .f-s, .ink .f-w { fill: var(--in); }
+.ink .f-o, .ink .f-n { fill: var(--deep); }
 .ink .dash { stroke-dasharray: 2 7; }
 .ink text { fill: var(--ink); text-anchor: middle; }
 .ink .t-kana { font: 700 23px var(--jp); }
 .ink .t-num { font: 800 23px var(--lat); }
 .ink .t-mono { display: none; }
-.cut * { fill: currentColor; stroke: currentColor; stroke-width: 19; stroke-linecap: round; stroke-linejoin: round; }
+/* The body: --lit is how much of the sticker's colour is left, for its sides and its shadow. */
+.cut * { --c: color-mix(in srgb, var(--st) var(--lit, 100%), #000); fill: var(--c); stroke: var(--c); stroke-width: 15; stroke-linecap: round; stroke-linejoin: round; }
 .cut text { display: none; }
 
 .st { --ink: #232323; --u: 1px; --r: 0; position: absolute; display: block; width: calc(var(--s) * var(--u)); height: calc(var(--s) * var(--u)); }
 .st-sh, .st-bd, .st svg { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
-.st-sh { color: #000; opacity: 0.17; filter: blur(5px); transform: translate(6px, 10px) rotate(calc(var(--r) * 1deg)); }
+.st-sh { --lit: 0%; opacity: 0.17; filter: blur(5px); transform: translate(6px, 10px) rotate(calc(var(--r) * 1deg)); }
 .st-bd { transform-style: preserve-3d; transform: rotate(calc(var(--r) * 1deg)); }
-.st-side { color: #d6d6d6; }
-.st-top { color: #fff; }
+.st-side { --lit: 74%; }
 .st-top, .st-ink { filter: url(#puff); }
-/* The lighting filter halves the frame rate while scaling, so it is off in the air; the flat ink matches the lit colour. */
+/* The lighting filter halves the frame rate while scaling, so it is off until the sticker has its size. */
 .is-fly .st-top, .is-fly .st-ink { filter: none; }
-.is-fly .st-ink { --ink: #383838; }
 .st-ink { transform: translateZ(1px); backface-visibility: hidden; }
 
 /* Header and footer, the same on every page. */

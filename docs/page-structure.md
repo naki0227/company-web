@@ -22,6 +22,7 @@
 - 画面の端から文字までは `--gutter`（20〜80px）。節の上下の余白は `.sec` の1つだけを使い、ページごとに変えない。
 - スマホで押せる行やボタンは、高さ44px以上。行の並びは、間を空けずに行の中の余白で高さを作る。
 - 画面の下に固定するものは `env(safe-area-inset-bottom)` を足す（iPhone のホームバーを避ける）。
+- シールは製品ごとの色の、ぷっくりした粒にする（色は `src/sticker-list.ts` の `TINTS`）。白フチと白黒の組み合わせ、回って飛び散る動きには戻さない。参考にした動画に近くなりすぎるため。
 - シールは文字に重ねない。本文の1行は、全角で50字まで。
 
 ## 目次
@@ -50,3 +51,9 @@
 - 固定表示で隠さない: [WCAG 2.4.11](https://www.w3.org/WAI/WCAG22/Understanding/focus-not-obscured-minimum.html)
 - パンくず: [NN/g Breadcrumbs](https://www.nngroup.com/articles/breadcrumbs/)、[Google BreadcrumbList](https://developers.google.com/search/docs/appearance/structured-data/breadcrumb)
 - 言語ごとのURL: [Google 多言語サイト](https://developers.google.com/search/docs/specialty/international/managing-multi-regional-sites)
+
+## 共有カード
+
+- カードは全ページにある。ビルドが描くので、画像を手で作らない。製品のページは、`<title>` の「名前 — ひとこと」がそのまま題と説明になる。
+- 製品のページは製品の色と画面3枚、記事は紙の色と製品のシール、規約などは題だけ。
+- 左下は空ける。X がそこにサイト名や題を重ねるため。
