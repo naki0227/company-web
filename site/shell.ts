@@ -5,6 +5,7 @@ import { renderToStaticMarkup } from "react-dom/server";
 import type { Lang } from "../src/i18n";
 import { Toc, type TocItem } from "../src/blocks";
 import { SiteFooter, SiteHeader, type Page } from "../src/shell";
+import { withReleases } from "./releases";
 
 export const html = (node: ReactNode) => renderToStaticMarkup(el(Fragment, null, node));
 
@@ -52,9 +53,10 @@ export function trail(page: string) {
 
 /**
  * Fills `<header data-site></header>` and `<footer data-site>…</footer>` in a page under public/, and
- * the contents if it asks for them. Links written inside the footer stay, in front of the site's own.
+ * the contents and an app's versions if it asks for them. Links written inside the footer stay, in front of the site's own.
  */
-export function withShell(page: string) {
+export function withShell(source: string, root: string) {
+  const page = withReleases(source, root);
   const lang: Lang = /<html[^>]*\slang="en"/.test(page) ? "en" : "ja";
   const where = { lang, page: (page.includes("https://enludus.com/products/") ? "products" : "") as Page, inside: true };
   return withToc(page, lang)
@@ -64,11 +66,11 @@ export function withShell(page: string) {
 }
 
 /** After Vite has copied public/ into the output folder. */
-export async function fillPages(out: string) {
+export async function fillPages(out: string, root: string) {
   for (const file of await handWritten(out)) {
     const path = join(out, file);
-    const filled = withShell(await readFile(path, "utf8"));
-    if (!filled.includes('class="hd"') || !filled.includes('class="ft"') || filled.includes("data-site")) throw new Error(`${file}: no <header data-site> or <footer data-site>`);
+    const filled = withShell(await readFile(path, "utf8"), root);
+    if (!filled.includes('class="hd"') || !filled.includes('class="ft"') || /data-(site|releases)/.test(filled)) throw new Error(`${file}: no <header data-site> or <footer data-site>`);
     await writeFile(path, filled);
   }
 }

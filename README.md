@@ -44,7 +44,8 @@ No environment variables are required.
 | `/products`, `/about`, `/contact` and `/en/…` | All products, what Enludus is, how to write. Static HTML from `site/company.tsx` |
 | `/portfolio`, `/portfolio/works`, `/portfolio/experience` and `/en/…` | Portfolio: the short version, then how each thing was made, and jobs and skills. Static HTML from `site/portfolio.ts`; the facts are in `site/profile.ts` and `site/profile-en.ts` |
 | `/blog`, `/blog/<slug>` | Blog, static HTML from `content/blog/*.md` |
-| `/blog/<slug>/log`, `/blog/<slug>/log/<date>` | The `## 更新（YYYY-MM-DD）` sections of a post that has five or more, taken out of it by the build. `short:` in the front matter is what the post is called there |
+| `/blog/<slug>/log`, `/blog/<slug>/log/<date>` | The `## 更新（YYYY-MM-DD）` sections of a post that has five or more, taken out of it by the build. `short:` in the front matter is what the post is called there. No new ones are added |
+| `/products/<app>#releases` | An app's versions, from `content/releases/<app>.md` |
 | `/blog/feed.xml`, `/sitemap.xml`, `/404` | Generated at build time |
 | `/og/*.png` | Open Graph cards for every page and post, generated at build time (`site/og.ts`) |
 | `/products/*`, `/privacy` | Hand-written pages in `public/`. The build fills in `<header data-site></header>` and `<footer data-site>…</footer>` and `<nav data-toc></nav>`, the contents (`site/shell.ts`) |

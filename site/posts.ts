@@ -11,8 +11,8 @@ export type Post = {
   description: string;
   tags: string[];
   draft: boolean;
-  /** "tech" for deep technical write-ups, "story" (default) for readable posts. */
-  kind: "story" | "tech";
+  /** "tech" for deep technical write-ups, "story" (default) for readable posts, "release" for the notes of one app version. */
+  kind: "story" | "tech" | "release";
   html: string;
   toc: { id: string; text: string }[];
   minutes: number;
@@ -229,7 +229,7 @@ export async function loadPosts(root: string, { includeDrafts }: { includeDrafts
       description: String(data.description ?? ""),
       tags,
       draft,
-      kind: data.type === "tech" ? "tech" : "story",
+      kind: data.type === "tech" || data.type === "release" ? data.type : "story",
       html,
       toc,
       minutes: minutes(html),

@@ -10,14 +10,18 @@ import { loadPosts, type Post } from "./posts";
 import { portfolioCards, portfolioPages } from "./portfolio";
 import { blogIndexPage, feed, fontLinks, logPages, notFoundPage, postPage, sitemap } from "./pages";
 
+/** The notes of one version are read from the app's page; every list of posts leaves them out. */
+const listed = (posts: Post[]) => posts.filter((p) => p.kind !== "release");
+
 /** Every generated text file, keyed by its output path. */
 function pages(posts: Post[]) {
+  const articles = listed(posts);
   const files = new Map<string, string>([
-    ...portfolioPages(posts),
+    ...portfolioPages(articles),
     ...companyPages(),
-    ["blog.html", blogIndexPage(posts)],
-    ["404.html", notFoundPage(posts)],
-    ["blog/feed.xml", feed(posts.filter((p) => !p.draft))],
+    ["blog.html", blogIndexPage(articles)],
+    ["404.html", notFoundPage(articles)],
+    ["blog/feed.xml", feed(articles.filter((p) => !p.draft))],
     ["sitemap.xml", sitemap(posts.filter((p) => !p.draft))],
   ]);
   for (const post of posts) {
@@ -81,12 +85,12 @@ export function contentPages(): Plugin {
     async transformIndexHtml(html) {
       if (!html.includes("<!-- fonts:")) return html;
       const posts = await loadPosts(root, { includeDrafts: false });
-      return html.replace(/<!-- fonts:.*?-->/, fontLinks(topText(posts)));
+      return html.replace(/<!-- fonts:.*?-->/, fontLinks(topText(listed(posts))));
     },
     async load(id) {
       if (id !== `\0${LATEST}`) return;
       const posts = await loadPosts(root, { includeDrafts: false });
-      const latest = posts.slice(0, 3).map(({ slug, title, date }) => ({ slug, title, date }));
+      const latest = listed(posts).slice(0, 3).map(({ slug, title, date }) => ({ slug, title, date }));
       return `export default ${JSON.stringify(latest)};`;
     },
     configureServer(server) {
@@ -112,7 +116,7 @@ export function contentPages(): Plugin {
             res.setHeader("Content-Type", "image/png");
             return res.end(ogCache.get(key));
           }
-          const body = pages(posts).get(file) ?? (await readFile(`${root}/public/${file}`, "utf8").then(withShell, () => undefined));
+          const body = pages(posts).get(file) ?? (await readFile(`${root}/public/${file}`, "utf8").then((page) => withShell(page, root), () => undefined));
           if (body === undefined) return next();
           res.setHeader("Content-Type", file.endsWith(".xml") ? "application/xml; charset=utf-8" : "text/html; charset=utf-8");
           res.end(body);
@@ -125,7 +129,7 @@ export function contentPages(): Plugin {
     },
     /** public/ is copied by now; its pages get the site's header and footer. */
     async writeBundle() {
-      await fillPages(out);
+      await fillPages(out, root);
     },
     async generateBundle() {
       const posts = await loadPosts(root, { includeDrafts: false });

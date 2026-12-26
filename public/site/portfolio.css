@@ -36,13 +36,7 @@ html:not(.js) .note { display: none; }
 .p-meta b { color: var(--ink); }
 .p-meta span { margin-left: 16px; }
 .w-why { margin-top: 22px; }
-.p details { margin-top: 14px; }
-.p summary { display: inline-flex; align-items: center; gap: 10px; min-height: 44px; font-weight: 700; cursor: pointer; list-style: none; }
-.p summary::-webkit-details-marker { display: none; }
-.p summary::before { content: ""; width: 12px; height: 14px; background: var(--ink); clip-path: polygon(0 0, 100% 50%, 0 100%); }
-.p details[open] summary::before { transform: rotate(90deg); }
-.p details p + p { margin-top: 1em; }
-.p details div { padding: 6px 0 4px 22px; }
+.p .fold { margin-top: 14px; }
 
 /* Skills: each point inks one piece of the logo. */
 .caps { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: clamp(28px, 5vw, 80px); }
@@ -77,10 +71,6 @@ html:not(.js) .note { display: none; }
 @media (prefers-reduced-motion: no-preference) {
   .play path { transition: fill 0.5s ease-out; }
   .play.is-hot path, .play:hover path { transition-duration: 0.12s; }
-  .p details { interpolate-size: allow-keywords; }
-  .p details::details-content { block-size: 0; overflow: clip; opacity: 0; transition: block-size 0.2s cubic-bezier(0.3, 0, 1, 1), opacity 0.15s ease-out, content-visibility 0.2s allow-discrete; }
-  .p details[open]::details-content { block-size: auto; opacity: 1; transition: block-size 0.32s cubic-bezier(0.2, 0, 0, 1), opacity 0.25s ease-out, content-visibility 0.32s allow-discrete; }
-  .p summary::before { transition: transform 0.2s cubic-bezier(0.2, 0, 0, 1); }
   .js .lg .lg-bar { animation: bar-in 0.45s var(--out) backwards; }
   .js .lg .lg-base { animation: base-in 0.45s 0.05s var(--out) backwards; }
   @keyframes bar-in { from { transform: translate(-90px, 42px); opacity: 0; } }

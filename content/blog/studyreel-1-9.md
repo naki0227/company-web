@@ -1,11 +1,11 @@
 ---
-title: StudyReel 1.9 の更新
+title: 勉強時間を、保護者や塾の先生にも見せられる ── StudyReel 1.9
 date: 2026-11-03
 description: iOS アプリ StudyReel のバージョン 1.9 が App Store に出ました。保護者・塾への共有、ポモドーロ、Siri やコントロールセンターから始める、1 年の草、勉強仲間への 10 秒の動画、長い録画の保護について書きます。
-tags: [StudyReel, iOS, 更新]
+tags: [StudyReel, iOS, 新機能]
 ---
 
-StudyReel のバージョン 1.9 が、2026 年 11 月 3 日に [App Store](https://apps.apple.com/jp/app/id6756177589) で公開されました。前のバージョンは 1.8 で、友達と見せ合う「勉強仲間」が入りました（「[StudyReel 1.8 の更新](/blog/studyreel-1-8)」）。
+StudyReel のバージョン 1.9 が、2026 年 11 月 3 日に [App Store](https://apps.apple.com/jp/app/id6756177589) で公開されました。前のバージョンは 1.8 で、友達と見せ合う「勉強仲間」が入りました（「[友達が勉強しているのが見える「勉強仲間」 ── StudyReel 1.8](/blog/studyreel-1-8)」）。
 
 1.9 は、**勉強を見せる相手を、友達から保護者や塾まで広げた**更新です。あわせて、勉強の始め方と、長い録画の守り方が変わっています。
 

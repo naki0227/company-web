@@ -2,10 +2,11 @@
 title: StudyReel 1.10 の更新
 date: 2026-11-06
 description: iOS アプリ StudyReel のバージョン 1.10 が App Store に出ました。最初のタイムラプスのあとの Pro の案内、保護者向けのファミリー共有の案内、塾・教室向けのご案内について書きます。
+type: release
 tags: [StudyReel, iOS, 更新]
 ---
 
-StudyReel のバージョン 1.10 が、2026 年 11 月 3 日に [App Store](https://apps.apple.com/jp/app/id6756177589) で公開されました。前のバージョンは 1.9 で、保護者・塾への共有やポモドーロが入りました（「[StudyReel 1.9 の更新](/blog/studyreel-1-9)」）。
+StudyReel のバージョン 1.10 が、2026 年 11 月 3 日に [App Store](https://apps.apple.com/jp/app/id6756177589) で公開されました。前のバージョンは 1.9 で、保護者・塾への共有やポモドーロが入りました（「[勉強時間を、保護者や塾の先生にも見せられる ── StudyReel 1.9](/blog/studyreel-1-9)」）。
 
 1.10 は、新しい機能を足した更新ではありません。**Pro のことを、使う人が知るタイミングを変えた**更新です。
 

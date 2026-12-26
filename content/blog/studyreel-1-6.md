@@ -1,11 +1,11 @@
 ---
-title: StudyReel 1.6 の更新
+title: 本番まであと何日かと、過去問の伸びが見える ── StudyReel 1.6
 date: 2026-10-21
 description: iOS アプリ StudyReel のバージョン 1.6 が App Store に出ました。目標と本番までの残り日数、過去問や模試の点数の記録、目標を共有するカード、8 色のテーマカラーについて書きます。
-tags: [StudyReel, iOS, 更新]
+tags: [StudyReel, iOS, 新機能]
 ---
 
-StudyReel のバージョン 1.6 が、2026 年 10 月 21 日に [App Store](https://apps.apple.com/jp/app/id6756177589) で公開されました。前のバージョンは 1.5 です（「[StudyReel 1.5 の更新](/blog/studyreel-1-5)」）。
+StudyReel のバージョン 1.6 が、2026 年 10 月 21 日に [App Store](https://apps.apple.com/jp/app/id6756177589) で公開されました。前のバージョンは 1.5 です（「[音を流して、教材ごとに勉強時間をためる ── StudyReel 1.5](/blog/studyreel-1-5)」）。
 
 これまでの StudyReel は、毎日の勉強時間を残すアプリでした。1.6 では、その先にある **目標** を持てるようにしました。
 

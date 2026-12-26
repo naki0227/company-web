@@ -59,7 +59,8 @@
     "naki0227/lp-anatomy": {
       "sha": "d5ffe905666656f3d5c116d72c7d52fb22e14adf",
       "posts": [
-        "lp-anatomy"
+        "lp-anatomy",
+        "lp-anatomy-subject-as-layout"
       ]
     },
     "naki0227/world-oriented-programming": {
@@ -170,7 +171,8 @@
     "naki0227/low_polygon": {
       "sha": "eba82096abe6135405447a66c8ff9308ec7e89cf",
       "posts": [
-        "low-polygon"
+        "low-polygon",
+        "low-polygon-supper"
       ]
     },
     "naki0227/mikka_bouzu": {

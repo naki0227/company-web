@@ -1,8 +1,8 @@
 ---
-title: StudyReel 2.0 の更新
+title: 勉強の動画を、アプリの中で編集する ── StudyReel 2.0
 date: 2026-11-06
 description: iOS アプリ StudyReel のバージョン 2.0 が App Store に出ました。動画の編集（時刻の飾り・モザイクの時間指定・区間ごとの速さ）、クエストと交換所、机にいた時間、試験日までのペース、使い方の案内の変更について書きます。
-tags: [StudyReel, iOS, 更新]
+tags: [StudyReel, iOS, 新機能]
 ---
 
 StudyReel のバージョン 2.0 が、2026 年 11 月 5 日（日本時間）に [App Store](https://apps.apple.com/jp/app/id6756177589) で公開されました。前のバージョンは 1.10 で、Pro を見せるタイミングを変えた更新でした（「[StudyReel 1.10 の更新](/blog/studyreel-1-10)」）。

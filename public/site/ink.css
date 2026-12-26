@@ -487,3 +487,17 @@ button { font: inherit; color: inherit; }
   html:active-view-transition-type(book):active-view-transition-type(back)::view-transition-group(root) { z-index: 0; transform: scale(calc(1 / var(--k))) translate(calc(-1 * var(--bx)), calc(-1 * var(--by))) !important; transform-origin: 0 0; clip-path: none; animation: none; }
   html:active-view-transition-type(book):active-view-transition-type(back)::view-transition-group(past) { transform: none !important; z-index: 2; transform-origin: 0 0; animation: book-page var(--open) both; animation-direction: reverse; }
 }
+
+/* More behind a triangle. */
+.fold > summary { display: inline-flex; align-items: center; gap: 10px; min-height: 44px; font-weight: 700; cursor: pointer; list-style: none; }
+.fold > summary::-webkit-details-marker { display: none; }
+.fold > summary::before { content: ""; width: 12px; height: 14px; background: var(--ink); clip-path: polygon(0 0, 100% 50%, 0 100%); }
+.fold[open] > summary::before { transform: rotate(90deg); }
+.fold p + p { margin-top: 1em; }
+.fold > div { padding: 6px 0 4px 22px; }
+@media (prefers-reduced-motion: no-preference) {
+  .fold { interpolate-size: allow-keywords; }
+  .fold::details-content { block-size: 0; overflow: clip; opacity: 0; transition: block-size 0.2s cubic-bezier(0.3, 0, 1, 1), opacity 0.15s ease-out, content-visibility 0.2s allow-discrete; }
+  .fold[open]::details-content { block-size: auto; opacity: 1; transition: block-size 0.32s cubic-bezier(0.2, 0, 0, 1), opacity 0.25s ease-out, content-visibility 0.32s allow-discrete; }
+  .fold > summary::before { transition: transform 0.2s cubic-bezier(0.2, 0, 0, 1); }
+}

@@ -167,7 +167,7 @@ ${html(el(SiteFooter, { lang, page }))}
 
 const BLOG: Place = { page: "blog", theme: "t-blog", ground: "#f8f3e9", css: ["/site/site.css"], js: ["/site/site.js"] };
 
-const kindLabel = (post: Post) => (post.kind === "tech" ? "技術記事" : "読みもの");
+const kindLabel = (post: Post) => ({ story: "読みもの", tech: "技術記事", release: "更新履歴" })[post.kind];
 
 function postRows(posts: Post[]) {
   if (!posts.length) return `<p class="empty">最初の記事を準備しています。</p>`;
@@ -228,7 +228,7 @@ function related(post: Post, all: Post[]) {
   // Most shared tags first, then newest. Drafts never point at each other in production
   // because they are not loaded there.
   return all
-    .filter((p) => p.slug !== post.slug)
+    .filter((p) => p.slug !== post.slug && p.kind !== "release")
     .map((p) => ({ p, score: p.tags.filter((t) => post.tags.includes(t)).length }))
     .filter((x) => x.score > 0)
     .sort((a, b) => b.score - a.score || b.p.date.localeCompare(a.p.date))
@@ -241,12 +241,12 @@ const logPath = (post: Post) => `/blog/${post.slug}/log`;
 /** An update as an entry of a PostList. The year is said around it. */
 const entry = ({ path, date, label, summary }: Update) => ({ slug: path.replace("/blog/", ""), title: summary, date, label: label.slice(5) });
 
-/** At the end of a post whose updates have pages of their own: the book they are in, and the newest three. */
+/** At the end of a post whose updates have pages of their own: the book they are in, and the newest five. */
 const logBook = (post: Post) => `<section class="log" id="log" aria-labelledby="h-log">
     <h2 id="h-log">${LOG}</h2>
     <div class="journal">
       <div>${html(el(BookLink, { href: logPath(post), theme: "t-paper", sticker: "leaf", title: LOG, label: `${post.log.length}回分を読む`, land: true }))}</div>
-      ${html(el(PostList, { posts: post.log.slice(-3).reverse().map(entry), lang: "ja", tight: true }))}
+      ${html(el(PostList, { posts: post.log.slice(-5).reverse().map(entry), lang: "ja", tight: true }))}
     </div>
   </section>`;
 
@@ -327,24 +327,27 @@ export const logPages = (post: Post): [string, string][] =>
   post.log.length ? [[`${logPath(post).slice(1)}.html`, logPage(post)], ...post.log.map((u, i): [string, string] => [`${u.path.slice(1)}.html`, updatePage(post, i)])] : [];
 
 export function postPage(post: Post, all: Post[]) {
-  const i = all.indexOf(post);
-  const newer = all[i - 1];
-  const older = all[i + 1];
+  // Versions follow versions, articles follow articles.
+  const release = post.kind === "release";
+  const row = all.filter((p) => (p.kind === "release") === release);
+  const i = row.indexOf(post);
+  const newer = row[i - 1];
+  const older = row[i + 1];
   const url = `${SITE}/blog/${post.slug}`;
   const share = `https://x.com/intent/post?text=${encodeURIComponent(post.title)}&url=${encodeURIComponent(url)}`;
   const more = related(post, all);
   const parts = post.log.length ? [...post.toc, { id: "log", text: LOG }] : post.toc;
   const toc = parts.length >= 3 ? html(el(Toc, { items: parts, lang: "ja" })) : "";
   const pager = sheets("前後の記事", [
-    older && { href: `/blog/${older.slug}`, kind: "前の記事", title: older.title, sticker: postSticker(older), prev: true },
-    newer && { href: `/blog/${newer.slug}`, kind: "次の記事", title: newer.title, sticker: postSticker(newer) },
+    older && { href: `/blog/${older.slug}`, kind: release ? "前のバージョン" : "前の記事", title: older.title, sticker: postSticker(older), prev: true },
+    newer && { href: `/blog/${newer.slug}`, kind: release ? "次のバージョン" : "次の記事", title: newer.title, sticker: postSticker(newer) },
   ]);
   const main = `
 <article class="post">
   <header class="post-head">
-    <p class="post-meta"><a href="/blog">Blog</a><time datetime="${post.date}">${dot(post.date)}</time>${
+    <p class="post-meta">${release ? `<a href="/products/${post.slug.replace(/-\d[\d-]*$/, "")}#releases">更新履歴</a>` : '<a href="/blog">Blog</a>'}<time datetime="${post.date}">${dot(post.date)}</time>${
       post.updated ? `<span>更新 <time datetime="${post.updated}">${dot(post.updated)}</time></span>` : ""
-    }<span>${post.minutes}分で読めます</span><span>${kindLabel(post)}</span>${post.draft ? '<b class="badge">下書き</b>' : ""}</p>
+    }<span>${post.minutes}分で読めます</span>${release ? "" : `<span>${kindLabel(post)}</span>`}${post.draft ? '<b class="badge">下書き</b>' : ""}</p>
     <h1>${esc(post.title)}</h1>
     ${post.description ? `<p class="post-lead">${esc(post.description)}</p>` : ""}
     ${post.tags.length ? `<ul class="tags">${post.tags.map((t) => `<li><a href="/blog?tag=${encodeURIComponent(t)}">#${esc(t)}</a></li>`).join("")}</ul>` : ""}

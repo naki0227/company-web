@@ -48,3 +48,15 @@ main>.legal{margin-inline:0!important}
 /* The screens are dealt like cards as the reader scrolls the rail or the page. */
 @media (prefers-reduced-motion:no-preference){@supports (animation-timeline:view(inline)){.gallery-rail li{animation:deal linear both;animation-timeline:view(inline);animation-range:entry 0% entry 90%}@keyframes deal{from{transform:rotate(7deg) translateY(26px)}}}}
 @media (max-width:900px){.hero .st{--s:92;top:0}.pg-icon{width:90px}.hero:not(.sch-hero) :is(.eyebrow){max-width:calc(100% - 130px)}.hero:not(.sch-hero) :is(h1,.lead){max-width:none}.hero:not(.sch-hero) h1{padding-top:36px}}
+
+/* Versions of an app (site/releases.ts): number, day, what it brought. */
+.releases ol{margin:0;padding:0;list-style:none}
+.releases ol>li+li{margin-top:6px}
+.releases :is(.fold>summary,.rel){flex-wrap:wrap;gap:0 12px;margin:0}
+.releases .rel{display:flex;align-items:center;min-height:44px;padding-left:24px;font-weight:700}
+.releases b{min-width:2.6em;font-family:var(--lat)}
+.releases time{color:var(--sub);font:700 14px/1.6 var(--lat)}
+.releases .fold ul{margin:0 0 1em}
+.releases-more{margin-top:18px}
+.releases-more>ol{padding-top:10px}
+@media (max-width:640px){.releases :is(summary,.rel)>span{flex-basis:100%;padding-left:24px}.releases .rel>span{padding-left:0}}

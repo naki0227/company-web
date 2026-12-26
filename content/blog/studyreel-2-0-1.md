@@ -2,10 +2,11 @@
 title: StudyReel 2.0.1 の更新
 date: 2026-11-13
 description: iOS アプリ StudyReel のバージョン 2.0.1 が App Store に出ました。動画を保存している途中でアプリが落ちて、動画が消えることがある不具合を直した更新です。何が起きていて、どう直したかを書きます。
+type: release
 tags: [StudyReel, iOS, 更新]
 ---
 
-StudyReel のバージョン 2.0.1 が、2026 年 11 月 11 日（日本時間）に [App Store](https://apps.apple.com/jp/app/id6756177589) で公開されました。前のバージョンは、機能がまとめて入った 2.0 です（「[StudyReel 2.0 の更新](/blog/studyreel-2-0)」）。
+StudyReel のバージョン 2.0.1 が、2026 年 11 月 11 日（日本時間）に [App Store](https://apps.apple.com/jp/app/id6756177589) で公開されました。前のバージョンは、機能がまとめて入った 2.0 です（「[勉強の動画を、アプリの中で編集する ── StudyReel 2.0](/blog/studyreel-2-0)」）。
 
 2.0.1 は、新しい機能のない **不具合の修正だけの更新** です。レビューで「保存のときにアプリが落ちて、動画が消えた」と報告があり、それを直しました。
 

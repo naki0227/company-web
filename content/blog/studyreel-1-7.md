@@ -2,10 +2,11 @@
 title: StudyReel 1.7 の更新
 date: 2026-10-22
 description: iOS アプリ StudyReel のバージョン 1.7 が App Store に出ました。過去問の点数が、満点を入れないとホームに反映されなかった問題の直しと、設定からのレビュー、レビューのお願いについて書きます。
+type: release
 tags: [StudyReel, iOS, 更新]
 ---
 
-StudyReel のバージョン 1.7 が、2026 年 10 月 22 日に [App Store](https://apps.apple.com/jp/app/id6756177589) で公開されました。前のバージョンは 1.6 で、目標や過去問の点数の記録、テーマカラーはそこで入りました（「[StudyReel 1.6 の更新](/blog/studyreel-1-6)」）。
+StudyReel のバージョン 1.7 が、2026 年 10 月 22 日に [App Store](https://apps.apple.com/jp/app/id6756177589) で公開されました。前のバージョンは 1.6 で、目標や過去問の点数の記録、テーマカラーはそこで入りました（「[本番まであと何日かと、過去問の伸びが見える ── StudyReel 1.6](/blog/studyreel-1-6)」）。
 
 1.7 は小さな更新で、いちばんの中身は、**過去問の点数が反映されない問題の直し**です。
 

@@ -73,7 +73,7 @@ function workRow(w: Work, lang: Lang, at: number) {
     ProductRow,
     { key: id, id, name, headline: summary, alt, links, lang, at, meta: [el("b", { key: 0 }, w.status), el("span", { key: 1 }, w.stack.join(" / "))] },
     el("p", { className: "w-why" }, w.problem),
-    el("details", null, el("summary", null, COPY[lang].more[w.learning ? 1 : 0]), el("div", null, el("p", null, w.approach), w.learning && el("p", null, w.learning))),
+    el("details", { className: "fold" }, el("summary", null, COPY[lang].more[w.learning ? 1 : 0]), el("div", null, el("p", null, w.approach), w.learning && el("p", null, w.learning))),
   );
 }
 
