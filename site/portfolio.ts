@@ -11,6 +11,7 @@ import { breakable, homeStyle, latin } from "../src/look";
 import { PRODUCTS, type ProductId } from "../src/products";
 import { SiteFooter, SiteHeader } from "../src/shell";
 import type { StickerId } from "../src/sticker-list";
+import { Social } from "../src/social";
 import { BookLink, BusinessCard, Mark, Shelf, Sticker, StickerBody, StickerDefs } from "../src/stickers";
 import type { Card } from "./og";
 import { SITE, esc, external, fontLinks, htmlDocument, layout, sheets, type Lang } from "./pages";
@@ -167,7 +168,7 @@ ${section("writing", `${html(el(PostList, { posts: posts.slice(0, 3).map(({ slug
   <p class="news-all"><a class="pill" href="/blog">${t.allPosts}</a>${t.postsNote ? `<span>${t.postsNote}</span>` : ""}</p>`)}
 ${section("contact", `<p>${t.contact}</p>
   ${html(el(BusinessCard, { email: person.email, stickers: ["study", "kana", "stall"] }))}
-  <p class="contact-links">${person.links.map((l) => `<a href="${l.href}"${external(l.href)}>${l.label}</a>`).join("")}</p>`, "sec contact")}
+  <p class="contact-links">${html(el(Social, { named: true }))}</p>`, "sec contact")}
 </main>
 ${html(el(SiteFooter, { lang, page: "portfolio" }))}
 </body>`;

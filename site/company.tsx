@@ -8,6 +8,7 @@ import { copy, ROUTES, SHELL, type Lang } from "../src/i18n";
 import { breakable, latin } from "../src/look";
 import { PRODUCTS } from "../src/products";
 import type { StickerId } from "../src/sticker-list";
+import { Social } from "../src/social";
 import { BusinessCard, Mark, Sticker } from "../src/stickers";
 import type { Card } from "./og";
 import { layout } from "./pages";
@@ -274,7 +275,8 @@ const OUT = { target: "_blank", rel: "noopener noreferrer" };
 const runs = (links: readonly { label: string; href: string }[]) =>
   links.filter((l) => l.href.startsWith("http") && !l.href.includes("github.com")).map((l) => ({ href: l.href, label: l.href.startsWith("https://apps.apple.com/") ? "App Store" : "Web" }));
 
-/** For someone in a hurry, say with a business card in hand: every way out of here, one tap each. */
+/** For someone in a hurry, say with a business card in hand: every way out of here, one tap each.
+    An app's first link takes the whole row (company.css); a second one lies on top of it. */
 function quickPage(lang: Lang) {
   const t = TEXT[lang];
   const shell = SHELL[lang];
@@ -309,13 +311,7 @@ function quickPage(lang: Lang) {
       </section>
       <section aria-labelledby="h-me">
         <h2 id="h-me">{t.links.me}</h2>
-        <p className="p-links">
-          {person.links.map((l) => (
-            <a key={l.href} className="pill main" href={l.href} {...OUT}>
-              {l.label}
-            </a>
-          ))}
-        </p>
+        <Social named />
       </section>
       <section aria-labelledby="h-site">
         <h2 id="h-site">{t.links.site}</h2>

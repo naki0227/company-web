@@ -5,6 +5,7 @@
 // switch are worked by public/site/shell.js, so they behave the same everywhere.
 import type { CSSProperties, ReactNode } from "react";
 import { ROUTES, SHELL, type Lang } from "./i18n";
+import { Social } from "./social";
 import { Mark } from "./stickers";
 
 export type Page = keyof typeof ROUTES | "blog" | "";
@@ -16,6 +17,7 @@ const menu = (lang: Lang) => [
   { key: "blog", href: "/blog" },
   { key: "portfolio", href: ROUTES.portfolio[lang] },
   { key: "about", href: ROUTES.about[lang] },
+  { key: "quick", href: ROUTES.quick[lang] },
 ] as const;
 
 /** Pages of both languages that lie below one in the menu. */
@@ -46,6 +48,7 @@ export function SiteHeader(where: Where) {
             {t[key]}
           </a>
         ))}
+        <Social at={menu(lang).length} />
       </nav>
       <div className="hd-end">
         {pair && (
@@ -82,7 +85,6 @@ export function SiteFooter({ lang, page, children }: { lang: Lang; page: Page; c
           </a>
         ))}
         <a href={ROUTES.contact[lang]}>{t.contact}</a>
-        <a href={ROUTES.quick[lang]}>{t.quick}</a>
         {page === "blog" && <a href="/blog/feed.xml">RSS</a>}
         <a href="/privacy">{t.privacy}</a>
         {/* Shown by public/site/analytics.js, where there is something to set. */}

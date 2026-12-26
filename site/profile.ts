@@ -1,3 +1,4 @@
+import { SOCIAL } from "../src/social";
 // Facts shown on /portfolio. Keep this to things that are public and true;
 // the source of most of it is naki0227/portfolio (content/*.ts).
 
@@ -12,10 +13,7 @@ export const person = {
   /** Under the name: what kind of engineer, at a glance. */
   field: "バックエンドを軸に、Web・iOS・AI",
   email: "contact@enludus.com",
-  links: [
-    { label: "GitHub", href: "https://github.com/naki0227" },
-    { label: "Zenn", href: "https://zenn.dev/ibukinagase" },
-  ],
+  links: SOCIAL,
 };
 
 export type Work = {

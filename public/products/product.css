@@ -53,6 +53,7 @@ main>.legal{margin-inline:0!important}
 .releases ol{margin:0;padding:0;list-style:none}
 .releases ol>li+li{margin-top:6px}
 .releases :is(.fold>summary,.rel){flex-wrap:wrap;gap:0 12px;margin:0}
+.releases .fold>summary{display:flex}
 .releases .rel{display:flex;align-items:center;min-height:44px;padding-left:24px;font-weight:700}
 .releases b{min-width:2.6em;font-family:var(--lat)}
 .releases time{color:var(--sub);font:700 14px/1.6 var(--lat)}
