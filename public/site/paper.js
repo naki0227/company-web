@@ -1,17 +1,14 @@
 /* Pages are paper.
    - A link that is drawn as a book (`a.bk`) opens where it lies: its cover swings, its pages riffle,
      and the view moves into the page. Coming back, the view pulls out and the book shuts in its place.
-   - Any other link turns one page: forward, or back when the reader goes up or presses the back button.
+   - Any other link turns one page: forward, or back when the reader goes up, to the page before, or presses the back button.
    The motion is CSS, at the end of ink.css; this file picks it and measures the book. Loaded
    without defer: pagereveal fires before the first paint. */
 (function () {
   "use strict";
-  var root = document.documentElement, pressed = null;
+  var root = document.documentElement, pressed = null, prev = false;
   function path(url) { return new URL(url, location.href).pathname.replace(/\/$/, ""); }
-  function depth(url) {
-    var p = path(url);
-    return p === "" || p === "/en" ? 0 : /^\/(blog|products)\/./.test(p) ? 2 : 1;
-  }
+  function depth(url) { return path(url).replace(/^\/en(?=\/|$)/, "").split("/").length - 1; }
   function seen(r) { return r.bottom > 40 && r.top < innerHeight - 40 && r.right > 0 && r.left < innerWidth; }
   /* The book that leads to a page: the one just pressed, or the first one on screen. */
   function bookTo(url) {
@@ -32,7 +29,7 @@
     for (var n in v) root.style.setProperty("--" + n, v[n]);
   }
 
-  addEventListener("click", function (e) { pressed = e.target.closest ? e.target.closest("a.bk") : null; }, true);
+  addEventListener("click", function (e) { pressed = e.target.closest ? e.target.closest("a.bk") : null; prev = !!(e.target.closest && e.target.closest("a.is-prev")); }, true);
   /* No view transitions between pages here: the book opens on this side, then the page loads. */
   if (!("onpagereveal" in window) && !matchMedia("(prefers-reduced-motion: reduce)").matches) {
     addEventListener("click", function (e) {
@@ -53,6 +50,7 @@
     var book = to && bookTo(to), r = book && book.getBoundingClientRect();
     try {
       sessionStorage.removeItem("book");
+      if (prev) sessionStorage.setItem("prev", "1");
       if (r && seen(r)) {
         name(book, "cover");
         sessionStorage.setItem("book", JSON.stringify({ to: path(to), left: r.left, top: r.top, width: r.width, height: r.height, theme: book.className }));
@@ -67,6 +65,7 @@
     if (!vt) return;
     var a = window.navigation && navigation.activation, from = a && a.from && a.from.url, opened = null, book = null;
     var back = !!from && (a.navigationType === "traverse" ? a.entry.index < a.from.index : depth(location.href) < depth(from));
+    try { if (sessionStorage.getItem("prev")) back = true; sessionStorage.removeItem("prev"); } catch { /* as above */ }
     try { opened = JSON.parse(sessionStorage.getItem("book")); sessionStorage.removeItem("book"); } catch { /* as above */ }
     if (opened && opened.to !== path(location.href)) opened = null;
     if (!opened && back) {

@@ -74,14 +74,16 @@ export function ProductRow({ id, name, headline, alt, links, lang, at, meta, chi
   );
 }
 
-/** Newest posts. They are in Japanese on every page. */
-export function PostList({ posts, lang }: { posts: { slug: string; title: string; date: string; description?: string }[]; lang: Lang }) {
+type Entry = { slug: string; title: string; date: string; /** Instead of the date, when it needs more than that. */ label?: string; description?: string };
+
+/** Posts, or the updates of one; `slug` is the path below /blog/. They are in Japanese on every page. */
+export function PostList({ posts, lang, tight }: { posts: Entry[]; lang: Lang; /** A long list, one line or two each. */ tight?: boolean }) {
   return (
-    <ul className="news" lang={lang === "en" ? "ja" : undefined}>
+    <ul className={tight ? "news is-tight" : "news"} lang={lang === "en" ? "ja" : undefined}>
       {posts.map((p) => (
         <li key={p.slug}>
           <a href={`/blog/${p.slug}`}>
-            <time dateTime={p.date}>{p.date.replace(/-/g, ".")}</time>
+            <time dateTime={p.date}>{p.label ?? p.date.replace(/-/g, ".")}</time>
             <strong>{p.title}</strong>
             {p.description && <span>{p.description}</span>}
           </a>

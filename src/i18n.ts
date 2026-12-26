@@ -8,6 +8,8 @@ export const ROUTES = {
   home: { ja: "/", en: "/en" },
   products: { ja: "/products", en: "/en/products" },
   portfolio: { ja: "/portfolio", en: "/en/portfolio" },
+  works: { ja: "/portfolio/works", en: "/en/portfolio/works" },
+  experience: { ja: "/portfolio/experience", en: "/en/portfolio/experience" },
   about: { ja: "/about", en: "/en/about" },
   contact: { ja: "/contact", en: "/en/contact" },
 } as const satisfies Record<string, Record<Lang, string>>;
@@ -64,7 +66,7 @@ export type Product = {
 const en = {
   hero: {
     title: "Things to get excited about.",
-    lead: "That is what Enludus makes. Sometimes it is an app that takes the strain out of something tiring, or makes it more fun to do. Sometimes it is simply a game.",
+    lead: "Enludus is one person making apps and games. Some take the strain out of something tiring, or make it more fun to do. Some are simply there to play.",
   },
   products: {
     label: "Products",
@@ -179,7 +181,7 @@ export type Copy = typeof en;
 const ja: Copy = {
   hero: {
     title: "ワクワクを\nつくる。",
-    lead: "しんどいことが楽になったり、もっと楽しくなったり、ただ夢中で遊べたり。形はアプリでもゲームでも、つくりたいのはワクワクです。",
+    lead: "しんどいことが楽になったり、もっと楽しくなったり、ただ夢中で遊べたり。そんなアプリやゲームを、個人でつくっています。",
   },
   products: {
     label: "製品",

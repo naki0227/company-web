@@ -2,7 +2,6 @@
 .head { max-width: 1320px; }
 .head p { max-width: 34em; }
 @media (min-width: 901px) { .head { padding-right: clamp(250px, 31vw, 440px); } } /* the sticker's side stays free */
-.sec { padding-block: clamp(56px, 7vw, 104px); }
 
 /* Products: what is on the page, as stickers. */
 .pick { display: grid; gap: 10px; margin-top: 40px; }
@@ -46,6 +45,7 @@
 
 @media (max-width: 900px) {
   .head { padding-top: 104px; } /* the sticker lies above the words */
+  .head .crumb { margin-top: 10px; }
   .head h1 { font-size: clamp(32px, 10.2vw, 72px); }
   .head-st { --s: 88; --r: -7; top: 14px; right: auto; left: calc(var(--gutter) - 6px); }
   .pick { gap: 22px; margin-top: 30px; }

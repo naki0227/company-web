@@ -18,8 +18,11 @@ const menu = (lang: Lang) => [
   { key: "about", href: ROUTES.about[lang] },
 ] as const;
 
+/** Pages of both languages that lie below one in the menu. */
+const PARENT: Partial<Record<Page, Page>> = { works: "portfolio", experience: "portfolio" };
+
 /** "page" on the page itself, "true" on the section it belongs to. */
-const current = (key: Page, { page, inside }: Where) => (key !== page ? undefined : inside ? "true" : "page");
+const current = (key: Page, { page, inside }: Where) => (key !== (PARENT[page] ?? page) ? undefined : inside || PARENT[page] ? "true" : "page");
 
 function Brand({ lang, page }: { lang: Lang; page: Page }) {
   return (

@@ -118,12 +118,12 @@ export function Fan({ children }: { children: ReactNode }) {
 }
 
 /** A book with three of the product's screens fanned out beside it; they come out of it when it is first seen (stickers.js). */
-export function Shelf({ fan, alt, flip, ...book }: Book & { fan: string; alt: string; flip?: boolean }) {
+export function Shelf({ fan, alt, flip, ...book }: Book & { /** A product's three screens, or three screens by name. */ fan: string | readonly [string, string, string]; alt: string; flip?: boolean }) {
   return (
     <div className={`sh${flip ? " is-flip" : ""}`}>
       <Fan>
         {[-1, 0, 1].map((at) => (
-          <FanScreen key={at} base={`${fan}-${at + 2}`} at={at} alt={at ? "" : alt} />
+          <FanScreen key={at} base={typeof fan === "string" ? `${fan}-${at + 2}` : fan[at + 1]} at={at} alt={at ? "" : alt} />
         ))}
       </Fan>
       <BookLink {...book} land />

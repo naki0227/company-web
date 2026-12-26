@@ -7,21 +7,23 @@ import { companyCards, companyPages } from "./company";
 import { fillPages, withShell } from "./shell";
 import { renderCards, type Card } from "./og";
 import { loadPosts, type Post } from "./posts";
-import { portfolioPage } from "./portfolio";
-import { blogIndexPage, feed, fontLinks, notFoundPage, postPage, sitemap } from "./pages";
+import { portfolioCards, portfolioPages } from "./portfolio";
+import { blogIndexPage, feed, fontLinks, logPages, notFoundPage, postPage, sitemap } from "./pages";
 
 /** Every generated text file, keyed by its output path. */
 function pages(posts: Post[]) {
   const files = new Map<string, string>([
-    ["portfolio.html", portfolioPage(posts)],
-    ["en/portfolio.html", portfolioPage(posts, "en")],
+    ...portfolioPages(posts),
     ...companyPages(),
     ["blog.html", blogIndexPage(posts)],
     ["404.html", notFoundPage(posts)],
     ["blog/feed.xml", feed(posts.filter((p) => !p.draft))],
     ["sitemap.xml", sitemap(posts.filter((p) => !p.draft))],
   ]);
-  for (const post of posts) files.set(`blog/${post.slug}.html`, postPage(post, posts));
+  for (const post of posts) {
+    files.set(`blog/${post.slug}.html`, postPage(post, posts));
+    for (const [file, page] of logPages(post)) files.set(file, page);
+  }
   return files;
 }
 
@@ -31,8 +33,8 @@ function cards(posts: Post[]): Card[] {
   return [
     { file: "og/home.png", kicker: "INDEPENDENT SOFTWARE", title: "Things to get excited about." },
     { file: "og/ja.png", kicker: "個人でつくるソフトウェア", title: "ワクワクをつくる。" },
-    { file: "og/portfolio.png", kicker: "PORTFOLIO", title: "Ibuki Nagase", variant: "name" },
     { file: "og/blog.png", kicker: "BLOG", title: "つくっているもの、学んだこと、考えたことの記録。" },
+    ...portfolioCards(),
     ...companyCards(),
     ...posts.map((p) => ({ file: `og/blog/${p.slug}.png`, kicker: `BLOG — ${dot(p.date)}`, title: p.title })),
   ];

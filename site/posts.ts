@@ -16,7 +16,44 @@ export type Post = {
   html: string;
   toc: { id: string; text: string }[];
   minutes: number;
+  /** What to call the post where the title is too long: front matter `short`. */
+  short: string;
+  /** Dated updates that have pages of their own, oldest first. Empty while they still fit in the post. */
+  log: Update[];
 };
+
+/** One `## 更新（YYYY-MM-DD）` section. `summary` is its first sentence. */
+export type Update = { path: string; date: string; label: string; summary: string; html: string; minutes: number };
+
+/** From this many updates on, they leave the post: it says what is so now, they say what changed when. */
+const LOG_FROM = 5;
+const UPDATE = /^## 更新（(\d{4}-\d{2}-\d{2})(.*)）\s*$/;
+
+/** Takes the dated updates out of a post. The Markdown stays one file; only the pages are separate. */
+function takeUpdates(body: string) {
+  const parts: { update?: RegExpExecArray; lines: string[] }[] = [{ lines: [] }];
+  let fenced = false;
+  for (const line of body.split(/\r?\n/)) {
+    if (/^\s*(```|~~~)/.test(line)) fenced = !fenced;
+    if (fenced || !line.startsWith("## ")) parts.at(-1)!.lines.push(line);
+    else {
+      const update = UPDATE.exec(line) ?? undefined;
+      parts.push({ update, lines: update ? [] : [line] });
+    }
+  }
+  const updates = parts.filter((p) => p.update);
+  if (updates.length < LOG_FROM) return { body, updates: [] };
+  return {
+    body: parts.filter((p) => !p.update).map((p) => p.lines.join("\n")).join("\n"),
+    updates: updates.map((p) => ({ date: p.update![1], note: p.update![2].replace(/^[、\s]+/, ""), markdown: p.lines.join("\n") })),
+  };
+}
+
+/** The first sentence of an update, without the picture it may start with. */
+function firstSentence(html: string) {
+  const text = html.replace(/<figure[\s\S]*?<\/figure>/g, "").match(/<(p|li)>([\s\S]*?)<\/\1>/)?.[2] ?? "";
+  return plain(text).trim().replace(/。[\s\S]*$/, "");
+}
 
 const SLUG = /^[a-z0-9][a-z0-9-]*$/;
 
@@ -49,6 +86,9 @@ function attr(value: string) {
 function plain(html: string) {
   return html.replace(/<[^>]+>/g, "").replace(/&[a-z#0-9]+;/gi, " ");
 }
+
+/** Japanese reads at roughly 500 characters a minute. */
+const minutes = (html: string) => Math.max(1, Math.round(plain(html).replace(/\s+/g, "").length / 500));
 
 // Code is coloured once at build time, so posts ship no highlighting JavaScript.
 const LANGS = [
@@ -171,7 +211,15 @@ export async function loadPosts(root: string, { includeDrafts }: { includeDrafts
     }
     const draft = data.draft === "true";
     if (draft && !includeDrafts) continue;
-    const { html, toc } = render(body, shiki, root);
+    const { body: main, updates } = takeUpdates(body);
+    const { html, toc } = render(main, shiki, root);
+    const days = new Map<string, number>();
+    const log = updates.map(({ date, note, markdown }): Update => {
+      const nth = (days.get(date) ?? 0) + 1;
+      days.set(date, nth);
+      const { html } = render(markdown, shiki, root);
+      return { path: `/blog/${slug}/log/${date}${nth > 1 ? `-${nth}` : ""}`, date, label: `${date.replace(/-/g, ".")}${note && `（${note}）`}`, summary: firstSentence(html), html, minutes: minutes(html) };
+    });
     const tags = Array.isArray(data.tags) ? data.tags : data.tags ? [String(data.tags)] : [];
     posts.push({
       slug,
@@ -184,8 +232,9 @@ export async function loadPosts(root: string, { includeDrafts }: { includeDrafts
       kind: data.type === "tech" ? "tech" : "story",
       html,
       toc,
-      // Japanese reads at roughly 500 characters a minute.
-      minutes: Math.max(1, Math.round(plain(html).replace(/\s+/g, "").length / 500)),
+      minutes: minutes(html),
+      short: String(data.short ?? title),
+      log,
     });
   }
   return posts.sort((a, b) => (a.date === b.date ? a.slug.localeCompare(b.slug) : b.date.localeCompare(a.date)));

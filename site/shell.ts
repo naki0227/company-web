@@ -42,7 +42,7 @@ function withToc(page: string, lang: Lang) {
 }
 
 /** The trail at the top of a page, once more for search engines. */
-function trail(page: string) {
+export function trail(page: string) {
   const crumb = page.match(/<nav class="crumb"[^>]*>([\s\S]*?)<\/nav>/)?.[1];
   const steps = crumb?.split(" / ").map((step) => ({ name: plain(step), href: step.match(/href="([^"#]+)/)?.[1] }));
   if (!steps || steps.length < 2) return "";

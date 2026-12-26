@@ -1,13 +1,13 @@
 import { createElement as el } from "react";
-import { Toc } from "../src/blocks";
+import { PostList, Toc } from "../src/blocks";
 import { ROUTES, SHELL, type Lang } from "../src/i18n";
 import { SiteFooter, SiteHeader, type Page } from "../src/shell";
 import type { StickerId } from "../src/sticker-list";
-import { Mark, Sticker, StickerDefs } from "../src/stickers";
+import { BookLink, Mark, Sticker, StickerDefs } from "../src/stickers";
 import { lazyCss } from "./fonts";
-import type { Post } from "./posts";
+import type { Post, Update } from "./posts";
 import { person } from "./profile";
-import { html } from "./shell";
+import { html, trail } from "./shell";
 
 export const SITE = "https://enludus.com";
 
@@ -91,7 +91,13 @@ ${lazyCss(`https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@400;700&di
 
 /** One sticker for a page's heading. stickers.js slaps it on. */
 const postSticker = (post: Post): StickerId => (post.kind === "tech" ? "pencil" : "mug");
-const onSheet = (id: StickerId) => html(el(Sticker, { id, className: "sheet-st", land: true }));
+
+type Sheet = { href: string; kind: string; title: string; sticker: StickerId; prev?: boolean };
+/** Links to the pages before and after, as sheets with a lifted corner. */
+export const sheets = (label: string, list: (Sheet | false | undefined)[]) => {
+  const links = list.map((s) => s && `<a class="sheet${s.prev ? " is-prev" : ""}" href="${s.href}"><small>${esc(s.kind)}</small><strong>${esc(s.title)}</strong>${html(el(Sticker, { id: s.sticker, className: "sheet-st", land: true }))}</a>`).filter(Boolean).join("");
+  return links && `<nav class="sheets" aria-label="${label}">${links}</nav>`;
+};
 const sticker = (id: StickerId) => html(el(Sticker, { id, className: "head-st", land: true }));
 
 /** The head every static page shares: title, canonical, hreflang, Open Graph, analytics, JSON-LD. */
@@ -156,7 +162,7 @@ ${main}
 </main>
 ${html(el(SiteFooter, { lang, page }))}
 </body>`;
-  return htmlDocument(head, { theme, ground, fonts: fontLinks(`${head.title} ${body}`), css: ["/site/ink.css", ...css], js: ["/site/shell.js", ...js, "/site/stickers.js"] }, body);
+  return htmlDocument(head, { theme, ground, fonts: fontLinks(`${head.title} ${body}`), css: ["/site/ink.css", ...css], js: ["/site/shell.js", ...js, "/site/stickers.js"] }, body).replace("</head>", () => `${trail(main)}</head>`);
 }
 
 const BLOG: Place = { page: "blog", theme: "t-blog", ground: "#f8f3e9", css: ["/site/site.css"], js: ["/site/site.js"] };
@@ -230,6 +236,96 @@ function related(post: Post, all: Post[]) {
     .map((x) => x.p);
 }
 
+const LOG = "更新の記録";
+const logPath = (post: Post) => `/blog/${post.slug}/log`;
+/** An update as an entry of a PostList. The year is said around it. */
+const entry = ({ path, date, label, summary }: Update) => ({ slug: path.replace("/blog/", ""), title: summary, date, label: label.slice(5) });
+
+/** At the end of a post whose updates have pages of their own: the book they are in, and the newest three. */
+const logBook = (post: Post) => `<section class="log" id="log" aria-labelledby="h-log">
+    <h2 id="h-log">${LOG}</h2>
+    <div class="journal">
+      <div>${html(el(BookLink, { href: logPath(post), theme: "t-paper", sticker: "leaf", title: LOG, label: `${post.log.length}回分を読む`, land: true }))}</div>
+      ${html(el(PostList, { posts: post.log.slice(-3).reverse().map(entry), lang: "ja", tight: true }))}
+    </div>
+  </section>`;
+
+const crumb = (steps: [name: string, href?: string][]) => `<nav class="crumb" aria-label="パンくず">${steps.map(([name, href]) => (href ? `<a href="${href}">${esc(name)}</a>` : esc(name))).join(" / ")}</nav>`;
+
+/** Every update of a post, newest first, by month. */
+function logPage(post: Post) {
+  const months = new Map<string, Update[]>();
+  for (const u of post.log.toReversed()) months.set(u.date.slice(0, 7), [...(months.get(u.date.slice(0, 7)) ?? []), u]);
+  const items = [...months.keys()].map((m) => ({ id: `m${m}`, text: `${m.slice(0, 4)}年${Number(m.slice(5))}月` }));
+  const toc = items.length >= 3 ? html(el(Toc, { items, lang: "ja" })) : "";
+  const main = `
+<article class="post">
+  <header class="post-head">
+    ${crumb([["ブログ", "/blog"], [post.short, `/blog/${post.slug}`], [LOG]])}
+    <h1>${LOG}</h1>
+    <p class="post-lead">「<a href="/blog/${post.slug}">${esc(post.title)}</a>」に足してきたことです。</p>
+  </header>
+  <div class="post-body${toc ? " with-toc" : ""}">
+    ${toc}
+    <div class="months">${[...months.values()].map((list, i) => `<section aria-labelledby="${items[i].id}"><h2 id="${items[i].id}">${items[i].text}</h2>${html(el(PostList, { posts: list.map(entry), lang: "ja", tight: true }))}</section>`).join("")}</div>
+  </div>
+</article>`;
+  return layout(
+    { title: `${post.short}：${LOG} | Enludus ブログ`, description: `「${post.title}」の${LOG}。${post.log.length} 回分を日付ごとに読めます。`, path: logPath(post), image: `/og/blog/${post.slug}.png`, noindex: post.draft },
+    { ...BLOG, inside: true },
+    main,
+  );
+}
+
+function updatePage(post: Post, i: number) {
+  const u = post.log[i];
+  const before = post.log[i - 1];
+  const after = post.log[i + 1];
+  const main = `
+<article class="post">
+  <header class="post-head">
+    ${crumb([["ブログ", "/blog"], [post.short, `/blog/${post.slug}`], [LOG, logPath(post)], [u.label]])}
+    <h1>${esc(u.label)} の更新</h1>
+    <p class="post-meta"><span>${u.minutes}分で読めます</span></p>
+  </header>
+  <div class="post-body">
+    <div class="prose">
+${u.html}
+    </div>
+  </div>
+  ${sheets("前後の更新", [
+    before && { href: before.path, kind: "前の更新", title: before.label, sticker: "leaf", prev: true },
+    after ? { href: after.path, kind: "次の更新", title: after.label, sticker: "leaf" } : { href: logPath(post), kind: "もくじ", title: `${LOG}に戻る`, sticker: "book" },
+  ])}
+</article>`;
+  return layout(
+    {
+      title: `${post.short} の更新 ${u.label} | Enludus ブログ`,
+      description: `${u.summary}。`,
+      path: u.path,
+      image: `/og/blog/${post.slug}.png`,
+      type: "article",
+      noindex: post.draft,
+      jsonLd: {
+        "@context": "https://schema.org",
+        "@type": "BlogPosting",
+        headline: `${post.short} の更新 ${u.label}`,
+        datePublished: u.date,
+        inLanguage: "ja",
+        url: SITE + u.path,
+        isPartOf: { "@type": "BlogPosting", headline: post.title, url: `${SITE}/blog/${post.slug}` },
+        author: { "@type": "Person", name: person.name, url: `${SITE}/portfolio` },
+      },
+    },
+    { ...BLOG, inside: true, stickers: ["leaf", "book"] },
+    main,
+  );
+}
+
+/** The pages of a post's updates: their contents, and one for each. */
+export const logPages = (post: Post): [string, string][] =>
+  post.log.length ? [[`${logPath(post).slice(1)}.html`, logPage(post)], ...post.log.map((u, i): [string, string] => [`${u.path.slice(1)}.html`, updatePage(post, i)])] : [];
+
 export function postPage(post: Post, all: Post[]) {
   const i = all.indexOf(post);
   const newer = all[i - 1];
@@ -237,11 +333,12 @@ export function postPage(post: Post, all: Post[]) {
   const url = `${SITE}/blog/${post.slug}`;
   const share = `https://x.com/intent/post?text=${encodeURIComponent(post.title)}&url=${encodeURIComponent(url)}`;
   const more = related(post, all);
-  const toc = post.toc.length >= 3 ? html(el(Toc, { items: post.toc, lang: "ja" })) : "";
-  const pager = [
-    older && `<a class="sheet is-prev" href="/blog/${older.slug}"><small>前の記事</small><strong>${esc(older.title)}</strong>${onSheet(postSticker(older))}</a>`,
-    newer && `<a class="sheet" href="/blog/${newer.slug}"><small>次の記事</small><strong>${esc(newer.title)}</strong>${onSheet(postSticker(newer))}</a>`,
-  ].filter(Boolean).join("");
+  const parts = post.log.length ? [...post.toc, { id: "log", text: LOG }] : post.toc;
+  const toc = parts.length >= 3 ? html(el(Toc, { items: parts, lang: "ja" })) : "";
+  const pager = sheets("前後の記事", [
+    older && { href: `/blog/${older.slug}`, kind: "前の記事", title: older.title, sticker: postSticker(older), prev: true },
+    newer && { href: `/blog/${newer.slug}`, kind: "次の記事", title: newer.title, sticker: postSticker(newer) },
+  ]);
   const main = `
 <article class="post">
   <header class="post-head">
@@ -258,6 +355,7 @@ export function postPage(post: Post, all: Post[]) {
 ${post.html}
     </div>
   </div>
+  ${post.log.length ? logBook(post) : ""}
   <footer class="post-foot">
     <a class="author" href="/portfolio">
       ${html(el(Mark, { className: "mark" }))}
@@ -268,7 +366,7 @@ ${post.html}
       <button class="pill" type="button" data-copy="${url}" hidden>リンクをコピー</button>
     </div>
   </footer>
-  ${pager ? `<nav class="sheets" aria-label="前後の記事">${pager}</nav>` : ""}
+  ${pager}
   ${more.length ? `<section class="related" aria-labelledby="related-title">
     <h2 id="related-title">関連する記事</h2>
     ${postRows(more)}
@@ -296,7 +394,7 @@ ${post.html}
         keywords: post.tags.join(", "),
       },
     },
-    { ...BLOG, inside: true, stickers: ["pencil", "mug"] },
+    { ...BLOG, inside: true, stickers: ["pencil", "mug", ...(post.log.length ? (["leaf"] as const) : [])] },
     main,
   );
 }
@@ -361,9 +459,10 @@ ${items}
 export function sitemap(posts: Post[]) {
   const urls = [
     ...STATIC_PATHS.map((path) => `  <url><loc>${SITE}${path}</loc></url>`),
-    ...posts.map(
-      (p) => `  <url><loc>${SITE}/blog/${p.slug}</loc><lastmod>${p.updated ?? p.date}</lastmod></url>`,
-    ),
+    ...posts.flatMap((p) => [
+      `  <url><loc>${SITE}/blog/${p.slug}</loc><lastmod>${p.updated ?? p.date}</lastmod></url>`,
+      ...(p.log.length ? [{ path: logPath(p), date: p.log.at(-1)!.date }, ...p.log] : []).map((u) => `  <url><loc>${SITE}${u.path}</loc><lastmod>${u.date}</lastmod></url>`),
+    ]),
   ];
   return `<?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">

@@ -79,6 +79,12 @@ img { max-width: 100%; height: auto; }
 .prose th { border-bottom: 3px solid var(--ink); white-space: nowrap; }
 .prose tr + tr td { border-top: 1px solid var(--pale); }
 
+/* The updates of a post: their book at its end, and the page that lists them */
+.log { margin-top: clamp(56px, 7vw, 96px); }
+.log h2, .months h2 { margin-bottom: 36px; font-size: clamp(24px, 2.8vw, 34px); line-height: 1.5; }
+.months section + section { margin-top: clamp(56px, 6vw, 80px); }
+.months h2 { margin-bottom: 20px; }
+
 .post-foot { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 20px 32px; margin: clamp(56px, 7vw, 96px) 0 44px; }
 .author { display: flex; align-items: center; gap: 18px; color: var(--sub); font-size: 15px; line-height: 1.7; text-decoration: none; }
 .author .mark { flex: none; width: 50px; }
@@ -104,8 +110,10 @@ img { max-width: 100%; height: auto; }
   .js [data-reveal].is-in { transition: opacity 0.2s ease-out, transform 0.6s cubic-bezier(0.34, 1.35, 0.64, 1); }
 }
 @media (max-width: 900px) {
+  .head-st { --s: 92; top: 8px; }
   .post-row { grid-template-columns: minmax(0, 1fr); }
   .post-row time { line-height: 1.6; }
   .post-row > * { grid-column: 1; }
+  .post-row-desc { display: -webkit-box; overflow: hidden; -webkit-box-orient: vertical; -webkit-line-clamp: 2; }
   .prose { font-size: 16px; }
 }

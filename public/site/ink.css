@@ -114,7 +114,7 @@ button { font: inherit; color: inherit; }
 .no-hit { pointer-events: none; }
 
 /* Sections */
-.sec { scroll-margin-top: -64px; max-width: 1320px; margin: 0 auto; padding: clamp(72px, 10vw, 150px) var(--gutter); }
+.sec { scroll-margin-top: -64px; max-width: 1320px; margin: 0 auto; padding: clamp(56px, 7vw, 104px) var(--gutter); }
 .sec > h2 { margin-bottom: clamp(40px, 6vw, 88px); font-size: clamp(34px, 5vw, 68px); font-weight: 700; line-height: 1.25; letter-spacing: 0.01em; }
 .sec > h2.lat { font-weight: 800; letter-spacing: -0.03em; }
 .pill { display: inline-flex; align-items: center; justify-content: center; min-height: 46px; padding: 0 22px; border-radius: 23px; background: var(--soft); font-size: 15px; font-weight: 700; text-decoration: none; }
@@ -197,6 +197,23 @@ button { font: inherit; color: inherit; }
 .news span { grid-column: 2; color: var(--sub); }
 .news-all { display: flex; flex-wrap: wrap; align-items: center; gap: 12px 24px; margin-top: 48px; padding-left: calc(8em + 28px); }
 
+/* The same as a long list: the updates of a post */
+.news.is-tight li + li { margin-top: 14px; }
+.news.is-tight a { grid-template-columns: 4em minmax(0, 1fr); gap: 0 16px; }
+.news.is-tight time { line-height: 1.9; }
+.news.is-tight strong { font-size: 17px; line-height: 1.8; }
+/* A list of posts beside the book they are in */
+.journal { display: grid; grid-template-columns: 220px minmax(0, 1fr); align-items: center; gap: clamp(48px, 9vw, 140px); }
+.journal .bk { --bw0: 200px; }
+.journal div > p { margin-top: 26px; color: var(--sub); font-size: 15px; line-height: 1.7; }
+@media (max-width: 900px) {
+  .journal { grid-template-columns: minmax(0, 1fr); gap: 44px; }
+  .journal .bk { --bw0: 150px; }
+}
+/* Where a page lies */
+.crumb { color: var(--sub); font-size: 15px; }
+.crumb a { display: inline-block; padding: 6px 0; text-underline-offset: 5px; }
+
 /* Contact */
 .contact { text-align: center; }
 .contact > h2 { margin-bottom: 14px; }
@@ -245,8 +262,9 @@ button { font: inherit; color: inherit; }
   .hd-nav { display: none; order: 3; flex-direction: column; width: 100%; margin: 0; padding: 4px 0 14px; font-size: 22px; }
   .hd-nav a { min-height: 52px; padding: 0; }
   .hd.is-open .hd-nav { display: flex; }
-  .news a { grid-template-columns: minmax(0, 1fr); gap: 2px; }
+  .news:not(.is-tight) a { grid-template-columns: minmax(0, 1fr); gap: 2px; }
   .news span { grid-column: 1; }
+  .news.is-tight strong { font-size: 16px; line-height: 1.7; }
   .news-all { padding-left: 0; }
   .card-st { --u: 0.52px; }
   .contact { text-align: left; }

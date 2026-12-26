@@ -5,7 +5,8 @@ export const personEn = {
   name: "Ibuki Nagase",
   role: "Software engineer",
   school: ["Osaka Electro-Communication University", "Dept. of Digital Games, graduating March 2028"],
-  lead: "I make things to get excited about. An app that eases something tiring, a tool that makes it more fun, a game: they all start there. Backend is my home ground; I also work across web, iOS and AI.",
+  lead: "I make things to get excited about. An app that eases something tiring, a tool that makes it more fun, a game: they all start there.",
+  field: "Backend first, plus web, iOS and AI",
 };
 
 export const worksEn: Work[] = [
