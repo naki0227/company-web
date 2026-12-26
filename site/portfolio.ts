@@ -289,7 +289,7 @@ export const portfolioPages = (posts: Post[]) =>
 /** What a page's share card shows. */
 const CARD: Record<Key, Partial<Card>> = { works: { fan: FRONT }, experience: { sticker: STICKER.experience } };
 export const portfolioCards = (): Card[] => [
-  { file: "og/portfolio.png", kicker: "PORTFOLIO", title: "Ibuki Nagase", variant: "name" },
+  { file: "og/portfolio.png", kicker: person.name, title: "Ibuki Nagase", variant: "name", fan: FRONT },
   ...KEYS.flatMap((key) => [
     { file: `og/${key}.png`, kicker: "長瀬 唯楓のポートフォリオ", title: COPY.ja[key].title, ...CARD[key] },
     { file: `og/${key}-en.png`, kicker: "Portfolio of Ibuki Nagase", title: COPY.en[key].title, ...CARD[key] },
