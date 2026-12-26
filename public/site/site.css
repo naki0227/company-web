@@ -7,10 +7,8 @@ img { max-width: 100%; height: auto; }
 /* List of posts */
 .list { max-width: 1240px; margin: 0 auto; padding: 0 var(--gutter) clamp(80px, 10vw, 150px); }
 .posts { margin: 0; padding: 0; list-style: none; }
-.posts > li { position: relative; }
 .posts > li[hidden] { display: none; }
 .posts > li + li { margin-top: clamp(34px, 3.6vw, 50px); }
-.posts > li::before { content: ""; position: absolute; top: 9px; left: -30px; width: 15px; height: 17px; background: var(--hot); clip-path: polygon(0 0, 100% 50%, 0 100%); opacity: 0; }
 .post-row { display: grid; grid-template-columns: 8em minmax(0, 1fr); gap: 4px 28px; text-decoration: none; }
 .post-row > * { grid-column: 2; }
 .post-row time { grid-column: 1; font: 700 16px/2.1 var(--lat); overflow-wrap: anywhere; }
@@ -97,12 +95,8 @@ img { max-width: 100%; height: auto; }
 
 @media (hover: hover) and (pointer: fine) {
   .filter button:hover, .share button:hover { color: var(--bg); background: var(--ink); }
-  .posts > li:hover::before { opacity: 1; transform: none; }
-  .posts > li:hover .post-row { transform: translateX(12px); }
 }
 @media (prefers-reduced-motion: no-preference) {
-  .posts > li:not(:hover)::before { transform: translateX(-14px); }
-  .posts > li::before, .post-row { transition: transform 0.25s var(--out), opacity 0.15s ease-out; }
   .filter button { transition: background-color 0.15s ease-out, color 0.15s ease-out; }
   /* Rows unfold from their top edge, like a folded sheet falling open. */
   .js [data-reveal] { transform-origin: 50% 0; }

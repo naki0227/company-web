@@ -50,7 +50,7 @@ html:not(.js) .note { display: none; }
 
 /* The short version of a page: names, each with a few words */
 .digest li + li { margin-top: 4px; }
-.digest a { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0 20px; padding: 8px 0; text-decoration: none; }
+.digest a { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0 20px; padding: 8px 34px 8px 0; text-decoration: none; }
 .digest strong { font-size: 18px; }
 .digest span { color: var(--sub); font-size: 15px; }
 .p-text .digest { margin-top: 18px; }

@@ -194,9 +194,15 @@ button { font: inherit; color: inherit; }
   .facts div { grid-template-columns: minmax(0, 1fr); gap: 0; }
 }
 
-/* A short list of posts: the logo's triangle points at the row under the pointer. */
-.news li { position: relative; }
-.news li::before { content: ""; position: absolute; top: 9px; left: -30px; width: 15px; height: 17px; background: var(--hot); clip-path: polygon(0 0, 100% 50%, 0 100%); opacity: 0; }
+/* A row that can be pressed says so without being pointed at: the logo's triangle at its end, on its
+   side when it leads down this page. What opens in place has its own (.fold). */
+:is(.news a, .post-row, .digest a, .pick a) { position: relative; padding-right: 34px; -webkit-tap-highlight-color: transparent; }
+:is(.news a, .post-row, .digest a, .pick a)::after { content: ""; position: absolute; top: 50%; right: 4px; width: 12px; height: 14px; margin-top: -7px; background: color-mix(in srgb, var(--ink) 52%, var(--bg)); clip-path: polygon(0 0, 100% 50%, 0 100%); }
+.pick a::after { rotate: 90deg; }
+:is(.news a, .post-row, .digest a, .pick a):active { background: var(--soft); box-shadow: 0 0 0 10px var(--soft); border-radius: 4px; }
+:is(.news a, .post-row, .digest a, .pick a):is(:active, :focus-visible)::after { background: var(--hot); }
+
+/* A short list of posts */
 .news li + li { margin-top: clamp(32px, 4vw, 52px); }
 .news a { display: grid; grid-template-columns: 8em minmax(0, 1fr); gap: 6px 28px; text-decoration: none; }
 .news time { font: 700 16px/2.1 var(--lat); }
@@ -206,8 +212,7 @@ button { font: inherit; color: inherit; }
 
 /* The same as a long list: the updates of a post */
 .news.is-tight li + li { margin-top: 0; }
-.news.is-tight li::before { top: 16px; }
-.news.is-tight a { grid-template-columns: 4em minmax(0, 1fr); gap: 0 16px; padding: 7px 0; } /* 44px to press, no gaps between */
+.news.is-tight a { grid-template-columns: 4em minmax(0, 1fr); gap: 0 16px; padding: 7px 34px 7px 0; } /* 44px to press, no gaps between */
 .news.is-tight time { line-height: 1.9; }
 .news.is-tight strong { font-size: 17px; line-height: 1.8; }
 /* A list of posts beside the book they are in */
@@ -237,13 +242,12 @@ button { font: inherit; color: inherit; }
   .hd-nav a:hover, .ft :is(a, button):hover, .index a:hover { text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: 6px; }
   .pill:hover { color: var(--bg); background: var(--ink); }
   .pill.main:hover { text-decoration: underline; text-underline-offset: 4px; }
-  .news li:hover::before { opacity: 1; transform: none; }
-  .news li:hover a { transform: translateX(12px); }
+  :is(.news a, .post-row, .digest a, .pick a):hover::after { background: var(--hot); translate: 5px 0; }
+  .pick a:hover::after { translate: 0 4px; }
 }
 @media (prefers-reduced-motion: no-preference) {
   html { scroll-behavior: smooth; }
-  .news li:not(:hover)::before { transform: translateX(-14px); }
-  .news li::before, .news li a { transition: transform 0.25s var(--out), opacity 0.15s ease-out; }
+  :is(.news a, .post-row, .digest a, .pick a)::after { transition: translate 0.25s var(--out), background-color 0.15s ease-out; }
   .pill { transition: background-color 0.15s ease-out, color 0.15s ease-out; }
   .toc li a::before { transition: transform 0.25s var(--out), opacity 0.15s ease-out; }
   .toc li a:not([aria-current])::before { transform: translateX(-10px); }

@@ -56,7 +56,12 @@
 .quick-apps .pill + .pill { position: relative; }
 .quick-apps .pill:first-child:focus-visible { outline: none; }
 .quick-apps .pill:first-child:focus-visible::after { outline: 3px solid var(--ink); border-radius: 14px; }
-@media (hover: hover) { .quick-apps li:hover { background: var(--soft); } .quick-apps li:hover .pill { background: var(--bg); } .quick-apps li:hover .pill:hover { background: var(--ink); } }
+/* The whole row is a button, and looks like one before it is touched. */
+.quick-apps li { background: color-mix(in srgb, var(--soft) 62%, var(--bg)); }
+.quick-apps li + li { margin-top: 8px; }
+.quick-apps .pill { background: var(--bg); }
+.quick-apps li:has(.pill:first-child:active) { background: var(--pale); }
+@media (hover: hover) { .quick-apps li:hover { background: var(--pale); } .quick-apps .pill:hover { background: var(--ink); } }
 
 @media (max-width: 900px) {
   .quick { grid-template: none / minmax(0, 1fr); gap: 44px; }
@@ -71,7 +76,8 @@
   .head-st { --s: 88; --r: -7; top: 14px; right: auto; left: calc(var(--gutter) - 6px); }
   .pick { gap: 22px; margin-top: 30px; }
   .pick ul { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 4px 14px; }
-  .pick a { min-height: 54px; gap: 10px; font-size: 14px; line-height: 1.4; }
+  .pick a { min-height: 54px; padding-right: 16px; gap: 8px; font-size: 14px; line-height: 1.4; }
+  .pick a::after { right: 0; width: 10px; height: 12px; margin-top: -6px; }
   .pick .st { --s: 40; }
   .small, .mails { grid-template-columns: minmax(0, 1fr); gap: 52px; }
   .small li { grid-template-columns: 84px minmax(0, 1fr); gap: 20px; }
