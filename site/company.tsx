@@ -1,6 +1,6 @@
 /** @jsxRuntime automatic */
 /** @jsxImportSource react */
-// /products, /about and /contact, in both languages. Names, headlines and links of the products are
+// /products, /about, /contact and /quick, in both languages. Names, headlines and links of the products are
 // the top's (src/i18n.ts); what only these pages say is here. Layout: public/site/company.css.
 import type { ReactNode } from "react";
 import { Facts, Heading, PageIndex, ProductRow, ToToc } from "../src/blocks";
@@ -14,7 +14,7 @@ import { layout } from "./pages";
 import { person } from "./profile";
 import { html } from "./shell";
 
-type Key = "products" | "about" | "contact";
+type Key = "products" | "about" | "contact" | "quick";
 type Small = { id: string; sticker: StickerId; kind: "use" | "play"; name: string; headline: string; meta: string; links: { label: string; href: string }[] };
 
 const STORE = "https://apps.apple.com/jp/app";
@@ -36,6 +36,12 @@ const TEXT = {
       lead: "どんなことも、メールで受け付けています。",
       description: "Enludus へのお問い合わせ。製品の質問や不具合、お仕事の相談、インターンや採用の話はメールでどうぞ。",
     },
+    quick: {
+      title: "リンクまとめ",
+      lead: "長瀬 唯楓がつくっているものと、書いているところ。",
+      description: "Enludus（長瀬唯楓）のリンク集。アプリとゲームの App Store と Web、GitHub、Zenn、ポートフォリオ、ブログ、お問い合わせへすぐに飛べます。",
+    },
+    links: { apps: "アプリとゲーム", me: "コードと記事", site: "このサイト" },
     kinds: { use: "つかう", play: "あそぶ" },
     small: [
       { id: "encura", sticker: "museum", kind: "use", name: "EnCura", headline: "美術館に行く前も、行ったあとも楽しめるアートガイド。", meta: "iPhone・iPad（iOS 15 以降）。無料。", links: [{ label: "App Store", href: `${STORE}/id6756042890` }, { label: "プライバシーポリシー", href: "/products/encura-privacy" }] },
@@ -67,6 +73,12 @@ const TEXT = {
       lead: "Whatever it is about, email is the way.",
       description: "Contact Enludus by email: product questions and bug reports, work, internships and hiring.",
     },
+    quick: {
+      title: "All links",
+      lead: "What Ibuki Nagase makes, and where to find the rest.",
+      description: "Every Enludus link in one place: apps and games on the App Store and the web, GitHub, Zenn, the portfolio, the blog and contact.",
+    },
+    links: { apps: "Apps and games", me: "Code and articles", site: "On this site" },
     kinds: { use: "Tools", play: "Games" },
     small: [
       { id: "encura", sticker: "museum", kind: "use", name: "EnCura", headline: "An art guide for before and after the museum.", meta: "iOS 15+, iPhone and iPad. Free. In Japanese.", links: [{ label: "App Store", href: `${STORE}/id6756042890` }, { label: "Privacy", href: "/products/encura-privacy" }] },
@@ -85,7 +97,7 @@ const TEXT = {
 } as const;
 
 /** `one` in the heading of the page, `use` in the text. */
-const STICKER: Record<Key, StickerId> = { products: "stall", about: "book", contact: "mug" };
+const STICKER: Record<Key, StickerId> = { products: "stall", about: "book", contact: "mug", quick: "handoff" };
 
 function page(key: Key, lang: Lang, main: ReactNode, more: { index?: ReactNode; stickers?: StickerId[]; motion?: boolean } = {}) {
   const { title, lead, description } = TEXT[lang][key];
@@ -257,7 +269,70 @@ function contactPage(lang: Lang) {
   );
 }
 
-const PAGES = { products: productsPage, about: aboutPage, contact: contactPage };
+const OUT = { target: "_blank", rel: "noopener noreferrer" };
+/** Where a product runs, not its source or its policy. */
+const runs = (links: readonly { label: string; href: string }[]) =>
+  links.filter((l) => l.href.startsWith("http") && !l.href.includes("github.com")).map((l) => ({ href: l.href, label: l.href.startsWith("https://apps.apple.com/") ? "App Store" : "Web" }));
+
+/** For someone in a hurry, say with a business card in hand: every way out of here, one tap each. */
+function quickPage(lang: Lang) {
+  const t = TEXT[lang];
+  const shell = SHELL[lang];
+  const apps = [...copy[lang].products.items.map((p) => ({ id: p.id as string, sticker: PRODUCTS[p.id].sticker as StickerId, name: p.name, links: p.links })), ...t.small];
+  const site = [
+    [ROUTES.portfolio[lang], shell.portfolio],
+    [ROUTES.products[lang], shell.products],
+    ["/blog", shell.blog],
+    [ROUTES.contact[lang], shell.contact],
+  ];
+  return page(
+    "quick",
+    lang,
+    <div className="quick">
+      <section aria-labelledby="h-apps">
+        <h2 id="h-apps">{t.links.apps}</h2>
+        <ul className="quick-apps">
+          {apps.map((p) => (
+            <li key={p.id}>
+              <Sticker id={p.sticker} />
+              <strong>{breakable(p.name)}</strong>
+              <span>
+                {runs(p.links).map((l) => (
+                  <a key={l.href} className="pill" href={l.href} {...OUT} aria-label={`${p.name}: ${l.label}`}>
+                    {l.label}
+                  </a>
+                ))}
+              </span>
+            </li>
+          ))}
+        </ul>
+      </section>
+      <section aria-labelledby="h-me">
+        <h2 id="h-me">{t.links.me}</h2>
+        <p className="p-links">
+          {person.links.map((l) => (
+            <a key={l.href} className="pill main" href={l.href} {...OUT}>
+              {l.label}
+            </a>
+          ))}
+        </p>
+      </section>
+      <section aria-labelledby="h-site">
+        <h2 id="h-site">{t.links.site}</h2>
+        <p className="p-links">
+          {site.map(([href, label]) => (
+            <a key={href} className="pill" href={href}>
+              {label}
+            </a>
+          ))}
+        </p>
+      </section>
+    </div>,
+    { stickers: apps.map((p) => p.sticker) },
+  );
+}
+
+const PAGES = { products: productsPage, about: aboutPage, contact: contactPage, quick: quickPage };
 const KEYS = Object.keys(PAGES) as Key[];
 
 /** Output path and HTML of each page. */

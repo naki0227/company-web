@@ -1,4 +1,4 @@
-/* /products, /about and /contact: layout. The heading, product rows, contents, books and the card are in ink.css. */
+/* /products, /about, /contact and /quick: layout. The heading, product rows, contents, books and the card are in ink.css. */
 .head { max-width: 1320px; }
 .head p { max-width: 34em; }
 @media (min-width: 901px) { .head { padding-right: clamp(250px, 31vw, 440px); } } /* the sticker's side stays free */
@@ -43,7 +43,23 @@
 .reach-note { text-align: center; font-size: 15px; }
 .reach-note a { display: inline-block; padding: 8px 0; text-underline-offset: 5px; }
 
+/* Links: every way out, one tap each. */
+.quick { display: grid; grid-template: auto 1fr / minmax(0, 1.5fr) minmax(0, 1fr); gap: 56px clamp(40px, 8vw, 120px); max-width: 1320px; margin: 0 auto; padding: 0 var(--gutter) clamp(72px, 9vw, 130px); }
+.quick section:first-child { grid-row: span 2; }
+.quick h2 { margin-bottom: 18px; font-size: clamp(20px, 1.9vw, 26px); }
+.quick .p-links { margin-top: 0; }
+.quick-apps li { display: grid; grid-template-columns: 52px minmax(0, 1fr) auto; align-items: center; gap: 16px; min-height: 64px; }
+.quick-apps .st { --s: 48; position: relative; }
+.quick-apps strong { font-size: 17px; line-height: 1.4; }
+.quick-apps li > span:last-child { display: flex; gap: 8px; }
+
 @media (max-width: 900px) {
+  .quick { grid-template: none / minmax(0, 1fr); gap: 44px; }
+  .quick section:first-child { grid-row: auto; }
+  .quick-apps li { grid-template-columns: 40px minmax(0, 1fr) auto; gap: 12px; min-height: 58px; }
+  .quick-apps .st { --s: 40; }
+  .quick-apps strong { font-size: 15px; }
+  .quick-apps .pill { padding: 0 14px; font-size: 14px; }
   .head { padding-top: 104px; } /* the sticker lies above the words */
   .head .crumb { margin-top: 10px; }
   .head h1 { font-size: clamp(32px, 10.2vw, 72px); }

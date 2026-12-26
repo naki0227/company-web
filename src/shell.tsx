@@ -82,6 +82,7 @@ export function SiteFooter({ lang, page, children }: { lang: Lang; page: Page; c
           </a>
         ))}
         <a href={ROUTES.contact[lang]}>{t.contact}</a>
+        <a href={ROUTES.quick[lang]}>{t.quick}</a>
         {page === "blog" && <a href="/blog/feed.xml">RSS</a>}
         <a href="/privacy">{t.privacy}</a>
         {/* Shown by public/site/analytics.js, where there is something to set. */}

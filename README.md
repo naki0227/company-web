@@ -42,6 +42,7 @@ No environment variables are required.
 | `/` | Japanese top page (`index.html` → `src/App.tsx`) |
 | `/en` | English top page (`en.html` → same app, `lang="en"`) |
 | `/products`, `/about`, `/contact` and `/en/…` | All products, what Enludus is, how to write. Static HTML from `site/company.tsx` |
+| `/quick`, `/en/quick` | Every way out in one tap: the apps, GitHub, Zenn. Also `site/company.tsx` |
 | `/portfolio`, `/portfolio/works`, `/portfolio/experience` and `/en/…` | Portfolio: the short version, then how each thing was made, and jobs and skills. Static HTML from `site/portfolio.ts`; the facts are in `site/profile.ts` and `site/profile-en.ts` |
 | `/blog`, `/blog/<slug>` | Blog, static HTML from `content/blog/*.md` |
 | `/blog/<slug>/log`, `/blog/<slug>/log/<date>` | The `## 更新（YYYY-MM-DD）` sections of a post that has five or more, taken out of it by the build. `short:` in the front matter is what the post is called there. No new ones are added |

@@ -2,7 +2,7 @@ import { useEffect, useState } from "react";
 import latestPosts from "virtual:latest-posts";
 import { Facts, Heading, PostList, ProductRow } from "./blocks";
 import { LangContext, useCopy, useLang } from "./copy-context";
-import { ROUTES, type Lang } from "./i18n";
+import { ROUTES, SHELL, type Lang } from "./i18n";
 import { breakable, homeStyle, latin } from "./look";
 import { bookOf, fanOf, PRODUCTS, type ProductId } from "./products";
 import { SiteFooter, SiteHeader } from "./shell";
@@ -46,6 +46,9 @@ function Hero() {
       <div className="hero-copy">
         <h1 className={latin(t.hero.title)}>{t.hero.title}</h1>
         <p>{t.hero.lead}</p>
+        <a className="pill" href={ROUTES.quick[lang]}>
+          {SHELL[lang].quick}
+        </a>
       </div>
       <div className="show sh" data-stage="">
         <Fan>

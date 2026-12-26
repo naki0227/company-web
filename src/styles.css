@@ -7,6 +7,7 @@
 .hero h1.lat { font-size: clamp(44px, 5.9vw, 90px); font-weight: 800; line-height: 1.02; letter-spacing: -0.04em; text-wrap: balance; }
 .hero-copy { position: relative; z-index: 6; }
 .hero-copy p { max-width: 30em; margin-top: 28px; }
+.hero-copy .pill { margin-top: 22px; }
 .show.sh { --fw: clamp(180px, 17.4vw, 262px); --bw0: calc(var(--fw) * 0.66); --tilt: 14; justify-self: center; width: 100%; height: min(clamp(560px, calc(100svh - 80px), 720px), calc(var(--fw) * 3.1)); }
 .show .fan { inset: 0; }
 .show .fan-i { top: 9%; }

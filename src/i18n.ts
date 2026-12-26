@@ -12,6 +12,7 @@ export const ROUTES = {
   experience: { ja: "/portfolio/experience", en: "/en/portfolio/experience" },
   about: { ja: "/about", en: "/en/about" },
   contact: { ja: "/contact", en: "/en/contact" },
+  quick: { ja: "/quick", en: "/en/quick" },
 } as const satisfies Record<string, Record<Lang, string>>;
 
 /** The header and footer (src/shell.tsx), on every page. */
@@ -27,6 +28,7 @@ export const SHELL = {
     portfolio: "ポートフォリオ",
     about: "Enludus について",
     contact: "お問い合わせ",
+    quick: "リンクまとめ",
     privacy: "プライバシーポリシー",
     analytics: "アクセス解析設定",
     toc: "目次",
@@ -44,6 +46,7 @@ export const SHELL = {
     portfolio: "Portfolio",
     about: "About Enludus",
     contact: "Contact",
+    quick: "All links",
     privacy: "Privacy",
     analytics: "Analytics settings",
     toc: "Contents",
