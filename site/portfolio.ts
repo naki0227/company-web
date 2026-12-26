@@ -116,7 +116,7 @@ const digest = (rows: { href: string; name: string; text: string; id?: string }[
   `<ul class="digest">${rows.map((r) => `<li${r.id ? ` id="${r.id}"` : ""}><a href="${r.href}"><strong>${esc(r.name)}</strong><span>${esc(r.text)}</span></a></li>`).join("")}</ul>`;
 
 /** The self-introduction on YouTube: the 11 letters after `v=`. While it is empty the page has no film. */
-const FILM: string = "";
+const FILM: string = "uq4FsK9P-gw";
 /** Nothing is fetched from YouTube until it is pressed (public/site/shell.js); without scripts it is a link. */
 const film = (label: string) =>
   FILM && `

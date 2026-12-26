@@ -84,7 +84,7 @@ Layout is per page type: `src/styles.css` (top), `portfolio.css`, `company.css` 
 
 `video/` films a 20-second introduction with the site's own logo, stickers and colours. `video/intro.tsx` is the markup, `video/intro.js` places everything for a given second, and `npm run build && node video/render.mjs intro.mp4` writes a 1920×1080, 60 fps file (needs Playwright's Chromium and ffmpeg). It is not part of the site build.
 
-The film is played from YouTube on `/portfolio` and `/en/portfolio`: put the video's id (the 11 letters after `v=`) into `FILM` in `site/portfolio.ts`. While it is empty the page has no film. Nothing is fetched from YouTube before the picture is pressed. When the id goes in, add the YouTube player to 「外部サービス」 in `public/privacy.html`.
+The film is played from YouTube on `/portfolio` and `/en/portfolio`: put the video's id (the 11 letters after `v=`) into `FILM` in `site/portfolio.ts`. While it is empty the page has no film. Nothing is fetched from YouTube before the picture is pressed, and 「外部サービス」 in `public/privacy.html` says so.
 
 ## Writing a blog post
 
