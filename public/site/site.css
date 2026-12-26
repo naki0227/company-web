@@ -16,7 +16,7 @@ img { max-width: 100%; height: auto; }
 .post-row time { grid-column: 1; font: 700 16px/2.1 var(--lat); overflow-wrap: anywhere; }
 .post-row-title { font-size: clamp(20px, 2vw, 27px); line-height: 1.55; }
 .post-row-desc { color: var(--sub); }
-.post-row-tags { color: var(--sub); font-size: 15px; }
+.post-row-tags { display: flex; flex-wrap: wrap; gap: 0 14px; color: var(--sub); font-size: 15px; }
 .badge { margin-right: 10px; color: var(--sub); }
 .empty { padding: 32px 0; color: var(--sub); }
 .filter { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: clamp(44px, 5vw, 68px); }

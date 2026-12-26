@@ -170,6 +170,8 @@ button { font: inherit; color: inherit; }
   .with-toc > .toc, .with-toc > :not(.toc) { grid-area: auto; }
   .toc { position: static; max-height: none; }
   .toc summary { display: flex; align-items: center; min-height: 48px; padding: 0; }
+  .toc li a { padding-block: 10px; }
+  .toc li a::before { top: 16px; }
   .toc summary::after { content: ""; width: 12px; height: 14px; margin-left: 12px; background: var(--ink); clip-path: polygon(0 0, 100% 50%, 0 100%); }
   .toc details[open] summary::after { transform: rotate(90deg); }
 }
@@ -203,8 +205,9 @@ button { font: inherit; color: inherit; }
 .news-all { display: flex; flex-wrap: wrap; align-items: center; gap: 12px 24px; margin-top: 48px; padding-left: calc(8em + 28px); }
 
 /* The same as a long list: the updates of a post */
-.news.is-tight li + li { margin-top: 14px; }
-.news.is-tight a { grid-template-columns: 4em minmax(0, 1fr); gap: 0 16px; }
+.news.is-tight li + li { margin-top: 0; }
+.news.is-tight li::before { top: 16px; }
+.news.is-tight a { grid-template-columns: 4em minmax(0, 1fr); gap: 0 16px; padding: 7px 0; } /* 44px to press, no gaps between */
 .news.is-tight time { line-height: 1.9; }
 .news.is-tight strong { font-size: 17px; line-height: 1.8; }
 /* A list of posts beside the book they are in */

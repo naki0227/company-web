@@ -179,7 +179,7 @@ function postRows(posts: Post[]) {
         <time datetime="${post.date}">${dot(post.date)}</time>
         <strong class="post-row-title">${post.draft ? '<b class="badge">下書き</b>' : ""}${esc(post.title)}</strong>
         <span class="post-row-desc">${esc(post.description)}</span>
-        <span class="post-row-tags">${[kindLabel(post), ...post.tags.map((t) => `#${esc(t)}`)].join("　")}</span>
+        <span class="post-row-tags">${[kindLabel(post), ...post.tags.map((t) => `#${esc(t)}`)].map((t) => `<span>${t}</span>`).join("")}</span>
       </a>
     </li>`,
     )
