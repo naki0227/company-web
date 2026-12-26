@@ -24,6 +24,7 @@ const COPY = {
     nav: { works: "つくったもの", jobs: "仕事とインターン", ways: "できること", writing: "書いたもの", contact: "お問い合わせ", skills: "使う技術", about: "わたしについて" },
     works: { title: "つくったもの", lead: "なぜつくったか、どうつくったか。", short: "7つのアプリとゲームを、個人でつくっています。", book: "つくり方を読む", description: "長瀬唯楓がつくったもの。StudyReel、job match、Useful Map、Logiscore、五十音マインスイーパー、あそび横丁、梅田地下ナビの、つくった理由とつくり方。" },
     experience: { title: "経歴とスキル", lead: "インターンで学んだこと、使う技術、これまでのこと。", short: "", book: "くわしく読む", description: "長瀬唯楓の経歴とスキル。長期・短期インターン、使う技術、学歴と活動。" },
+    film: "自己紹介の動画を再生（22秒、YouTube）",
     alt: "五十音マインスイーパー、StudyReel、あそび横丁の画面",
     up: "もどる",
     next: "次のページ",
@@ -40,6 +41,7 @@ const COPY = {
     nav: { works: "Work", jobs: "Experience", ways: "What I do", writing: "Writing", contact: "Contact", skills: "Tools", about: "About me" },
     works: { title: "Work", lead: "Why I made each one, and how.", short: "Seven apps and games, all made by me.", book: "How they are made", description: "What Ibuki Nagase has made, why and how: StudyReel, job match, Useful Map, Logiscore, Gojuon Minesweeper, Asobi Yokocho and Umeda Underground Navi." },
     experience: { title: "Experience and skills", lead: "Internships, the tools I use, and the way here.", short: "", book: "Read more", description: "Ibuki Nagase's experience and skills: long and short internships, tools, education and activities." },
+    film: "Play the self-introduction (22 seconds, YouTube)",
     alt: "Screens of Gojuon Minesweeper, StudyReel and Asobi Yokocho",
     up: "Back",
     next: "Next page",
@@ -113,6 +115,15 @@ const facing = (lang: Lang) =>
 const digest = (rows: { href: string; name: string; text: string; id?: string }[]) =>
   `<ul class="digest">${rows.map((r) => `<li${r.id ? ` id="${r.id}"` : ""}><a href="${r.href}"><strong>${esc(r.name)}</strong><span>${esc(r.text)}</span></a></li>`).join("")}</ul>`;
 
+/** The self-introduction on YouTube: the 11 letters after `v=`. While it is empty the page has no film. */
+const FILM: string = "";
+/** Nothing is fetched from YouTube until it is pressed (public/site/shell.js); without scripts it is a link. */
+const film = (label: string) =>
+  FILM && `
+<section class="film">
+  <a href="https://www.youtube.com/watch?v=${FILM}" data-film="${FILM}" aria-label="${esc(label)}"><img src="/img/film/intro-1280.webp" width="1280" height="720" alt="" loading="lazy" decoding="async"></a>
+</section>`;
+
 const FRONT: readonly [string, string, string] = ["kana-2", "study-2", "stall-2"];
 
 function portfolioPage(posts: Post[], lang: Lang = "ja") {
@@ -161,7 +172,7 @@ ${html(el(SiteHeader, { lang, page: "portfolio" }))}
       ${html(el(PageIndex, { lang, items: (["works", "jobs", "ways", "writing", "contact"] as const).map((id) => ({ id, text: t.nav[id] })) }))}
     </div>
   </div>
-</section>
+</section>${film(t.film)}
 ${section("works", `<div class="p">
     ${html(el(Shelf, { fan: FRONT, alt: t.alt, href: to.works, theme: "t-card", title: t.works.title, label: t.works.book }))}
     <div class="p-text">

@@ -70,3 +70,18 @@
   }
   follow();
 })();
+
+/* A film on YouTube: the player takes the place of its picture when that is pressed, and only then. */
+addEventListener("click", function (e) {
+  var a = e.target.closest("[data-film]");
+  if (!a || e.metaKey || e.ctrlKey || e.shiftKey) return;
+  e.preventDefault();
+  var f = document.createElement("iframe");
+  f.src = "https://www.youtube-nocookie.com/embed/" + a.dataset.film + "?autoplay=1&rel=0&playsinline=1";
+  f.title = a.getAttribute("aria-label");
+  f.allow = "autoplay; encrypted-media; picture-in-picture; fullscreen";
+  f.allowFullscreen = true;
+  f.referrerPolicy = "strict-origin-when-cross-origin"; /* YouTube answers "error 153" without one */
+  a.replaceWith(f);
+  f.focus();
+});
