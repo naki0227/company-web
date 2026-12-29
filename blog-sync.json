@@ -1,9 +1,9 @@
 {
   "note": "Last commit / App Store version that the blog has caught up with. Updated by each daily blog PR (see BLOG_SYNC.md).",
-  "checkedAt": "2026-12-27",
+  "checkedAt": "2026-12-30",
   "repos": {
     "naki0227/StudyReel": {
-      "sha": "92bf63bf40238638d3fbd334763bea7e5f0f0fd7",
+      "sha": "90eeede31629c8cdac95d96532f50ea9cb1d6084",
       "posts": [
         "studyreel-behind",
         "studyreel-recording-and-backup",
@@ -29,7 +29,7 @@
       ]
     },
     "naki0227/gojuon-minesweeper": {
-      "sha": "80656517643a4537bc84b74fbeab992fc2c84e80",
+      "sha": "9b1eeb44ef3187d7bea49895121b951a1f8e4675",
       "posts": [
         "gojuon-minesweeper",
         "gojuon-minesweeper-tech"
@@ -57,7 +57,7 @@
       ]
     },
     "naki0227/lp-anatomy": {
-      "sha": "38b885d3ee6b6697a3438b06b8ccd4dc796ee981",
+      "sha": "b042713d2be193b7ba4a19739e4b05f98110d0a8",
       "posts": [
         "lp-anatomy",
         "lp-anatomy-subject-as-layout"
@@ -157,7 +157,7 @@
       "posts": []
     },
     "naki0227/encura": {
-      "sha": "f889d9c27a964990975688922448e52326ca8b4b",
+      "sha": "90af460711097abeea35eef209df5f75d4111025",
       "posts": []
     },
     "naki0227/kiro": {
@@ -169,7 +169,7 @@
       "posts": []
     },
     "naki0227/low_polygon": {
-      "sha": "5dfb4e54675a60622e0e13324cc5d827ba1a8280",
+      "sha": "06030691909e6bdf54eb4d0ab8345497d2853308",
       "posts": [
         "low-polygon",
         "low-polygon-supper"
