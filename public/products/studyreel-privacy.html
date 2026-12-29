@@ -10,7 +10,7 @@
 <script defer src="/site/stickers.js"></script><meta name="theme-color" content="#fcfcfc"/><script defer src="/_vercel/insights/script.js"></script></head><body>
 <header data-site></header>
 <main class="wrap"><nav class="crumb" aria-label="パンくず"><a href="/">Enludus</a> / <a href="/products/studyreel">StudyReel</a> / プライバシーポリシー</nav>
-<div class="with-toc"><nav data-toc></nav><div class="legal"><h1>StudyReel プライバシーポリシー</h1><p>最終更新：2026年11月2日</p>
+<div class="with-toc"><nav data-toc></nav><div class="legal"><h1>StudyReel プライバシーポリシー</h1><p>最終更新：2026年12月29日</p>
 <p>このページでは、Enludusが提供するiOSアプリ「StudyReel」（以下「本アプリ」）での情報の取り扱いを説明します。本アプリは、利用者の情報を開発者のサーバーへ送信しません。アカウント登録もありません。外部と通信するのは、下記の「教材の読み取り」でバーコードを読み取ったとき、iCloudバックアップのとき、「勉強仲間」「保護者・塾に共有」を使うときだけです。</p>
 
 <h2>カメラと動画</h2>
@@ -18,8 +18,10 @@
 <p>できあがった動画は、端末の「写真」ライブラリに自動で保存されます。動画の作成に使った一時ファイルは端末内にだけ置かれ、外部には送信されません。動画そのものはどこにも送りません（「勉強仲間」で、利用者が自分で選んだ1コマか10秒の動画を、顔にモザイクをかけて見せる場合を除きます）。「録画なし」を選ぶと、何も記録しません。</p>
 
 <h2>顔の検出とモザイク</h2>
-<p>顔にモザイクやスタンプをかけるために、Appleが端末に標準で用意している画像解析（Vision）で、映像のどこに顔や上半身が映っているかを検出します。検出は端末の中だけで行い、使うのは顔のおおよその位置（四角い範囲）だけです。顔の特徴を使った本人の識別はしません。</p>
-<p>検出した位置は、録画後の確認画面と動画の書き出しにだけ使い、書き出しが終わると破棄します。開発者や第三者に送信することはありません。</p>
+<p>顔にモザイクやスタンプをかけるために、Appleが端末に標準で用意している画像解析（Vision）で、映像のどこに顔や上半身が映っているかを端末の中だけで検出します。本アプリが作る顔のデータは、おおよその位置（四角い範囲）と動画の中の時刻だけです。顔の特徴や顔認証用のデータは作らず、本人の識別もしません。</p>
+<p>検出した位置は、確認画面・サムネイル・書き出す動画で、モザイクやスタンプを置くために使います。また、顔や上半身が映っているかどうかを、机を離れていた時間の計算に使います。学習記録に残すのは、離れていた時間の合計（秒数）だけです。</p>
+<p>位置のデータは、録画中と確認中だけ端末内に置きます（アプリが途中で終了したときに復元するための一時ファイルを含みます）。確認画面で保存するか、保存しないを選ぶと消します。途中で終了した場合は、次に開いたときに復元を終えるか、保存しないを選ぶと消します。本アプリが位置のデータを開発者や第三者に送ることはなく、本アプリのiCloudバックアップにも含めません。</p>
+<p>モザイクなしで保存すると、動画には顔が映ります。動画は設定に応じて、「写真」、アプリ内、利用者自身のiCloudバックアップに、利用者が消すまで残ります。勉強仲間に1コマや動画を見せるときは、送る前に端末の中で顔を探し直してモザイクをかけ、そのとき使った位置はすぐに破棄します。</p>
 
 <h2>学習記録</h2>
 <p>学習時間、教科、教材、タグ、日ごとの目標などの記録は、端末内に保存されます（iCloudバックアップがオンのときは、利用者自身のiCloudにも保存されます）。ホーム画面のウィジェットとタイマーの状態を共有するために、端末内の共有領域（App Group）を使います。勉強中の残り時間をロック画面やDynamic Islandに表示するLive Activityも、端末内だけで動きます。これらの情報が開発者に送られることはありません。</p>
@@ -71,7 +73,7 @@
 <div lang="en">
 <p>StudyReel does not send any of your data to the developer's servers, and it does not require an account. The only network requests are book lookups after scanning a barcode, iCloud backup, Study Buddies, and Share with Parents &amp; Tutors.</p>
 <p><strong>Camera and video.</strong> When recording is on, the app uses the device camera (front or back, selectable in Settings) and builds the video on your device: one frame at regular intervals for time-lapse, or every frame for full recording. After a review screen, the app exports the video with the time overlay and any mosaic. No audio is recorded. The finished video is saved automatically to your Photos library. Temporary files stay on your device. With recording off, nothing is recorded.</p>
-<p><strong>Face detection.</strong> To apply a mosaic or sticker over your face, the app uses Apple's on-device Vision framework to find where a face or upper body appears in the frame. Only the approximate position (a rectangle) is used; faces are never used to identify anyone. Positions are used only for the review screen and the export, discarded afterwards, and never sent anywhere.</p>
+<p><strong>Face data.</strong> To apply a mosaic or sticker over your face, the app uses Apple's Vision framework on your device to find where a face or upper body appears in the frame. The only face data the app creates is the approximate position (a rectangle) and the time in the video. It does not create facial features, face templates or faceprints, and never identifies anyone. The positions are used to place the mosaic or sticker in the review screen, thumbnail and exported video. Whether a face or upper body is visible is also used to work out the time you were away from your desk; only that total number of seconds is kept in your study record. Positions are held on your device while you record and review, including a temporary recovery file in case the app closes unexpectedly, and are deleted when you finish or discard the review (or finish or decline recovery the next time you open the app). The app never sends positions to the developer or any third party and does not include them in its iCloud backup. The videos themselves may show your face if you choose to save them without a mosaic; they are kept in your Photos library, in the app, or in your own iCloud backup according to your settings, until you delete them. When you share a frame or clip with Study Buddies, faces are detected again on your device and pixelated before sending, and those positions are discarded right after.</p>
 <p><strong>Study records.</strong> Study time, subjects, books, tags, and daily goals are stored on your device, and in your own iCloud when backup is on. The Live Activity on the Lock Screen also runs entirely on your device. An App Group on the device is used to share timer state with the Home Screen widget. Deleting the app removes these records. Videos saved to Photos remain until you delete them there.</p>
 <p><strong>Book scanning.</strong> When you add a book, you can scan its barcode or cover. Cover text is read on your device with Apple's Vision framework and the photo is never sent. For a barcode, only the book's ISBN is sent to openBD, or to the National Diet Library Search if openBD has no match, to get the title and cover. No camera footage, study records, or personal information is sent.</p>
 <p><strong>iCloud backup.</strong> When automatic backup is on (the default), your records, books, thumbnails, and videos kept in the app are saved to your own iCloud Drive. The developer cannot see them. You can turn it off in Settings and review or delete the files in the StudyReel folder of the Files app.</p>
