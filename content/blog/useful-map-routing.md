@@ -6,7 +6,7 @@ tags: [UsefulMap, Swift, iOS, MapKit, SwiftUI, 設計]
 type: tech
 ---
 
-> これは技術編です。何をつくって、どこでつまずいたかを読みやすくまとめた読みもの版は「[歩くか、電車か、車か](/blog/useful-map)」にあります。
+> これは技術編です。何をつくって、どこでつまずいたかを読みやすくまとめた読みもの版は「[Useful Map：徒歩、電車、車の所要時間を比べる地図アプリを作りました](/blog/useful-map)」にあります。
 
 Useful Map は、徒歩・公共交通・車の所要時間を比べて「どれで行くか」を決めるための iOS アプリです（iPhone / iPad、iOS 17 以上）。経路は Apple の MapKit で取り、運賃や乗換の詳細は Google マップへ URL で渡します。Google の API は使っていません。
 

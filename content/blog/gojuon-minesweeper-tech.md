@@ -7,7 +7,7 @@ type: tech
 updated: 2026-11-03
 ---
 
-> これは技術編です。どんなゲームで、どう遊ぶのかを読みやすくまとめた読みもの版は「[答えの文字が地雷になるマインスイーパー](/blog/gojuon-minesweeper)」にあります。
+> これは技術編です。どんなゲームで、どう遊ぶのかを読みやすくまとめた読みもの版は「[五十音マインスイーパー：答えの文字が地雷になることば遊びを作りました](/blog/gojuon-minesweeper)」にあります。
 
 五十音マインスイーパーは、五十音表を盤面にして、お題の答えに含まれる文字を「地雷」にした 2 人対戦のことば遊びです。Expo（React Native）と TypeScript で書いていて、同じコードから Web 版と iOS 版をビルドしています。Web 版は [minesweeper.enludus.com](https://minesweeper.enludus.com) で動いていて、iOS 版は [App Store](https://apps.apple.com/jp/app/id6819539119) で配信しています。
 

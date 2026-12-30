@@ -8,7 +8,7 @@ type: tech
 updated: 2026-11-03
 ---
 
-> これは技術編です。どんなゲームがあって、どう遊ぶのかを読みやすくまとめた読みもの版は「[AI が屋台を足していく横丁](/blog/asobi-yokocho)」にあります。
+> これは技術編です。どんなゲームがあって、どう遊ぶのかを読みやすくまとめた読みもの版は「[あそび横丁：AI がミニゲームを追加していくサイトを始めました](/blog/asobi-yokocho)」にあります。
 
 あそび横丁は、ブラウザですぐ遊べるミニゲームを集めた静的サイトです。[asobi.enludus.com](https://asobi.enludus.com/) で公開していて、この記事は 20 本目までの時点で書いています（その後も増えています）。ソースは [github.com/naki0227/mini-game](https://github.com/naki0227/mini-game) にあります。
 
