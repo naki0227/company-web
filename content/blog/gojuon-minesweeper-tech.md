@@ -358,19 +358,19 @@ end if;
 
 実際に直したものを並べます。
 
-**1. Web には native driver がない。** `Animated` の `useNativeDriver: true` は Web では使えないので、`src/components/motion.ts` の `USE_NATIVE_DRIVER = Platform.OS !== "web"` 1 か所で切り替えています。
+1. Web には native driver がない。`Animated` の `useNativeDriver: true` は Web では使えないので、`src/components/motion.ts` の `USE_NATIVE_DRIVER = Platform.OS !== "web"` 1 か所で切り替えています。
 
-**2. Web では disabled な Pressable が中身ごと無効になる。** 閉じられないポップアップの背面に `disabled` の `Pressable` を置いたところ、Web ではその子孫まで無効扱いになり、チュートリアルのボタンが押せなくなりました。背面に `Pressable` を置かない形に直しています。
+2. Web では disabled な Pressable が中身ごと無効になる。閉じられないポップアップの背面に `disabled` の `Pressable` を置いたところ、Web ではその子孫まで無効扱いになり、チュートリアルのボタンが押せなくなりました。背面に `Pressable` を置かない形に直しています。
 
-**3. `node_modules` 配下のアセットが Cloudflare Pages に上がらない。** `expo export -p web` は `@expo/vector-icons` のフォントなどを `dist/assets/node_modules/...` に出力します。ところが `wrangler pages deploy` は `node_modules` という名前のフォルダを上げません。フォントの URL が SPA のページにフォールバックし、アイコンが文字化けしていました。書き出しのあとに `assets/vendor/` へ移し、バンドル内の URL を書き換えるスクリプトを足しています。
+3. `node_modules` 配下のアセットが Cloudflare Pages に上がらない。`expo export -p web` は `@expo/vector-icons` のフォントなどを `dist/assets/node_modules/...` に出力します。ところが `wrangler pages deploy` は `node_modules` という名前のフォルダを上げません。フォントの URL が SPA のページにフォールバックし、アイコンが文字化けしていました。書き出しのあとに `assets/vendor/` へ移し、バンドル内の URL を書き換えるスクリプトを足しています。
 
-**4. iOS 27 SDK では scene life cycle が必須。** Xcode 27 でビルドした 1.0.2 が起動直後に落ちました。`expo-build-properties` の `ios.enableSceneSupport: true` で、AppDelegate を scene 対応のものに切り替えています。
+4. iOS 27 SDK では scene life cycle が必須。Xcode 27 でビルドした 1.0.2 が起動直後に落ちました。`expo-build-properties` の `ios.enableSceneSupport: true` で、AppDelegate を scene 対応のものに切り替えています。
 
-**5. 言語は Web ではビルドごとに固定。** ネイティブは端末の言語（`expo-localization`）で日本語か英語を決めますが、Web は `EXPO_PUBLIC_LOCALE` で **ビルド時に** 決めます。Web は 2 回書き出し、日本語を `/`、英語を `/en/` に置きます。`/` へのアクセスだけ Cloudflare Pages Function が受けて、`lang` cookie、なければ `Accept-Language` の最上位が日本語以外なら `/en/` へ 302 で送ります。`Accept-Language` がない（多くのクローラー）ときは日本語です。
+5. 言語は Web ではビルドごとに固定。ネイティブは端末の言語（`expo-localization`）で日本語か英語を決めますが、Web は `EXPO_PUBLIC_LOCALE` でビルド時に決めます。Web は 2 回書き出し、日本語を `/`、英語を `/en/` に置きます。`/` へのアクセスだけ Cloudflare Pages Function が受けて、`lang` cookie、なければ `Accept-Language` の最上位が日本語以外なら `/en/` へ 302 で送ります。`Accept-Language` がない（多くのクローラー）ときは日本語です。
 
 文言は表示するコードの隣に `{ ja, en }` の組で置き、`tr()` で選びます。
 
-**6. EAS Update の runtimeVersion。** JavaScript だけの修正を審査なしで配れるよう `expo-updates` を入れました。`runtimeVersion` は `fingerprint` 方式にすると、AdMob のアプリ ID のようにビルド環境と更新を出す環境で値が変わる設定まで含めて計算され、更新が届かなくなるため、`appVersion` 方式にしています。代わりに、ネイティブを変えたらストアのバージョンを必ず上げる、という約束が要ります。
+6. EAS Update の runtimeVersion。JavaScript だけの修正を審査なしで配れるよう `expo-updates` を入れました。`runtimeVersion` は `fingerprint` 方式にすると、AdMob のアプリ ID のようにビルド環境と更新を出す環境で値が変わる設定まで含めて計算され、更新が届かなくなるため、`appVersion` 方式にしています。代わりに、ネイティブを変えたらストアのバージョンを必ず上げる、という約束が要ります。
 
 ### 盤面の描画
 
