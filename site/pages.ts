@@ -258,7 +258,11 @@ export function readingPages(posts: Post[]) {
   ${crumb([["ブログ", "/blog"], ["読んだ技術書・技術誌", booksPath], [book.title]])}
   <h1 id="book-title">${esc(book.title)}</h1>
   <p>${esc(book.publisher)} · ${book.kind} · ${notes.length}件の読書記録</p>
-  <p><a class="pill" href="${esc(book.source)}"${external(book.source)}>出版社の紹介ページ ↗</a></p>
+  <div class="book-links">
+    <a class="pill" href="${esc(book.source)}"${external(book.source)}>出版社の紹介ページ ↗</a>
+    ${book.amazon ? `<a class="pill" href="${esc(book.amazon)}" target="_blank" rel="sponsored noopener" referrerpolicy="strict-origin-when-cross-origin">Amazonで見る（広告） ↗</a>` : ""}
+  </div>
+  ${book.amazon ? '<p class="book-affiliate-note">Amazonのアソシエイトとして、Enludusは適格販売により収入を得ています。</p>' : ""}
 </section>
 <section class="list" aria-label="この本の読書記録">
   ${postRows(notes)}

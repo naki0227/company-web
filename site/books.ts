@@ -2,7 +2,7 @@
 // Article bodies live in content/blog, not on the bookshelf.
 import type { Post } from "./posts";
 
-type Book = { id: string; title: string; publisher: string; source: string; kind: "技術書" | "技術誌" };
+type Book = { id: string; title: string; publisher: string; source: string; amazon?: string; kind: "技術書" | "技術誌" };
 
 const books: Book[] = [
   {
@@ -10,6 +10,7 @@ const books: Book[] = [
     title: "Software Design 2027年1月号",
     publisher: "技術評論社",
     source: "https://gihyo.jp/magazine/SD/archive/2027/202701",
+    amazon: "https://link.amazon/B06KJrxgV",
     kind: "技術誌",
   },
 ];
