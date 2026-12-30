@@ -3,6 +3,7 @@ import { join } from "node:path";
 import { Marked, Renderer } from "marked";
 import { createHighlighter, type Highlighter } from "shiki";
 import { findBook } from "./books";
+import { renderDiagram } from "./diagrams";
 
 export type Post = {
   slug: string;
@@ -152,7 +153,8 @@ function codeBlock(shiki: Highlighter, text: string, lang = "") {
   return `<div class="code">${label}${html}</div>\n`;
 }
 
-function render(markdown: string, shiki: Highlighter, root: string) {
+async function render(markdown: string, shiki: Highlighter, root: string, scope: string) {
+  const diagrams: { id: string; source: string }[] = [];
   const toc: Post["toc"] = [];
   const marked = new Marked({
     gfm: true,
@@ -181,7 +183,13 @@ function render(markdown: string, shiki: Highlighter, root: string) {
         return `<a href="${attr(href)}"${t}${rel}>${inner}</a>`;
       },
       code({ text, lang }) {
-        return codeBlock(shiki, text, lang?.split(/\s/)[0]);
+        const language = lang?.split(/\s/)[0];
+        if (language?.toLowerCase() === "mermaid") {
+          const id = `mermaid-${scope}-${diagrams.length + 1}`;
+          diagrams.push({ id, source: text });
+          return `<!--${id}-->\n`;
+        }
+        return codeBlock(shiki, text, language);
       },
       table(token) {
         // Wide tables scroll inside the article instead of widening the page.
@@ -189,7 +197,15 @@ function render(markdown: string, shiki: Highlighter, root: string) {
       },
     },
   });
-  const html = marked.parse(markdown, { async: false });
+  let html = marked.parse(markdown, { async: false });
+  for (const { id, source } of diagrams) {
+    try {
+      const figure = await renderDiagram(source, id);
+      html = html.replace(`<!--${id}-->`, () => figure);
+    } catch (error) {
+      throw new Error(`Mermaid error in ${scope} (${id}): ${error instanceof Error ? error.message : String(error)}`);
+    }
+  }
   return { html, toc };
 }
 
@@ -219,14 +235,15 @@ export async function loadPosts(root: string, { includeDrafts }: { includeDrafts
     const draft = data.draft === "true";
     if (draft && !includeDrafts) continue;
     const { body: main, updates } = takeUpdates(body);
-    const { html, toc } = render(main, shiki, root);
+    const { html, toc } = await render(main, shiki, root, slug);
     const days = new Map<string, number>();
-    const log = updates.map(({ date, note, markdown }): Update => {
+    const log: Update[] = [];
+    for (const { date, note, markdown } of updates) {
       const nth = (days.get(date) ?? 0) + 1;
       days.set(date, nth);
-      const { html } = render(markdown, shiki, root);
-      return { path: `/blog/${slug}/log/${date}${nth > 1 ? `-${nth}` : ""}`, date, label: `${date.replace(/-/g, ".")}${note && `（${note}）`}`, summary: firstSentence(html), html, minutes: minutes(html) };
-    });
+      const { html } = await render(markdown, shiki, root, `${slug}-${date}-${nth}`);
+      log.push({ path: `/blog/${slug}/log/${date}${nth > 1 ? `-${nth}` : ""}`, date, label: `${date.replace(/-/g, ".")}${note && `（${note}）`}`, summary: firstSentence(html), html, minutes: minutes(html) });
+    }
     const tags = Array.isArray(data.tags) ? data.tags : data.tags ? [String(data.tags)] : [];
     posts.push({
       slug,

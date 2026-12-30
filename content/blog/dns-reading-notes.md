@@ -46,14 +46,26 @@ book: software-design-2027-01
 
 （キャッシュがない場合の一例）
 
-```text
-ブラウザ・OS  → フルリゾルバ：api.example.com のIPは？
-                 ├→ ルートDNS：.comの問い合わせ先
-                 ├→ .comのDNS：example.comの権威DNS
-                 └→ 権威DNS：api.example.com のA/AAAA
-ブラウザ・OS  ← フルリゾルバ：最終的なIPアドレス
-ブラウザ・OS  → Web配信先：接続・TLS・HTTPリクエスト
-ブラウザ・OS  ← Web配信先：コンテンツ
+```mermaid
+sequenceDiagram
+    accTitle: 名前解決からHTTP通信まで
+    accDescr: キャッシュがない場合、フルリゾルバがルート、TLD、権威DNSに反復問い合わせし、ブラウザへIPを返す。その後HTTP通信を行う。
+    participant B as ブラウザ・OS
+    participant R as フルリゾルバ
+    participant Root as ルートDNS
+    participant T as .comのTLD DNS
+    participant A as 権威DNS
+    participant W as Web配信先
+    B->>R: api.example.com のIPは？
+    R->>Root: .comの問い合わせ先は？
+    Root-->>R: .comのDNSを案内
+    R->>T: example.comの権威DNSは？
+    T-->>R: 権威DNSを案内
+    R->>A: api.example.com のA/AAAAは？
+    A-->>R: IPへの回答（A/AAAAなど）
+    R-->>B: 最終的なIPアドレス
+    B->>W: 接続・TLS・HTTPリクエスト
+    W-->>B: コンテンツ
 ```
 
 このように、クライアントはフルリゾルバに最終回答まで調べてほしいと頼みます。これが **再帰問い合わせ（recursive query）** です。フルリゾルバが各DNSから次の問い合わせ先の案内を受け取り、順番に聞いていくのが **反復問い合わせ（iterative query）** です。
@@ -116,12 +128,18 @@ Resolve-DnsName www.enludus.com -Type A -Server 1.1.1.1
 
 Cloudflareは管理画面上でCNAMEを設定できるようにしつつ、参照先を解決したIPアドレスをA/AAAAとして回答します。これがCNAME flatteningです。
 
-```text
-enludus.com
-  Cloudflareが参照先を解決 → Aレコードとして回答
-
-www.enludus.com
-  CNAMEとして回答 → フルリゾルバが参照先を解決
+```mermaid
+flowchart TD
+    accTitle: CNAME flatteningの有無
+    accDescr: apexではCloudflareが参照先の名前を解決しAまたはAAAAを返す。wwwではCNAMEを返しフルリゾルバが参照先を解決する。
+    subgraph Apex["enludus.com"]
+      A["Cloudflareの権威DNS"] --> B["参照先を解決"]
+      B --> C["A / AAAAを回答"]
+    end
+    subgraph WWW["www.enludus.com"]
+      D["Cloudflareの権威DNS"] --> E["CNAMEを回答"]
+      E --> F["フルリゾルバが参照先を解決"]
+    end
 ```
 
 Vercel側のホスト名に対応するIPが変わっても、管理者がIPを直接指定し直さなくて済むという利点があります（DNSキャッシュの更新にかかる時間は考慮が必要です）。
@@ -134,14 +152,21 @@ Vercel側のホスト名に対応するIPが変わっても、管理者がIPを�
 
 これまで一番何となく選んでいたのが、CloudflareのDNS管理画面にある灰色の雲（DNS only）とオレンジの雲（Proxied）です。
 
-```text
-DNS only:
-DNSの問い合わせ → Cloudflare
-HTTP通信       → ホスティングサービス
-
-Proxied:
-DNSの問い合わせ → CloudflareのIPが返る
-HTTP通信       → Cloudflare → ホスティングサービス
+```mermaid
+flowchart TD
+    accTitle: DNS onlyとProxiedのHTTP通信経路
+    accDescr: DNS onlyではホスティング先のIPに直接HTTP接続する。ProxiedではCloudflareのエッジIPへHTTP接続し、Cloudflareが配信先へ転送する。
+    subgraph A["DNS only"]
+      B["ブラウザ"] -. "DNS問い合わせ" .-> C["Cloudflare DNS"]
+      C -. "配信先のIP" .-> B
+      B -->|"HTTP"| D["ホスティングサービス"]
+    end
+    subgraph E["Proxied"]
+      F["ブラウザ"] -. "DNS問い合わせ" .-> G["Cloudflare DNS"]
+      G -. "CloudflareのIP" .-> F
+      F -->|"HTTP"| H["Cloudflareエッジ"]
+      H -->|"転送"| I["ホスティングサービス"]
+    end
 ```
 
 ProxiedではCloudflareがリバースプロキシとしてHTTP通信の間に入り、キャッシュ、WAF、DDoS対策などを適用できます。通常のDNS問い合わせではオリジンサーバーのIPを直接公開しないという利点もあります。ただし、他の経路からオリジンIPが知られた場合に直接接続を自動的に防ぐわけではありません。

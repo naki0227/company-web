@@ -37,7 +37,41 @@
       rx: make(0, 0.8, 0.3), ry: make(0, 0.8, 0.3), rz: make(r, 0.8, 0.25), busy: 0
     };
     stickers.push(o);
+    bindPlay(o);
     return o;
+  }
+  /* Standalone stickers can be played with. A sticker on a book or a linked sheet
+     stays part of that link, so its interaction never steals navigation. */
+  function bindPlay(o) {
+    var el = o.el, button = el.tagName === "BUTTON";
+    if (!button && el.closest("a, button, [role=button]")) return;
+    if (el.parentElement && el.parentElement.closest('[aria-hidden="true"]')) return;
+    if (!o.bd || !o.sh) return;
+    if (!button) {
+      el.removeAttribute("aria-hidden");
+      el.setAttribute("role", "button");
+      el.setAttribute("tabindex", "0");
+      el.setAttribute("aria-label", document.documentElement.lang === "en" ? "Spin sticker" : "ステッカーを回す");
+      o.bd.setAttribute("aria-hidden", "true");
+      o.sh.setAttribute("aria-hidden", "true");
+      el.addEventListener("keydown", function (e) {
+        if (e.key !== "Enter" && e.key !== " ") return;
+        e.preventDefault();
+        if (!e.repeat) el.click();
+      });
+    }
+    el.setAttribute("data-playful", "");
+    el.addEventListener("click", function () {
+      if (o.busy || Math.abs(o.rz.to - o.rz.x) > 720) return;
+      o.rz.to += 360;
+      o.h.v = 2.2; // a little lift, then gravity and the existing spring land it
+      o.s.v = -3.5;
+      wake();
+    });
+    el.addEventListener("focus", function () {
+      if (el.matches(":focus-visible")) { o.h.to = 0.22; o.rx.to = 12; wake(); }
+    });
+    el.addEventListener("blur", function () { o.h.to = 0; o.rx.to = 0; wake(); });
   }
   /* Something flat that leans: a product screen or the business card. */
   function Board(el, max) {
@@ -81,13 +115,6 @@
     var own = [].filter.call(stage.querySelectorAll(".st"), function (el) { return !el.closest(".bk"); }).map(Sticker);
     var book = stage.querySelector("[data-book]");
     function up(wait) { own.forEach(function (o, i) { later(function () { swell(o); }, wait + i * 70); }); }
-    own.forEach(function (o) {
-      /* On the company top the stickers are buttons: the pressed one is squeezed and springs back. */
-      if (o.el.tagName === "BUTTON") o.el.addEventListener("click", function () { o.s.v = -5; wake(); });
-      /* The keyboard gets the same lift as the pointer. */
-      o.el.addEventListener("focus", function () { if (o.el.matches(":focus-visible")) { o.h.to = 0.22; o.rx.to = 12; wake(); } });
-      o.el.addEventListener("blur", function () { o.h.to = 0; o.rx.to = 0; wake(); });
-    });
     if (book) setBook(book, function () { own.forEach(function (o) { o.s.v = -4; }); wake(); });
     /* Unless the page opened further down. */
     if (scrollY >= innerHeight / 2) return;
