@@ -21,7 +21,7 @@ const menu = (lang: Lang) => [
 ] as const;
 
 /** Pages of both languages that lie below one in the menu. */
-const PARENT: Partial<Record<Page, Page>> = { works: "portfolio", experience: "portfolio" };
+const PARENT: Partial<Record<Page, Page>> = { works: "portfolio", experience: "portfolio", learning: "portfolio" };
 
 /** "page" on the page itself, "true" on the section it belongs to. */
 const current = (key: Page, { page, inside }: Where) => (key !== (PARENT[page] ?? page) ? undefined : inside || PARENT[page] ? "true" : "page");

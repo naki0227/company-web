@@ -10,6 +10,7 @@ export const ROUTES = {
   portfolio: { ja: "/portfolio", en: "/en/portfolio" },
   works: { ja: "/portfolio/works", en: "/en/portfolio/works" },
   experience: { ja: "/portfolio/experience", en: "/en/portfolio/experience" },
+  learning: { ja: "/portfolio/learning", en: "/en/portfolio/learning" },
   about: { ja: "/about", en: "/en/about" },
   contact: { ja: "/contact", en: "/en/contact" },
   quick: { ja: "/quick", en: "/en/quick" },

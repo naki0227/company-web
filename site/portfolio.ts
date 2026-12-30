@@ -15,13 +15,14 @@ import { BookLink, BusinessCard, Mark, Shelf, Sticker, StickerBody, StickerDefs 
 import type { Card } from "./og";
 import { SITE, esc, external, fontLinks, htmlDocument, layout, sheets, type Lang } from "./pages";
 import type { Post } from "./posts";
+import { learningEntries, learningStatus } from "./learning";
 import { about, activities, capabilities, facts, jobs, person, skills, works, type Jobs, type Work } from "./profile";
 import { aboutEn, activitiesEn, capabilitiesEn, factsEn, jobsEn, personEn, skillsEn, worksEn } from "./profile-en";
 import { html } from "./shell";
 
 const COPY = {
   ja: {
-    nav: { works: "つくったもの", jobs: "仕事とインターン", ways: "できること", writing: "書いたもの", contact: "お問い合わせ", skills: "使う技術", about: "わたしについて" },
+    nav: { works: "つくったもの", jobs: "仕事とインターン", ways: "できること", writing: "書いたもの", learning: "学習ログ", contact: "お問い合わせ", skills: "使う技術", about: "わたしについて" },
     works: { title: "つくったもの", lead: "なぜつくったか、どうつくったか。", short: "7つのアプリとゲームを、個人でつくっています。", book: "つくり方を読む", description: "長瀬唯楓がつくったもの。StudyReel、job match、Useful Map、Logiscore、五十音マインスイーパー、あそび横丁、梅田地下ナビの、つくった理由とつくり方。" },
     experience: { title: "経歴とスキル", lead: "インターンで学んだこと、使う技術、これまでのこと。", short: "", book: "くわしく読む", description: "長瀬唯楓の経歴とスキル。長期・短期インターン、使う技術、学歴と活動。" },
     film: "自己紹介の動画を再生（22秒、YouTube）",
@@ -38,7 +39,7 @@ const COPY = {
     contact: "お仕事のご相談、インターンや採用のお話、技術の雑談も歓迎です。",
   },
   en: {
-    nav: { works: "Work", jobs: "Experience", ways: "What I do", writing: "Writing", contact: "Contact", skills: "Tools", about: "About me" },
+    nav: { works: "Work", jobs: "Experience", ways: "What I do", writing: "Writing", learning: "Learning log", contact: "Contact", skills: "Tools", about: "About me" },
     works: { title: "Work", lead: "Why I made each one, and how.", short: "Seven apps and games, all made by me.", book: "How they are made", description: "What Ibuki Nagase has made, why and how: StudyReel, job match, Useful Map, Logiscore, Gojuon Minesweeper, Asobi Yokocho and Umeda Underground Navi." },
     experience: { title: "Experience and skills", lead: "Internships, the tools I use, and the way here.", short: "", book: "Read more", description: "Ibuki Nagase's experience and skills: long and short internships, tools, education and activities." },
     film: "Play the self-introduction (22 seconds, YouTube)",
@@ -139,7 +140,7 @@ function portfolioPage(posts: Post[], lang: Lang = "ja") {
 </section>`;
   const to = { works: ROUTES.works[lang], experience: ROUTES.experience[lang], contact: ROUTES.contact[lang] };
   const body = `<body>
-${html(el(StickerDefs, { ids: [...list.map((w) => PRODUCTS[w.id].sticker), "mug"] }))}
+${html(el(StickerDefs, { ids: [...list.map((w) => PRODUCTS[w.id].sticker), "mug", "pencil"] }))}
 <a class="skip" href="#main">${SHELL[lang].skip}</a>
 ${html(el(SiteHeader, { lang, page: "portfolio" }))}
 <main id="main">
@@ -169,7 +170,7 @@ ${html(el(SiteHeader, { lang, page: "portfolio" }))}
     <p class="intro-who"><strong${jp}>${esc(person.name)}</strong>${esc(p.role)}<br>${p.school.map(esc).join("<br>")}</p>
     <div>
       <p class="intro-lead">${esc(p.lead)}</p>
-      ${html(el(PageIndex, { lang, items: (["works", "jobs", "ways", "writing", "contact"] as const).map((id) => ({ id, text: t.nav[id] })) }))}
+      ${html(el(PageIndex, { lang, items: (["works", "jobs", "ways", "writing", "learning", "contact"] as const).map((id) => ({ id, text: t.nav[id] })) }))}
     </div>
   </div>
 </section>${film(t.film)}
@@ -192,6 +193,13 @@ ${section("ways", `<ul class="caps">${caps.map((c, i) => `
   </ul>`)}
 ${section("writing", `${html(el(PostList, { posts: posts.slice(0, 3).map(({ slug, title, date }) => ({ slug, title, date })), lang }))}
   <p class="news-all"><a class="pill" href="/blog">${t.allPosts}</a> <a class="pill" href="/blog/books">${en ? "Reading notes (Japanese)" : "読んだ技術書・技術誌"}</a>${t.postsNote ? `<span>${t.postsNote}</span>` : ""}</p>`)}
+${section("learning", `<div class="beside learning-digest">
+    <div>
+      <p class="p-headline">${en ? "What I study and try outside of work." : "日々学んだこと、実際に試したこと。"}</p>
+      ${digest(learningEntries.slice(0, 3).map((entry) => ({ href: `${ROUTES.learning[lang]}#${entry.id}`, name: entry.title[lang], text: `${entry.date.replace(/-/g, ".")} · ${learningStatus[entry.status][lang]}` })))}
+    </div>
+    ${html(el(BookLink, { href: ROUTES.learning[lang], theme: "t-paper", sticker: "pencil", title: t.nav.learning, label: en ? "Read the log" : "学習ログを見る", land: true }))}
+  </div>`)}
 ${section("contact", `<p>${t.contact}</p>
   ${html(el(BusinessCard, { email: person.email, stickers: ["study", "kana", "stall"] }))}
   <p class="contact-links">${html(el(Social, { named: true }))}</p>`, "sec contact")}
@@ -276,6 +284,36 @@ ${section("about", `<div class="about">
   );
 }
 
+function learningPage(lang: Lang) {
+  const en = lang === "en";
+  const title = COPY[lang].nav.learning;
+  const lead = en ? "A record of what I learn and test, one day at a time." : "日々学んだこと、試したことを記録します。";
+  const days = [...new Set(learningEntries.map((entry) => entry.date))];
+  return layout(
+    { title: `${title} — ${en ? "Ibuki Nagase" : person.name} | Enludus`, description: lead, path: ROUTES.learning[lang], image: `/og/learning${en ? "-en" : ""}.png`, lang, alternates: ROUTES.learning },
+    { page: "learning", css: ["/site/company.css", "/site/portfolio.css"], stickers: ["pencil"] },
+    `<section class="head" aria-labelledby="title">
+  <nav class="crumb" aria-label="${en ? "Breadcrumb" : "パンくず"}"><a href="${ROUTES.portfolio[lang]}">${SHELL[lang].portfolio}</a> / ${title}</nav>
+  <h1 id="title"${latin(title) ? ' class="lat"' : ""} data-letters>${title}</h1>
+  ${html(el(Sticker, { id: "pencil", className: "head-st" }))}
+  <p>${lead}</p>
+  <p><a class="pill" href="/blog/books">${en ? "Reading notes (Japanese)" : "読んだ技術書・技術誌"} →</a></p>
+</section>
+<section class="learning-log" aria-label="${title}">
+  ${days.map((date) => `<section class="learning-day" aria-labelledby="day-${date}">
+    <h2 id="day-${date}"><time datetime="${date}">${date.replace(/-/g, ".")}</time></h2>
+    <ol class="learning-entries">${learningEntries.filter((entry) => entry.date === date).map((entry) => `<li id="${esc(entry.id)}">
+      <p class="learning-status">${learningStatus[entry.status][lang]}</p>
+      <h3>${esc(entry.title[lang])}</h3>
+      <p>${esc(entry.summary[lang])}</p>
+      <a class="pill" href="${esc(entry.source.href)}"${external(entry.source.href)}>${esc(entry.source.label[lang])} →</a>
+    </li>`).join("")}</ol>
+  </section>`).join("")}
+</section>
+<div class="sec on">${sheets(COPY[lang].next, [{ href: ROUTES.portfolio[lang], kind: COPY[lang].up, title: SHELL[lang].portfolio, sticker: "pencil", prev: true }])}</div>`,
+  );
+}
+
 const PAGES = { works: worksPage, experience: experiencePage };
 const KEYS = Object.keys(PAGES) as Key[];
 
@@ -283,6 +321,7 @@ const KEYS = Object.keys(PAGES) as Key[];
 export const portfolioPages = (posts: Post[]) =>
   (["ja", "en"] as const).flatMap((lang): [string, string][] => [
     [`${ROUTES.portfolio[lang].slice(1)}.html`, portfolioPage(posts, lang)],
+    [`${ROUTES.learning[lang].slice(1)}.html`, learningPage(lang)],
     ...KEYS.map((key): [string, string] => [`${ROUTES[key][lang].slice(1)}.html`, PAGES[key](lang)]),
   ]);
 
@@ -290,6 +329,8 @@ export const portfolioPages = (posts: Post[]) =>
 const CARD: Record<Key, Partial<Card>> = { works: { fan: FRONT }, experience: { sticker: STICKER.experience } };
 export const portfolioCards = (): Card[] => [
   { file: "og/portfolio.png", kicker: person.name, title: "Ibuki Nagase", variant: "name", fan: FRONT },
+  { file: "og/learning.png", kicker: person.name, title: COPY.ja.nav.learning, sticker: "pencil" },
+  { file: "og/learning-en.png", kicker: "Ibuki Nagase", title: COPY.en.nav.learning, sticker: "pencil" },
   ...KEYS.flatMap((key) => [
     { file: `og/${key}.png`, kicker: "長瀬 唯楓のポートフォリオ", title: COPY.ja[key].title, ...CARD[key] },
     { file: `og/${key}-en.png`, kicker: "Portfolio of Ibuki Nagase", title: COPY.en[key].title, ...CARD[key] },
