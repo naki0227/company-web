@@ -108,6 +108,8 @@ The film is played from YouTube on `/portfolio` and `/en/portfolio`: put the vid
 3. Write Markdown (GitHub flavored: tables, code blocks, lists). Code blocks are coloured at build time; tag them with a language (`ts`, `swift`, `rust`, `go`, `bash`, … see `LANGS` in `site/posts.ts`). Every `##` heading becomes a table-of-contents entry once a post has three or more. Put images in `public/blog/<slug>/` and reference them as `/blog/<slug>/image.webp`.
 4. `npm run dev` and open `/blog`. Commit and push; the post, its share card (`/og/blog/<slug>.png`), related posts, the portfolio's "Writing" list, the RSS feed and the sitemap update on deploy.
 
+Mermaid: use a fenced `mermaid` code block. The build renders SVG using Mermaid 13 in Node; readers do not download Mermaid. For accessibility provide `accTitle: ...` and `accDescr: ...`. Wide figures scroll inside the article, the source can be opened and copied, and invalid diagrams fail the build with the post identifier.
+
 For reading notes, add a source in `site/books.ts` once per book or magazine issue, then set the post front matter `book` to its ID. The blog, book pages and portfolio share the same articles. Only sources with visible articles are listed.
 
 The share cards fetch Manrope, Noto Sans JP (subset to the characters used) and DM Mono from Google Fonts during the build. If that fails, every card falls back to `site/og-fallback.png` and the build still succeeds.

@@ -73,6 +73,8 @@ button { font: inherit; color: inherit; }
 /* The lighting filter halves the frame rate while scaling, so it is off until the sticker has its size. */
 .is-fly .st-top, .is-fly .st-ink { filter: none; }
 .st-ink { transform: translateZ(1px); backface-visibility: hidden; }
+.st[data-playful] { cursor: pointer; touch-action: manipulation; }
+.st[data-playful]:focus-visible { outline-offset: 8px; }
 
 /* Header and footer, the same on every page. */
 .hd { position: sticky; z-index: 20; top: 0; display: flex; align-items: center; gap: 6px 28px; padding: 14px var(--gutter); background: var(--bg); font-size: 15px; font-weight: 700; }
@@ -199,7 +201,7 @@ button { font: inherit; color: inherit; }
 :is(.news a, .post-row, .digest a, .pick a) { position: relative; padding-right: 34px; -webkit-tap-highlight-color: transparent; }
 :is(.news a, .post-row, .digest a, .pick a)::after { content: ""; position: absolute; top: 50%; right: 4px; width: 12px; height: 14px; margin-top: -7px; background: color-mix(in srgb, var(--ink) 52%, var(--bg)); clip-path: polygon(0 0, 100% 50%, 0 100%); }
 .pick a::after { rotate: 90deg; }
-:is(.news a, .post-row, .digest a, .pick a):active { background: var(--soft); box-shadow: 0 0 0 10px var(--soft); border-radius: 4px; }
+:is(.news a, .post-row, .digest a, .pick a):is(:active, :focus-visible) { background: var(--soft); box-shadow: 0 0 0 10px var(--soft); border-radius: 4px; }
 :is(.news a, .post-row, .digest a, .pick a):is(:active, :focus-visible)::after { background: var(--hot); }
 
 /* A short list of posts */
@@ -243,6 +245,8 @@ button { font: inherit; color: inherit; }
   .pill:hover { color: var(--bg); background: var(--ink); }
   .pill.main:hover { text-decoration: underline; text-underline-offset: 4px; }
   :is(.news a, .post-row, .digest a, .pick a):hover::after { background: var(--hot); translate: 5px 0; }
+  :is(.news a, .post-row, .digest a, .pick a):hover { background: var(--soft); box-shadow: 0 0 0 10px var(--soft); border-radius: 4px; }
+  :is(.news a, .post-row, .digest a, .pick a):hover strong { text-decoration: underline; text-underline-offset: 5px; }
   .pick a:hover::after { translate: 0 4px; }
 }
 @media (prefers-reduced-motion: no-preference) {
