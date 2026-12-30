@@ -40,7 +40,7 @@ const COPY = {
   },
   en: {
     nav: { works: "Work", jobs: "Experience", ways: "What I do", writing: "Writing", learning: "Learning log", contact: "Contact", skills: "Tools", about: "About me" },
-    works: { title: "Work", lead: "Why I made each one, and how.", short: "Seven apps and games, all made by me.", book: "How they are made", description: "What Ibuki Nagase has made, why and how: StudyReel, job match, Useful Map, Logiscore, Gojuon Minesweeper, Asobi Yokocho and Umeda Underground Navi." },
+    works: { title: "Work", lead: "Why I made each one, and how.", short: "Seven apps and games, run on my own.", book: "How they are made", description: "What Ibuki Nagase has made, why and how: StudyReel, job match, Useful Map, Logiscore, Gojuon Minesweeper, Asobi Yokocho and Umeda Underground Navi." },
     experience: { title: "Experience and skills", lead: "Internships, the tools I use, and the way here.", short: "", book: "Read more", description: "Ibuki Nagase's experience and skills: long and short internships, tools, education and activities." },
     film: "Play the self-introduction (22 seconds, YouTube)",
     alt: "Screens of Gojuon Minesweeper, StudyReel and Asobi Yokocho",

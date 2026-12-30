@@ -102,11 +102,11 @@ export const worksEn: Work[] = [
     status: "Live on the web",
     summary: "Browser mini games such as kendama and ring toss, with no sign-in and nothing to install.",
     problem:
-      "I wanted small games you can start in a spare minute and want to retry right away, built on Japanese pastimes and small everyday motions.",
+      "I wanted a place to play. If a good game came out of it, I meant to turn it into a product.",
     approach:
-      "A coding agent writes the game code. My part is choosing the subjects, writing the shared spec and deciding what gets checked before release. Difficulty is tuned to the success rate measured by letting bots play. Records stay in the player's browser.",
+      "AI makes all of it: the ideas, the code, the spec and the checks before release. The subjects are Japanese pastimes and small everyday motions. Difficulty is tuned to the success rate measured by letting bots play. Records stay in the player's browser.",
     learning:
-      "Once building gets fast, writing down what to check becomes the main job. Every fix goes back into the spec as one more line, so it helps the next game too.",
+      "Every fix goes back into the spec as one more line, so it helps the next game too. The AI now reads that spec and adds games one at a time on a schedule.",
     stack: ["JavaScript", "three.js", "Rapier", "matter.js"],
     links: [
       { label: "Play", href: "https://asobi.enludus.com" },
