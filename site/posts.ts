@@ -2,6 +2,7 @@ import { readdirSync, readFileSync, existsSync } from "node:fs";
 import { join } from "node:path";
 import { Marked, Renderer } from "marked";
 import { createHighlighter, type Highlighter } from "shiki";
+import { findBook } from "./books";
 
 export type Post = {
   slug: string;
@@ -10,6 +11,8 @@ export type Post = {
   updated?: string;
   description: string;
   tags: string[];
+  /** Reading source, identified by a book or magazine issue in site/books.ts. */
+  book?: string;
   draft: boolean;
   /** "tech" for deep technical write-ups, "story" (default) for readable posts, "release" for the notes of one app version. */
   kind: "story" | "tech" | "release";
@@ -209,6 +212,10 @@ export async function loadPosts(root: string, { includeDrafts }: { includeDrafts
     if (!/^\d{4}-\d{2}-\d{2}$/.test(date)) {
       throw new Error(`content/blog/${file}: date must look like 2026-10-19`);
     }
+    const book = typeof data.book === "string" ? data.book : undefined;
+    if (data.book !== undefined && !findBook(book)) {
+      throw new Error(`content/blog/${file}: book must identify a source in site/books.ts`);
+    }
     const draft = data.draft === "true";
     if (draft && !includeDrafts) continue;
     const { body: main, updates } = takeUpdates(body);
@@ -228,6 +235,7 @@ export async function loadPosts(root: string, { includeDrafts }: { includeDrafts
       updated: data.updated ? String(data.updated) : undefined,
       description: String(data.description ?? ""),
       tags,
+      book,
       draft,
       kind: data.type === "tech" || data.type === "release" ? data.type : "story",
       html,

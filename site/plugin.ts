@@ -7,8 +7,9 @@ import { companyCards, companyPages } from "./company";
 import { fillPages, handWrittenCards, withShell } from "./shell";
 import { renderCards, type Card } from "./og";
 import { loadPosts, type Post } from "./posts";
+import { bookGroups } from "./books";
 import { portfolioCards, portfolioPages } from "./portfolio";
-import { blogIndexPage, feed, fontLinks, logPages, notFoundPage, postPage, sitemap, subject } from "./pages";
+import { blogIndexPage, feed, fontLinks, logPages, notFoundPage, postPage, readingPages, sitemap, subject } from "./pages";
 
 /** The notes of one version are read from the app's page; every list of posts leaves them out. */
 const listed = (posts: Post[]) => posts.filter((p) => p.kind !== "release");
@@ -19,6 +20,7 @@ function pages(posts: Post[]) {
   const files = new Map<string, string>([
     ...portfolioPages(articles),
     ...companyPages(),
+    ...readingPages(articles),
     ["blog.html", blogIndexPage(articles)],
     ["404.html", notFoundPage(articles)],
     ["blog/feed.xml", feed(articles.filter((p) => !p.draft))],
@@ -40,6 +42,8 @@ function cards(posts: Post[], root: string): Card[] {
     { file: "og/home.png", kicker: "Apps and games by one person", title: "Things to get excited about.", fan: TOP },
     { file: "og/ja.png", kicker: "個人でつくるアプリとゲーム", title: "ワクワクを\u200bつくる。", fan: TOP },
     { file: "og/blog.png", kicker: "つくっているもの、学んだこと、考えたことの記録。", title: "Blog", theme: "t-blog", sticker: "pencil" },
+    { file: "og/blog/books.png", kicker: "読書と技術学習の記録", title: "読んだ技術書・技術誌", theme: "t-blog", sticker: "pencil" },
+    ...bookGroups(posts).map(({ book }): Card => ({ file: `og/blog/books/${book.id}.png`, kicker: "読書記録", title: book.title, theme: "t-blog", sticker: "pencil" })),
     ...portfolioCards(),
     ...companyCards(),
     ...posts.map((p): Card => ({ file: `og/blog/${p.slug}.png`, kicker: dot(p.date), title: p.title, theme: "t-blog", sticker: subject(p) })),

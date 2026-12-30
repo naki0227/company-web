@@ -45,6 +45,7 @@ No environment variables are required.
 | `/quick`, `/en/quick` | Every way out in one tap: the apps, GitHub, Zenn. Also `site/company.tsx` |
 | `/portfolio`, `/portfolio/works`, `/portfolio/experience` and `/en/…` | Portfolio: the short version, then how each thing was made, and jobs and skills. Static HTML from `site/portfolio.ts`; the facts are in `site/profile.ts` and `site/profile-en.ts` |
 | `/blog`, `/blog/<slug>` | Blog, static HTML from `content/blog/*.md` |
+| `/blog/books`, `/blog/books/<book-id>` | 読んだ技術書・技術誌の一覧と、その本を出典とする記事一覧。 |
 | `/blog/<slug>/log`, `/blog/<slug>/log/<date>` | The `## 更新（YYYY-MM-DD）` sections of a post that has five or more, taken out of it by the build. `short:` in the front matter is what the post is called there. No new ones are added |
 | `/products/<app>#releases` | An app's versions, from `content/releases/<app>.md` |
 | `/blog/feed.xml`, `/sitemap.xml`, `/404` | Generated at build time |
@@ -99,12 +100,15 @@ The film is played from YouTube on `/portfolio` and `/en/portfolio`: put the vid
    tags: [設計, Swift]
    # updated: 2026-10-25   (optional)
    # draft: true           (optional: shown in npm run dev only)
+   # book: software-design-2027-01 # optional: 読書記録の書籍ID (site/books.ts)
    # type: tech            (optional: a deep technical write-up; default is a readable "story" post)
    ---
    ```
 
 3. Write Markdown (GitHub flavored: tables, code blocks, lists). Code blocks are coloured at build time; tag them with a language (`ts`, `swift`, `rust`, `go`, `bash`, … see `LANGS` in `site/posts.ts`). Every `##` heading becomes a table-of-contents entry once a post has three or more. Put images in `public/blog/<slug>/` and reference them as `/blog/<slug>/image.webp`.
 4. `npm run dev` and open `/blog`. Commit and push; the post, its share card (`/og/blog/<slug>.png`), related posts, the portfolio's "Writing" list, the RSS feed and the sitemap update on deploy.
+
+For reading notes, add a source in `site/books.ts` once per book or magazine issue, then set the post front matter `book` to its ID. The blog, book pages and portfolio share the same articles. Only sources with visible articles are listed.
 
 The share cards fetch Manrope, Noto Sans JP (subset to the characters used) and DM Mono from Google Fonts during the build. If that fails, every card falls back to `site/og-fallback.png` and the build still succeeds.
 

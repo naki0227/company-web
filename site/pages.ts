@@ -7,6 +7,7 @@ import type { StickerId } from "../src/sticker-list";
 import { BookLink, Mark, Sticker, StickerDefs } from "../src/stickers";
 import { lazyCss } from "./fonts";
 import type { Post, Update } from "./posts";
+import { bookGroups, bookPath, booksPath, findBook } from "./books";
 import { person } from "./profile";
 import { cardTags, html, trail } from "./shell";
 
@@ -203,6 +204,7 @@ export function blogIndexPage(posts: Post[]) {
   <h1 class="lat" id="blog-title" data-letters>Blog</h1>
   ${sticker("pencil")}
   <p>つくっているもの、学んだこと、考えたことの記録。</p>
+  <p><a class="pill" href="${booksPath}">読んだ技術書・技術誌 →</a></p>
 </section>
 <section class="list" aria-label="記事一覧">
   ${filter}
@@ -226,6 +228,47 @@ export function blogIndexPage(posts: Post[]) {
     { ...BLOG, stickers: ["pencil"] },
     main,
   );
+}
+
+/** Reading sources, grouped without copying the articles. */
+export function readingPages(posts: Post[]) {
+  const groups = bookGroups(posts);
+  const index = layout(
+    { title: "読んだ技術書・技術誌 | Enludus", description: "読書をきっかけに学んだ技術と検証の記録。書籍・技術誌ごとに記事を探せます。", path: booksPath, image: "/og/blog/books.png" },
+    { ...BLOG, inside: true, stickers: ["pencil"] },
+    `<section class="head reading-head" aria-labelledby="books-title">
+  ${crumb([["ブログ", "/blog"], ["読んだ技術書・技術誌"]])}
+  <h1 id="books-title">読んだ技術書・技術誌</h1>
+  <p>読んだ箇所から、気になったことを調べたり実際に試したりした記録。読書中の本も含めています。</p>
+</section>
+<section class="list" aria-label="書籍・技術誌一覧">
+  <ol class="posts">${groups.map(({ book, posts: notes }) => `<li>
+    <a class="post-row" href="${bookPath(book.id)}">
+      <time datetime="${notes[0].date}">${dot(notes[0].date)}</time>
+      <strong class="post-row-title">${esc(book.title)}</strong>
+      <span class="post-row-desc">${esc(book.publisher)} · ${book.kind} · ${notes.length}件の読書記録</span>
+      <span class="post-row-tags">詳細を見る →</span>
+    </a>
+  </li>`).join("")}</ol>
+</section>`
+  );
+  const files: [string, string][] = [["blog/books.html", index]];
+  for (const { book, posts: notes } of groups) {
+    const main = `<section class="head reading-head" aria-labelledby="book-title">
+  ${crumb([["ブログ", "/blog"], ["読んだ技術書・技術誌", booksPath], [book.title]])}
+  <h1 id="book-title">${esc(book.title)}</h1>
+  <p>${esc(book.publisher)} · ${book.kind} · ${notes.length}件の読書記録</p>
+  <p><a class="pill" href="${esc(book.source)}"${external(book.source)}>出版社の紹介ページ ↗</a></p>
+</section>
+<section class="list" aria-label="この本の読書記録">
+  ${postRows(notes)}
+</section>`;
+    files.push([`blog/books/${book.id}.html`, layout(
+      { title: `${book.title}の読書記録 | Enludus`, description: `${book.title}を読んで学んだこと、試したことの記録。`, path: bookPath(book.id), image: `/og/blog/books/${book.id}.png`, noindex: notes.every((p) => p.draft) },
+      { ...BLOG, inside: true, stickers: ["pencil"] }, main
+    )]);
+  }
+  return files;
 }
 
 function related(post: Post, all: Post[]) {
@@ -333,6 +376,7 @@ export const logPages = (post: Post): [string, string][] =>
 export function postPage(post: Post, all: Post[]) {
   // Versions follow versions, articles follow articles.
   const release = post.kind === "release";
+  const book = findBook(post.book);
   const row = all.filter((p) => (p.kind === "release") === release);
   const i = row.indexOf(post);
   const newer = row[i - 1];
@@ -353,6 +397,7 @@ export function postPage(post: Post, all: Post[]) {
       post.updated ? `<span>更新 <time datetime="${post.updated}">${dot(post.updated)}</time></span>` : ""
     }<span>${post.minutes}分で読めます</span>${release ? "" : `<span>${kindLabel(post)}</span>`}${post.draft ? '<b class="badge">下書き</b>' : ""}</p>
     <h1>${esc(post.title)}</h1>
+    ${book ? `<p class="post-meta reading-source">読書記録：<a href="${bookPath(book.id)}">${esc(book.title)}</a></p>` : ""}
     ${post.description ? `<p class="post-lead">${esc(post.description)}</p>` : ""}
     ${post.tags.length ? `<ul class="tags">${post.tags.map((t) => `<li><a href="/blog?tag=${encodeURIComponent(t)}">#${esc(t)}</a></li>`).join("")}</ul>` : ""}
   </header>
@@ -466,6 +511,8 @@ ${items}
 export function sitemap(posts: Post[]) {
   const urls = [
     ...STATIC_PATHS.map((path) => `  <url><loc>${SITE}${path}</loc></url>`),
+    `  <url><loc>${SITE}${booksPath}</loc></url>`,
+    ...bookGroups(posts).map(({ book, posts: notes }) => `  <url><loc>${SITE}${bookPath(book.id)}</loc><lastmod>${notes[0].updated ?? notes[0].date}</lastmod></url>`),
     ...posts.flatMap((p) => [
       `  <url><loc>${SITE}/blog/${p.slug}</loc><lastmod>${p.updated ?? p.date}</lastmod></url>`,
       ...(p.log.length ? [{ path: logPath(p), date: p.log.at(-1)!.date }, ...p.log] : []).map((u) => `  <url><loc>${SITE}${u.path}</loc><lastmod>${u.date}</lastmod></url>`),
