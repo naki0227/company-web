@@ -9,7 +9,7 @@ export type LearningEntry = {
   title: Localized;
   summary: Localized;
   source: { label: Localized; href: string };
-  status: "started" | "practiced" | "completed";
+  status: "started" | "in-progress" | "practiced" | "completed";
 };
 
 const entries: LearningEntry[] = [
@@ -18,11 +18,11 @@ const entries: LearningEntry[] = [
     date: "2026-12-30",
     title: { ja: "AWS認定クラウドプラクティショナー", en: "AWS Certified Cloud Practitioner" },
     summary: {
-      ja: "Progateの試験対策コースで学習を開始。AWSのサービスやクラウドの基礎を改めて整理する。",
-      en: "Started the Progate exam preparation course to review AWS services and cloud fundamentals.",
+      ja: "Progateの試験対策コースを6/20レッスンまで進めた。クラウドの利点と費用、Well-Architectedの6つの柱、CAFと7Rの移行戦略、責任共有モデル、暗号化・監視・セキュリティサービスを学習。伸縮性をKubernetesのスケーリング、可逆的な変更をGitのコミットに結びつけて整理した。",
+      en: "Completed 6 of 20 lessons in Progate’s exam preparation course. Studied cloud benefits and costs, the six Well-Architected pillars, CAF and the 7 Rs of migration, shared responsibility, encryption, monitoring and security services. Connected elasticity to Kubernetes scaling and reversible changes to Git commits.",
     },
     source: { label: { ja: "Progateのコース", en: "Progate course" }, href: "https://progate.com/courses/feature/aws-clf" },
-    status: "started",
+    status: "in-progress",
   },
   {
     id: "dns-practice",
@@ -40,6 +40,7 @@ const entries: LearningEntry[] = [
 export const learningEntries = [...entries].sort((a, b) => b.date.localeCompare(a.date));
 export const learningStatus = {
   started: { ja: "学習開始", en: "Started" },
+  "in-progress": { ja: "学習中", en: "In progress" },
   practiced: { ja: "実際に検証", en: "Explored" },
   completed: { ja: "学習完了", en: "Completed" },
 } as const;
