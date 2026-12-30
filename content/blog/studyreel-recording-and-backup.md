@@ -235,4 +235,4 @@ container = try ModelContainer(
 
 ## 更新（2026-12-22）
 
-全体の流れの図の「前面カメラ」を「前面・背面カメラ」に直しました。2.3 から、撮影中でも `switchCamera(to:isLandscape:)` で入力をつけ替えられます。つけ替えると向きと鏡写しが既定に戻るので、`commitConfiguration()` の前に合わせ直しています。中身は「[カメラを止めない休憩](/blog/studyreel-2-3)」に書きました。
+全体の流れの図の「前面カメラ」を「前面・背面カメラ」に直しました。2.3 から、撮影中でも `switchCamera(to:isLandscape:)` で入力をつけ替えられます。つけ替えると向きと鏡写しが既定に戻るので、`commitConfiguration()` の前に合わせ直しています。中身は「[StudyReel 2.3：撮影を続けたまま休憩できるようになりました](/blog/studyreel-2-3)」に書きました。
