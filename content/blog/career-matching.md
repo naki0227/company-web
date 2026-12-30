@@ -1,5 +1,5 @@
 ---
-title: job match の求人照合を全部書く ── 公式サイト探索・取得境界・選択式の AI 判定・unknown の型
+title: job match の求人照合のしくみ
 date: 2026-10-19
 description: 企業名から公式サイトをたどって求人を見つけ、SSRF と robots を守って取得し、ラベル付きの断片に分け、決定的な parser と選択肢だけの AI 判定で 8 軸を読み、unknown を 0 点にせず比較する。job match の照合パイプラインをソースごと追います。
 tags: [job match, TypeScript, Hono, Supabase, PostgreSQL, Playwright, 設計]
@@ -11,7 +11,7 @@ updated: 2026-10-25
 
 job match は、公開求人と利用者の希望を、8 つの軸と 3 つの必須条件で比べる Web アプリです。結果は軸ごとの「近い / 相違 / 一部近い / 不明」と、ページ上の根拠だけで、総合点は出しません。
 
-求人を見つけるところから比較の結果を保存するところまでを、コード・ADR・migration の値で順に書きます。設計の柱は 1 つで、**書いていないことを推測で埋めない** です。以下のほとんどの判断は、ここから来ています。
+求人を見つけるところから比較の結果を保存するところまでを、コード・ADR・migration の値で順に書きます。設計の柱は 1 つで、書いていないことを推測で埋めないです。以下のほとんどの判断は、ここから来ています。
 
 ## 1. 全体の構成
 
@@ -104,7 +104,7 @@ crawler の 1 サイクルは、30 日を過ぎた本文の削除 → 解析 job
 
 `parsePublicUrl` は、HTTPS の 443 番だけ、認証情報付き URL は拒否、`localhost` や `.internal` などの名前も拒否します。IP は IANA の特別用途範囲を `BlockList` に入れて判定し、IPv6 は `2000::/3` のうち文書用などを除いた範囲だけを公開とみなします。
 
-接続時には、DNS の **全回答** が公開 IP であることを確かめ、選んだ IP を `https.request` の `lookup` callback に返します。検査した IP と接続する IP が同じになるので、DNS rebinding で内部に向けられることはありません。リダイレクトは自分で追い、1 hop ごとに同じ検査をやり直します。
+接続時には、DNS の全回答が公開 IP であることを確かめ、選んだ IP を `https.request` の `lookup` callback に返します。検査した IP と接続する IP が同じになるので、DNS rebinding で内部に向けられることはありません。リダイレクトは自分で追い、1 hop ごとに同じ検査をやり直します。
 
 | 上限 | 値 |
 | --- | --- |
@@ -165,7 +165,7 @@ JSON-LD のない採用ページが同じ形のリンクを 3 件以上（`LISTI
 
 ## 6. 抽出：ラベルと値を離さない
 
-`source-extractor.ts`（`html-v5`）は parse5 で HTML を読み、`script`・`style`・`nav`・`footer`・`hidden`・`aria-hidden`・inline の `display:none` を除いた見える本文を、ページ順の **fragment** に分けます。
+`source-extractor.ts`（`html-v5`）は parse5 で HTML を読み、`script`・`style`・`nav`・`footer`・`hidden`・`aria-hidden`・inline の `display:none` を除いた見える本文を、ページ順の fragment に分けます。
 
 ```ts
 // apps/crawler/src/source-extractor.ts
@@ -182,7 +182,7 @@ export type SourceFragment = SourceSection & { section?: string };
 
 ### 分割はロスなく
 
-AI に渡す context は、件数や総文字数で **選別しません**（ADR-044）。以前は 60 断片・12,000 字の上限を超えると keyword を含む断片を優先していましたが、それでは言い換えの多い軸ほど情報が落ちます。
+AI に渡す context は、件数や総文字数で選別しません（ADR-044）。以前は 60 断片・12,000 字の上限を超えると keyword を含む断片を優先していましたが、それでは言い換えの多い軸ほど情報が落ちます。
 
 上限 `CRAWLER_MAX_EXCERPT_CHARS`（本番 200）は、情報を削るためではなく、根拠として保存する引用を有限の長さにするためだけに使います。切る位置は文末か箇条の記号（■・※↓【 など）、なければ空白で、語の途中で切るのは空白のない連続が上限を超えるときだけです。分割で失われる文字はありません。
 
@@ -190,7 +190,7 @@ AI に渡す context は、件数や総文字数で **選別しません**（ADR
 
 ## 7. 決定的に読めるものは、先に読む
 
-優先順位は **構造化された事実 > 明示的な rule > Jev の意味判定 > unknown** です。
+優先順位は構造化された事実 > 明示的な rule > Jev の意味判定 > unknown です。
 
 ### 求人の事実
 
@@ -476,7 +476,7 @@ JS でしか一覧を描かず、ATS にも自社の採用ドメインにも案�
 
 ## 更新（2026-10-25）
 
-解析の受付に、**cache hit を含むすべての要求の上限** を足しました（Issue #42、ADR-039 の追記）。
+解析の受付に、cache hit を含むすべての要求の上限を足しました（Issue #42、ADR-039 の追記）。
 
 - 取得済みの評価を使い回す要求は軽いのですが、無制限ではありません。データベースの読み取りと Match の作成を大量に繰り返す自動化を防ぐため、新規解析の厳しい上限とは別に、利用者ごとの緩い上限を置きました。
 - 数えるのは `consume_analysis_request_allowance`。利用者単位の advisory lock の下で、期間内の要求を数えて、上限内なら 1 件を追記します。API は認証の直後、本文の検証より前に確認します。超えたら 429 `analysis_rate_limited` を返し、新規解析の上限（`analysis_quota_exceeded`）とは別の code にしています。確認できなかったときは 503 です。

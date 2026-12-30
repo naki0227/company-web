@@ -103,8 +103,6 @@ function jobRows(jobs: Jobs, lang: Lang) {
     .join("");
 }
 
-/** The logo has three pieces and there are three things to say, so each one inks its own piece. */
-const PIECES = ["base", "bar", "play"] as const;
 
 /** What a language has to say. */
 const facing = (lang: Lang) =>
@@ -188,8 +186,8 @@ ${section("jobs", `<div class="beside">
     ])}
     ${html(el(BookLink, { href: to.experience, theme: "t-paper", sticker: "mug", title: t.experience.title, label: t.experience.book, land: true }))}
   </div>`)}
-${section("ways", `<ul class="caps">${caps.map((c, i) => `
-    <li><span data-piece="${i}">${html(el(Mark, { className: "cap-mark", on: PIECES[i] }))}</span><div><h3>${esc(c.title)}</h3><p>${esc(c.text)}</p></div></li>`).join("")}
+${section("ways", `<ul class="caps">${caps.map((c) => `
+    <li><h3>${esc(c.title)}</h3><p>${esc(c.text)}</p></li>`).join("")}
   </ul>`)}
 ${section("writing", `${html(el(PostList, { posts: posts.slice(0, 3).map(({ slug, title, date }) => ({ slug, title, date })), lang }))}
   <p class="news-all"><a class="pill" href="/blog">${t.allPosts}</a> <a class="pill" href="/blog/books">${en ? "Reading notes (Japanese)" : "読んだ技術書・技術誌"}</a>${t.postsNote ? `<span>${t.postsNote}</span>` : ""}</p>`)}

@@ -134,16 +134,16 @@ export const worksEn: Work[] = [
 
 export const capabilitiesEn = [
   {
-    title: "Easy to change later",
-    text: "I build APIs and processing in Go and Rust. Deciding the boundaries for errors, state and data first makes it possible to see how far a change reaches.",
+    title: "Server side (Go, Rust)",
+    text: "APIs and video processing. I settle how errors and state are handled before writing the rest.",
   },
   {
-    title: "Listen, then decide",
-    text: "I ask who is stuck and on what, then separate what to build from what not to. Depending on what is needed, I build web screens or iOS apps.",
+    title: "Web and iOS screens",
+    text: "React and SwiftUI. I ask who is stuck and on what, and we also decide what not to build.",
   },
   {
-    title: "Keep fixing after release",
-    text: "I set up tests and CI, then work through the bugs and requests that arrive after launch. I'm learning AWS and Kubernetes by building practice environments.",
+    title: "Fixes after release",
+    text: "Tests and CI, bug fixes, and requests that come in from reviews. I am still learning AWS and Kubernetes.",
   },
 ];
 

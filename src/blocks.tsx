@@ -20,13 +20,14 @@ export function Heading({ id, children }: { id: string; children: string }) {
   );
 }
 
-/** Who runs Enludus, and the book about them: on the top and on /about. */
-export function Facts({ lang }: { lang: Lang }) {
-  const { label, rows } = copy[lang].facts;
+/** Who runs Enludus, and the book about them: on the top and on /about. `about`: the book of /about lies beside it. */
+export function Facts({ lang, about }: { lang: Lang; about?: boolean }) {
+  const { company, facts } = copy[lang];
+  const { label, rows } = facts;
   return (
     <section className="sec" id="facts" aria-labelledby="h-facts">
       <Heading id="h-facts">{label}</Heading>
-      <div className="beside">
+      <div className={about ? "beside is-two" : "beside"}>
         <dl className="facts">
           {rows.map(({ name, value }) => (
             <div key={name}>
@@ -35,6 +36,7 @@ export function Facts({ lang }: { lang: Lang }) {
             </div>
           ))}
         </dl>
+        {about && <BookLink href={ROUTES.about[lang]} theme="t-paper" title="Enludus" label={company.more} />}
         <BookLink href={ROUTES.portfolio[lang]} theme="t-card" title="Ibuki Nagase" label={SHELL[lang].portfolio} />
       </div>
     </section>
@@ -57,11 +59,13 @@ function Links({ links }: { links: Link[] }) {
 
 type Row = { id: ProductId; name: string; headline: string; alt: string; links: Link[] };
 
-/** One product: its book and three screens on one side, words on the other. `at`: its place in the list; the sides alternate. */
-export function ProductRow({ id, name, headline, alt, links, lang, at, meta, children }: Row & { lang: Lang; at: number; meta: ReactNode; children?: ReactNode }) {
-  const flip = at % 2 === 1;
+/** One product: words, its book and three of its screens. `at`: its place in a list whose sides alternate; without one the screens
+    stand in a row, whole and sharp, as in a catalogue. */
+export function ProductRow({ id, name, headline, alt, links, lang, at, meta, children }: Row & { lang: Lang; at?: number; meta: ReactNode; children?: ReactNode }) {
+  const plain = at === undefined;
+  const flip = !plain && at % 2 === 1;
   return (
-    <article className={`p${flip ? " is-flip" : ""}`} id={id}>
+    <article className={`p${plain ? " is-plain" : flip ? " is-flip" : ""}`} id={id}>
       <Shelf fan={fanOf(id, lang)} alt={alt} flip={flip} title={name} {...bookOf(id, lang)} />
       <div className="p-text">
         <h3 className={latin(name)}>{breakable(name)}</h3>

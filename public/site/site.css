@@ -8,11 +8,14 @@ img { max-width: 100%; height: auto; }
 .list { max-width: 1240px; margin: 0 auto; padding: 0 var(--gutter) clamp(80px, 10vw, 150px); }
 .posts { margin: 0; padding: 0; list-style: none; }
 .posts > li[hidden] { display: none; }
-.posts > li + li { margin-top: clamp(34px, 3.6vw, 50px); }
+.posts > li + li { margin-top: 22px; }
+.posts.is-lead > li:first-child { margin-bottom: clamp(40px, 4vw, 56px); }
+.posts.is-lead > li:first-child .post-row-title { font-size: clamp(25px, 3vw, 42px); line-height: 1.45; }
+.posts.is-lead > li:first-child .post-row-desc { margin-top: 8px; }
 .post-row { display: grid; grid-template-columns: 8em minmax(0, 1fr); gap: 4px 28px; text-decoration: none; }
 .post-row > * { grid-column: 2; }
 .post-row time { grid-column: 1; font: 700 16px/2.1 var(--lat); overflow-wrap: anywhere; }
-.post-row-title { font-size: clamp(20px, 2vw, 27px); line-height: 1.55; }
+.post-row-title { font-size: clamp(18px, 1.5vw, 21px); line-height: 1.7; }
 .post-row-desc { color: var(--sub); }
 .post-row-tags { display: flex; flex-wrap: wrap; gap: 0 14px; color: var(--sub); font-size: 15px; }
 .badge { margin-right: 10px; color: var(--sub); }

@@ -63,11 +63,8 @@ html:not(.js) .note { display: none; }
 .p .fold { margin-top: 14px; }
 
 /* Skills: each point inks one piece of the logo. */
-.caps { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: clamp(28px, 5vw, 80px); }
-.cap-mark { display: block; width: min(150px, 50%); margin-bottom: 26px; overflow: visible; }
-.cap-mark path { fill: var(--pale); }
-.cap-mark .on { fill: var(--ink); }
-.caps h3 { margin-bottom: 8px; font-size: clamp(20px, 1.8vw, 25px); line-height: 1.5; }
+.caps li { display: grid; grid-template-columns: minmax(0, 15em) minmax(0, 36em); gap: 6px clamp(28px, 5vw, 72px); padding: 20px 0; border-top: 1px solid var(--pale); }
+.caps h3 { font-size: 18px; line-height: 1.8; }
 /* A term and its rows: skills, and jobs. */
 .rows div { display: grid; grid-template-columns: 9em minmax(0, 1fr); gap: 14px 28px; }
 .rows div + div { margin-top: 22px; }
@@ -123,9 +120,7 @@ html:not(.js) .note { display: none; }
   .intro, .about { grid-template-columns: minmax(0, 1fr); }
   .intro { padding-top: 20px; }
   .lock-field { margin-top: 12px; text-align: center; font-size: min(16px, 4.1vw); }
-  .caps { grid-template-columns: minmax(0, 1fr); gap: 34px; }
-  .caps li { display: grid; grid-template-columns: 64px minmax(0, 1fr); gap: 20px; }
-  .cap-mark { width: 64px; margin: 6px 0 0; }
+  .caps li { grid-template-columns: minmax(0, 1fr); }
   .rows div { grid-template-columns: minmax(0, 1fr); gap: 0; }
   .rows dd { grid-column: 1; }
   .rows dd + dd { margin-top: 18px; }
@@ -141,6 +136,7 @@ html:not(.js) .note { display: none; }
 
 /* The short learning log is a dated notebook, not a second blog. */
 .learning-digest .digest { margin-top: 18px; }
+.learning-digest strong { min-width: 0; overflow-wrap: anywhere; }
 .learning-log { max-width: 1320px; margin: 0 auto; padding: 0 var(--gutter) clamp(60px, 8vw, 112px); }
 .learning-day { display: grid; grid-template-columns: 10em minmax(0, 1fr); gap: 20px; padding: 32px 0; border-top: 1px solid var(--soft); }
 .learning-day h2 { font: 700 22px/1.6 var(--lat); }

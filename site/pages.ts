@@ -174,18 +174,17 @@ const BLOG: Place = { page: "blog", theme: "t-blog", ground: "#f8f3e9", css: ["/
 
 const kindLabel = (post: Post) => ({ story: "読みもの", tech: "技術記事", release: "更新履歴" })[post.kind];
 
-function postRows(posts: Post[]) {
+/** `lead`: the first one is large, with its description. */
+function postRows(posts: Post[], lead = false) {
   if (!posts.length) return `<p class="empty">最初の記事を準備しています。</p>`;
-  return `<ol class="posts">${posts
+  return `<ol class="posts${lead ? " is-lead" : ""}">${posts
     .map(
-      (post) => `
+      (post, i) => `
     <li data-tags="${esc([`kind:${post.kind}`, ...post.tags].join("|"))}" data-reveal>
       <a class="post-row" href="/blog/${post.slug}">
         <time datetime="${post.date}">${dot(post.date)}</time>
         <strong class="post-row-title">${post.draft ? '<b class="badge">下書き</b>' : ""}${esc(post.title)}</strong>
-        <span class="post-row-desc">${esc(post.description)}</span>
-        <span class="post-row-tags">${[kindLabel(post), ...post.tags.map((t) => `#${esc(t)}`)].map((t) => `<span>${t}</span>`).join("")}</span>
-      </a>
+${i || !lead ? "" : `        <span class="post-row-desc">${esc(post.description)}</span>\n`}      </a>
     </li>`,
     )
     .join("")}
@@ -202,13 +201,12 @@ export function blogIndexPage(posts: Post[]) {
   const main = `
 <section class="head" aria-labelledby="blog-title">
   <h1 class="lat" id="blog-title" data-letters>Blog</h1>
-  ${sticker("pencil")}
   <p>つくっているもの、学んだこと、考えたことの記録。</p>
   <p><a class="pill" href="${booksPath}">読んだ技術書・技術誌 →</a></p>
 </section>
 <section class="list" aria-label="記事一覧">
   ${filter}
-  ${postRows(posts)}
+  ${postRows(posts, true)}
   <p class="empty" data-filter-empty hidden>このタグの記事はまだありません。</p>
 </section>`;
   return layout(
@@ -225,7 +223,7 @@ export function blogIndexPage(posts: Post[]) {
         author: { "@type": "Person", name: person.name },
       },
     },
-    { ...BLOG, stickers: ["pencil"] },
+    BLOG,
     main,
   );
 }
@@ -402,7 +400,6 @@ export function postPage(post: Post, all: Post[]) {
     }<span>${post.minutes}分で読めます</span>${release ? "" : `<span>${kindLabel(post)}</span>`}${post.draft ? '<b class="badge">下書き</b>' : ""}</p>
     <h1>${esc(post.title)}</h1>
     ${book ? `<p class="post-meta reading-source">読書記録：<a href="${bookPath(book.id)}">${esc(book.title)}</a></p>` : ""}
-    ${post.description ? `<p class="post-lead">${esc(post.description)}</p>` : ""}
     ${post.tags.length ? `<ul class="tags">${post.tags.map((t) => `<li><a href="/blog?tag=${encodeURIComponent(t)}">#${esc(t)}</a></li>`).join("")}</ul>` : ""}
   </header>
   <div class="post-body${toc ? " with-toc" : ""}">
