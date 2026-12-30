@@ -191,7 +191,7 @@ ${section("ways", `<ul class="caps">${caps.map((c, i) => `
     <li><span data-piece="${i}">${html(el(Mark, { className: "cap-mark", on: PIECES[i] }))}</span><div><h3>${esc(c.title)}</h3><p>${esc(c.text)}</p></div></li>`).join("")}
   </ul>`)}
 ${section("writing", `${html(el(PostList, { posts: posts.slice(0, 3).map(({ slug, title, date }) => ({ slug, title, date })), lang }))}
-  <p class="news-all"><a class="pill" href="/blog">${t.allPosts}</a>${t.postsNote ? `<span>${t.postsNote}</span>` : ""}</p>`)}
+  <p class="news-all"><a class="pill" href="/blog">${t.allPosts}</a> <a class="pill" href="/blog/books">${en ? "Reading notes (Japanese)" : "読んだ技術書・技術誌"}</a>${t.postsNote ? `<span>${t.postsNote}</span>` : ""}</p>`)}
 ${section("contact", `<p>${t.contact}</p>
   ${html(el(BusinessCard, { email: person.email, stickers: ["study", "kana", "stall"] }))}
   <p class="contact-links">${html(el(Social, { named: true }))}</p>`, "sec contact")}

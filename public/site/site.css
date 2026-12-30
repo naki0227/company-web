@@ -111,3 +111,7 @@ img { max-width: 100%; height: auto; }
   .post-row-desc { display: -webkit-box; overflow: hidden; -webkit-box-orient: vertical; -webkit-line-clamp: 2; }
   .prose { font-size: 16px; }
 }
+
+/* Reading index and book details share the blog's list layout. Long Japanese titles need no overlapping sticker. */
+.reading-head h1 { margin-top: 20px; font-size: clamp(32px, 5vw, 64px); overflow-wrap: anywhere; }
+.reading-source a { text-decoration: underline; text-underline-offset: 4px; }
