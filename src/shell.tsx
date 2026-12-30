@@ -93,6 +93,7 @@ export function SiteFooter({ lang, page, children }: { lang: Lang; page: Page; c
         </button>
       </nav>
       <span>© 2026 Enludus</span>
+      <p className="ft-affiliate">{lang === "ja" ? "Amazonのアソシエイトとして、Enludusは適格販売により収入を得ています。" : "As an Amazon Associate, Enludus earns from qualifying purchases."}</p>
     </footer>
   );
 }

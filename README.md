@@ -110,7 +110,7 @@ The film is played from YouTube on `/portfolio` and `/en/portfolio`: put the vid
 
 Mermaid: use a fenced `mermaid` code block. The build renders SVG using Mermaid 13 in Node; readers do not download Mermaid. For accessibility provide `accTitle: ...` and `accDescr: ...`. Wide figures scroll inside the article, the source can be opened and copied, and invalid diagrams fail the build with the post identifier.
 
-For reading notes, add a source in `site/books.ts` once per book or magazine issue, then set the post front matter `book` to its ID. The blog, book pages and portfolio share the same articles. Only sources with visible articles are listed.
+For reading notes, add a source in `site/books.ts` once per book or magazine issue, then set the post front matter `book` to its ID. The blog, book pages and portfolio share the same articles. Only sources with visible articles are listed. For an eligible book, put the owner-provided Amazon Associates product link in its optional `amazon` field. The details page labels it as advertising, keeps the publisher link, and discloses the association. Do not invent tracking IDs or copy Amazon product images or prices.
 
 The share cards fetch Manrope, Noto Sans JP (subset to the characters used) and DM Mono from Google Fonts during the build. If that fails, every card falls back to `site/og-fallback.png` and the build still succeeds.
 
