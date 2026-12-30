@@ -1,5 +1,5 @@
 ---
-title: 音を流して、教材ごとに勉強時間をためる ── StudyReel 1.5
+title: 音を流しながら、教材ごとに勉強時間をためる
 date: 2026-10-20
 description: iOS アプリ StudyReel のバージョン 1.5 が App Store に出ました。勉強中に音を流せること、教材ごとの記録、記録の共有、1 週間分の Vlog など、使う人にとって何が変わったかを書きます。
 tags: [StudyReel, iOS, 新機能]
@@ -7,7 +7,7 @@ tags: [StudyReel, iOS, 新機能]
 
 StudyReel のバージョン 1.5 が、2026 年 10 月 20 日に [App Store](https://apps.apple.com/jp/app/id6756177589) で公開されました。前のバージョンは 1.4 です。
 
-StudyReel は、机にスマホを置いて勉強すると、その様子をタイムラプスで残せるアプリです。中身については「[StudyReel の「タイムラプス」と「バックアップ」の中身](/blog/studyreel-behind)」に書いています。この記事では、1.5 で使う人にとって何が変わったかを書きます。
+StudyReel は、机にスマホを置いて勉強すると、その様子をタイムラプスで残せるアプリです。中身については「[StudyReel の「タイムラプス」と「バックアップ」の中身](/blog/studyreel-behind)」に書いています。
 
 ## 勉強中に音を流せる
 

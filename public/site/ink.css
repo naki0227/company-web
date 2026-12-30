@@ -73,6 +73,8 @@ button { font: inherit; color: inherit; }
 /* The lighting filter halves the frame rate while scaling, so it is off until the sticker has its size. */
 .is-fly .st-top, .is-fly .st-ink { filter: none; }
 .st-ink { transform: translateZ(1px); backface-visibility: hidden; }
+.st[data-playful] { cursor: pointer; touch-action: manipulation; }
+.st[data-playful]:focus-visible { outline-offset: 8px; }
 
 /* Header and footer, the same on every page. */
 .hd { position: sticky; z-index: 20; top: 0; display: flex; align-items: center; gap: 6px 28px; padding: 14px var(--gutter); background: var(--bg); font-size: 15px; font-weight: 700; }
@@ -104,6 +106,7 @@ button { font: inherit; color: inherit; }
 .ft nav { display: flex; flex-wrap: wrap; gap: 0 20px; }
 .ft nav :is(a, button:not([hidden])) { display: inline-flex; align-items: center; min-height: 44px; text-decoration: none; }
 .ft nav button { padding: 0; border: 0; background: none; cursor: pointer; }
+.ft-affiliate { flex-basis: 100%; color: var(--sub); line-height: 1.7; }
 
 /* The business card */
 .card-wrap { position: relative; max-width: 820px; margin: 56px auto 64px; }
@@ -179,8 +182,11 @@ button { font: inherit; color: inherit; }
 /* Words, then the book that goes further */
 .beside { display: grid; grid-template-columns: minmax(0, 1fr) 220px; align-items: center; gap: clamp(48px, 9vw, 140px); }
 .beside .bk { --bw0: 200px; }
+.beside.is-two { grid-template-columns: minmax(0, 1fr) 200px 200px; gap: clamp(32px, 4.5vw, 68px); }
 @media (max-width: 900px) {
   .beside { grid-template-columns: minmax(0, 1fr); gap: 48px; }
+  .beside.is-two { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 44px 20px; }
+  .beside.is-two .facts { grid-column: span 2; }
   .beside .bk { --bw0: 150px; }
   .beside .bk.t-paper small { font-size: 13px; }
 }
@@ -199,7 +205,7 @@ button { font: inherit; color: inherit; }
 :is(.news a, .post-row, .digest a, .pick a) { position: relative; padding-right: 34px; -webkit-tap-highlight-color: transparent; }
 :is(.news a, .post-row, .digest a, .pick a)::after { content: ""; position: absolute; top: 50%; right: 4px; width: 12px; height: 14px; margin-top: -7px; background: color-mix(in srgb, var(--ink) 52%, var(--bg)); clip-path: polygon(0 0, 100% 50%, 0 100%); }
 .pick a::after { rotate: 90deg; }
-:is(.news a, .post-row, .digest a, .pick a):active { background: var(--soft); box-shadow: 0 0 0 10px var(--soft); border-radius: 4px; }
+:is(.news a, .post-row, .digest a, .pick a):is(:active, :focus-visible) { background: var(--soft); box-shadow: 0 0 0 10px var(--soft); border-radius: 4px; }
 :is(.news a, .post-row, .digest a, .pick a):is(:active, :focus-visible)::after { background: var(--hot); }
 
 /* A short list of posts */
@@ -243,6 +249,8 @@ button { font: inherit; color: inherit; }
   .pill:hover { color: var(--bg); background: var(--ink); }
   .pill.main:hover { text-decoration: underline; text-underline-offset: 4px; }
   :is(.news a, .post-row, .digest a, .pick a):hover::after { background: var(--hot); translate: 5px 0; }
+  :is(.news a, .post-row, .digest a, .pick a):hover { background: var(--soft); box-shadow: 0 0 0 10px var(--soft); border-radius: 4px; }
+  :is(.news a, .post-row, .digest a, .pick a):hover strong { text-decoration: underline; text-underline-offset: 5px; }
   .pick a:hover::after { translate: 0 4px; }
 }
 @media (prefers-reduced-motion: no-preference) {
@@ -365,6 +373,18 @@ button { font: inherit; color: inherit; }
 /* Products: the book and its screens, then few words. The sides alternate. */
 .p { display: grid; grid-template-columns: auto minmax(0, 1fr); align-items: center; gap: clamp(36px, 5.5vw, 88px); }
 .p.is-flip { grid-template-columns: minmax(0, 1fr) auto; }
+/* A row of the catalogue: words to the left, then the book and the whole screens, side by side. */
+.p.is-plain { grid-template-columns: minmax(0, 1fr) minmax(0, 2.1fr); align-items: end; gap: clamp(36px, 5vw, 80px); }
+.p.is-plain .p-text { order: -1; }
+.p.is-plain h3.lat { font-size: clamp(34px, 3.4vw, 50px); }
+.p.is-plain h3 { font-size: clamp(28px, 2.5vw, 38px); }
+.p.is-plain .p-headline { font-size: 18px; }
+.p.is-plain .sh { display: grid; grid-template-columns: 0.82fr 3fr; align-items: end; gap: clamp(14px, 1.8vw, 28px); width: 100%; max-width: none; height: auto; }
+.p.is-plain .fan { position: static; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: clamp(10px, 1.4vw, 22px); clip-path: none; }
+.p.is-plain .fan-i { position: static; width: auto; margin: 0; transform: none; }
+.p.is-plain .fan-i img { border-radius: clamp(12px, 1.8vw, 26px); box-shadow: 0 0 0 1px rgba(0, 0, 0, 0.1); }
+.p.is-plain .fan-veil, .p.is-plain .bk-hit { display: none; }
+.p.is-plain .sh > .bk { --bw0: 100%; position: relative; order: -1; }
 .p.is-flip .sh { order: 2; }
 .p + .p { margin-top: clamp(96px, 11vw, 168px); }
 .p h3 { font-size: clamp(30px, 3.3vw, 46px); line-height: 1.25; word-break: keep-all; }
@@ -373,7 +393,10 @@ button { font: inherit; color: inherit; }
 .p-meta { margin-top: 10px; color: var(--sub); font-size: 16px; }
 .p-links { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 26px; }
 @media (max-width: 900px) {
-  .p, .p.is-flip { grid-template-columns: minmax(0, 1fr); gap: 30px; }
+  .p, .p.is-flip, .p.is-plain { grid-template-columns: minmax(0, 1fr); gap: 30px; }
+  .p.is-plain .sh { grid-template-columns: minmax(0, 1fr) minmax(0, 2fr); }
+  .p.is-plain .fan { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .p.is-plain .fan-i:nth-child(3) { display: none; }
   .p.is-flip .sh { order: 0; justify-self: end; }
 }
 

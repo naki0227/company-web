@@ -10,6 +10,7 @@ export const ROUTES = {
   portfolio: { ja: "/portfolio", en: "/en/portfolio" },
   works: { ja: "/portfolio/works", en: "/en/portfolio/works" },
   experience: { ja: "/portfolio/experience", en: "/en/portfolio/experience" },
+  learning: { ja: "/portfolio/learning", en: "/en/portfolio/learning" },
   about: { ja: "/about", en: "/en/about" },
   contact: { ja: "/contact", en: "/en/contact" },
   quick: { ja: "/quick", en: "/en/quick" },
@@ -138,19 +139,19 @@ const en = {
     ] as Product[],
   },
   decisions: {
-    label: "Decisions we keep making",
+    label: "Choices made along the way",
     items: [
       {
-        title: "Make the heavy part optional.",
-        body: "StudyReel can record you, but it never has to. The camera is a choice; the timer works on its own.",
+        title: "Works without the camera (StudyReel)",
+        body: "The camera can stay off. The timer alone still records your study time.",
       },
       {
-        title: "Keep data where it is.",
-        body: "Logiscore encodes, encrypts and decodes in the browser. There is no server that could see the file.",
+        title: "Files are never uploaded (Logiscore)",
+        body: "Turning a file into sound, encrypting it and getting it back all happen in the browser.",
       },
       {
-        title: "Don't rebuild what already works.",
-        body: "Useful Map answers “which way?” and leaves step-by-step transit to Google Maps.",
+        title: "No transit directions of its own (Useful Map)",
+        body: "It compares walking, trains and driving. Fares and transfers open in Google Maps.",
       },
     ],
   },
@@ -251,19 +252,19 @@ const ja: Copy = {
     ],
   },
   decisions: {
-    label: "いつも決めていること",
+    label: "作るときに決めたこと",
     items: [
       {
-        title: "重い機能は、使わなくてもいいようにする。",
-        body: "StudyReel は撮影できますが、撮影しなくても使えます。カメラは選べる機能で、タイマーだけでも成り立ちます。",
+        title: "撮影しなくても使える（StudyReel）",
+        body: "カメラはオフにできます。タイマーだけでも、勉強した時間は記録されます。",
       },
       {
-        title: "データは、手元から出さない。",
-        body: "Logiscore は変換も暗号化も復元も、ブラウザの中で行います。ファイルを見られるサーバーが、そもそもありません。",
+        title: "ファイルをサーバーに送らない（Logiscore）",
+        body: "音への変換も、暗号化も、元に戻すのも、ブラウザの中でやっています。",
       },
       {
-        title: "すでに良いものは、作り直さない。",
-        body: "Useful Map が答えるのは「どう行くか」まで。乗り換えの細かい案内は Google マップに任せています。",
+        title: "乗り換え案内は作らない（Useful Map）",
+        body: "歩くか電車か車かを比べるところまで。運賃や乗り換えは Google マップで開きます。",
       },
     ],
   },

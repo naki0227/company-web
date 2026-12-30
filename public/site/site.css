@@ -8,11 +8,14 @@ img { max-width: 100%; height: auto; }
 .list { max-width: 1240px; margin: 0 auto; padding: 0 var(--gutter) clamp(80px, 10vw, 150px); }
 .posts { margin: 0; padding: 0; list-style: none; }
 .posts > li[hidden] { display: none; }
-.posts > li + li { margin-top: clamp(34px, 3.6vw, 50px); }
+.posts > li + li { margin-top: 22px; }
+.posts.is-lead > li:first-child { margin-bottom: clamp(40px, 4vw, 56px); }
+.posts.is-lead > li:first-child .post-row-title { font-size: clamp(25px, 3vw, 42px); line-height: 1.45; }
+.posts.is-lead > li:first-child .post-row-desc { margin-top: 8px; }
 .post-row { display: grid; grid-template-columns: 8em minmax(0, 1fr); gap: 4px 28px; text-decoration: none; }
 .post-row > * { grid-column: 2; }
 .post-row time { grid-column: 1; font: 700 16px/2.1 var(--lat); overflow-wrap: anywhere; }
-.post-row-title { font-size: clamp(20px, 2vw, 27px); line-height: 1.55; }
+.post-row-title { font-size: clamp(18px, 1.5vw, 21px); line-height: 1.7; }
 .post-row-desc { color: var(--sub); }
 .post-row-tags { display: flex; flex-wrap: wrap; gap: 0 14px; color: var(--sub); font-size: 15px; }
 .badge { margin-right: 10px; color: var(--sub); }
@@ -111,3 +114,32 @@ img { max-width: 100%; height: auto; }
   .post-row-desc { display: -webkit-box; overflow: hidden; -webkit-box-orient: vertical; -webkit-line-clamp: 2; }
   .prose { font-size: 16px; }
 }
+
+/* Reading index and book details share the blog's list layout. Long Japanese titles need no overlapping sticker. */
+.reading-head h1 { margin-top: 20px; font-size: clamp(32px, 5vw, 64px); overflow-wrap: anywhere; }
+.reading-source a { text-decoration: underline; text-underline-offset: 4px; }
+
+/* Mermaid is rendered at build time as an isolated SVG image; no client library. */
+.prose .diagram { max-width: 100%; }
+.diagram-scroll { overflow-x: auto; padding: 18px; border: 1px solid var(--pale); background: #fff; text-align: center; }
+.prose .diagram-scroll img { display: block; width: var(--diagram-width); max-width: none; height: auto; margin-inline: auto; }
+.diagram-source { margin-top: 8px; }
+.diagram-source summary { display: list-item; min-height: 44px; padding-block: 6px; color: var(--sub); font-size: 15px; cursor: pointer; }
+.diagram-source .code { margin: 8px 0 0; }
+.post-meta a, .tags a, .crumb a { text-decoration: underline; text-underline-offset: 5px; }
+@media (hover: hover) and (pointer: fine) {
+  .prose a:hover, .post-meta a:hover, .tags a:hover, .crumb a:hover, .diagram-source summary:hover { background: var(--soft); text-decoration: underline; text-decoration-thickness: 3px; }
+  .author:hover strong { text-decoration: underline; text-underline-offset: 5px; }
+  .code-copy:hover { box-shadow: 0 0 0 2px var(--pale); }
+}
+.filter button:active, .share button:active, .code-copy:active { box-shadow: inset 0 0 0 2px currentColor; }
+.js [data-reveal].is-pre:focus-within { opacity: 1; transform: none; }
+@media (max-width: 900px) {
+  .diagram-scroll { padding: 12px; }
+  .code-copy { min-height: 44px; }
+  .code.has-copy pre { padding-top: 60px; }
+}
+
+/* Reading sources: the publisher remains available beside any affiliate link. */
+.book-links { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 26px; }
+.reading-head .book-affiliate-note { margin-top: 10px; font-size: 14px; font-weight: 400; line-height: 1.7; color: var(--sub); }

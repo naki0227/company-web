@@ -97,7 +97,7 @@ const TEXT = {
   },
 } as const;
 
-/** `one` in the heading of the page, `use` in the text. */
+/** On the page's share card. */
 const STICKER: Record<Key, StickerId> = { products: "stall", about: "book", contact: "mug", quick: "handoff" };
 
 function page(key: Key, lang: Lang, main: ReactNode, more: { index?: ReactNode; stickers?: StickerId[]; motion?: boolean } = {}) {
@@ -111,14 +111,13 @@ function page(key: Key, lang: Lang, main: ReactNode, more: { index?: ReactNode; 
       lang,
       alternates: ROUTES[key],
     },
-    { page: key, css: ["/site/company.css"], stickers: [STICKER[key], ...(more.stickers ?? [])] },
+    { page: key, css: ["/site/company.css"], stickers: more.stickers ?? [] },
     html(
       <>
         <section className="head" aria-labelledby="title">
           <h1 className={latin(title)} id="title" data-letters="">
             {title}
           </h1>
-          <Sticker id={STICKER[key]} className="head-st" />
           <p>{lead}</p>
           {more.index}
         </section>
@@ -167,8 +166,8 @@ function productsPage(lang: Lang) {
       {kinds.map(({ kind, large, small }) => (
         <section key={kind} className="sec" id={kind} aria-labelledby={`h-${kind}`}>
           <Heading id={`h-${kind}`}>{t.kinds[kind]}</Heading>
-          {large.map((p, i) => (
-            <ProductRow key={p.id} {...p} lang={lang} at={i} />
+          {large.map((p) => (
+            <ProductRow key={p.id} {...p} lang={lang} />
           ))}
           <ul className="small">
             {small.map((p) => (
@@ -199,8 +198,6 @@ function productsPage(lang: Lang) {
   );
 }
 
-const WAYS: StickerId[] = ["camera", "window", "handoff"];
-
 function aboutPage(lang: Lang) {
   const t = TEXT[lang];
   const { decisions, facts } = copy[lang];
@@ -222,23 +219,18 @@ function aboutPage(lang: Lang) {
       </section>
       <section className="sec" id="ways" aria-labelledby="h-ways">
         <Heading id="h-ways">{decisions.label}</Heading>
-        <ol className="ways">
-          {decisions.items.map((d, i) => (
+        <ul className="ways">
+          {decisions.items.map((d) => (
             <li key={d.title}>
-              <div className="way-art">
-                <Sticker id={WAYS[i]} land />
-              </div>
-              <div>
-                <h3>{d.title}</h3>
-                <p>{d.body}</p>
-              </div>
+              <h3>{d.title}</h3>
+              <p>{d.body}</p>
             </li>
           ))}
-        </ol>
+        </ul>
       </section>
       <Facts lang={lang} />
     </>,
-    { index: <PageIndex items={items} lang={lang} />, stickers: WAYS },
+    { index: <PageIndex items={items} lang={lang} /> },
   );
 }
 

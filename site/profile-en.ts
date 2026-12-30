@@ -102,11 +102,11 @@ export const worksEn: Work[] = [
     status: "Live on the web",
     summary: "Browser mini games such as kendama and ring toss, with no sign-in and nothing to install.",
     problem:
-      "I wanted small games you can start in a spare minute and want to retry right away, built on Japanese pastimes and small everyday motions.",
+      "I wanted a place to play. If a good game came out of it, I meant to turn it into a product.",
     approach:
-      "A coding agent writes the game code. My part is choosing the subjects, writing the shared spec and deciding what gets checked before release. Difficulty is tuned to the success rate measured by letting bots play. Records stay in the player's browser.",
+      "AI makes all of it: the ideas, the code, the spec and the checks before release. The subjects are Japanese pastimes and small everyday motions. Difficulty is tuned to the success rate measured by letting bots play. Records stay in the player's browser.",
     learning:
-      "Once building gets fast, writing down what to check becomes the main job. Every fix goes back into the spec as one more line, so it helps the next game too.",
+      "Every fix goes back into the spec as one more line, so it helps the next game too. The AI now reads that spec and adds games one at a time on a schedule.",
     stack: ["JavaScript", "three.js", "Rapier", "matter.js"],
     links: [
       { label: "Play", href: "https://asobi.enludus.com" },
@@ -134,16 +134,16 @@ export const worksEn: Work[] = [
 
 export const capabilitiesEn = [
   {
-    title: "Easy to change later",
-    text: "I build APIs and processing in Go and Rust. Deciding the boundaries for errors, state and data first makes it possible to see how far a change reaches.",
+    title: "Server side (Go, Rust)",
+    text: "APIs and video processing. I settle how errors and state are handled before writing the rest.",
   },
   {
-    title: "Listen, then decide",
-    text: "I ask who is stuck and on what, then separate what to build from what not to. Depending on what is needed, I build web screens or iOS apps.",
+    title: "Web and iOS screens",
+    text: "React and SwiftUI. I ask who is stuck and on what, and we also decide what not to build.",
   },
   {
-    title: "Keep fixing after release",
-    text: "I set up tests and CI, then work through the bugs and requests that arrive after launch. I'm learning AWS and Kubernetes by building practice environments.",
+    title: "Fixes after release",
+    text: "Tests and CI, bug fixes, and requests that come in from reviews. I am still learning AWS and Kubernetes.",
   },
 ];
 

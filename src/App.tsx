@@ -30,7 +30,7 @@ const HERO: [ProductId, string][] = [
   ["minesweeper", "22 90 86 6 20 94 54"],
 ];
 /** This many products get a row of their own; the others are books on a shelf, and all are on /products. */
-const ROWS = 3;
+const ROWS = 1;
 
 /** Five screens on one fan, three of them in sight. The one in front decides which book lies before it. */
 function Hero() {
@@ -84,7 +84,10 @@ function Products() {
           {t.products.items.slice(ROWS).map((p) => (
             <li key={p.id} id={p.id}>
               <BookLink title={p.name} {...bookOf(p.id, lang)} land />
-              <p>{breakable(p.name)}</p>
+              <div>
+                <h3 className={latin(p.name)}>{breakable(p.name)}</h3>
+                <p>{p.headline}</p>
+              </div>
             </li>
           ))}
         </ul>
@@ -114,29 +117,6 @@ function Journal() {
   );
 }
 
-/** What Enludus is, what is always decided the same way, then the book of /about, with the reasons in it. */
-function Company() {
-  const t = useCopy();
-  const lang = useLang();
-  return (
-    <section className="sec" id="company" aria-labelledby="h-company">
-      <Heading id="h-company">{t.company.label}</Heading>
-      <div className="company beside">
-        <div>
-          <p>{t.company.lead}</p>
-          <h3>{t.decisions.label}</h3>
-          <ul>
-            {t.decisions.items.map((d) => (
-              <li key={d.title}>{d.title}</li>
-            ))}
-          </ul>
-        </div>
-        <BookLink href={ROUTES.about[lang]} theme="t-paper" title="Enludus" label={t.company.more} />
-      </div>
-    </section>
-  );
-}
-
 function Contact() {
   const t = useCopy();
   return (
@@ -158,8 +138,7 @@ export default function App({ lang }: { lang: Lang }) {
         <Hero />
         <Products />
         <Journal />
-        <Company />
-        <Facts lang={lang} />
+        <Facts lang={lang} about />
         <Contact />
       </main>
       <SiteFooter lang={lang} page="home" />

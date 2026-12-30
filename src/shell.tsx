@@ -21,7 +21,7 @@ const menu = (lang: Lang) => [
 ] as const;
 
 /** Pages of both languages that lie below one in the menu. */
-const PARENT: Partial<Record<Page, Page>> = { works: "portfolio", experience: "portfolio" };
+const PARENT: Partial<Record<Page, Page>> = { works: "portfolio", experience: "portfolio", learning: "portfolio" };
 
 /** "page" on the page itself, "true" on the section it belongs to. */
 const current = (key: Page, { page, inside }: Where) => (key !== (PARENT[page] ?? page) ? undefined : inside || PARENT[page] ? "true" : "page");
@@ -93,6 +93,7 @@ export function SiteFooter({ lang, page, children }: { lang: Lang; page: Page; c
         </button>
       </nav>
       <span>© 2026 Enludus</span>
+      <p className="ft-affiliate">{lang === "ja" ? "Amazonのアソシエイトとして、Enludusは適格販売により収入を得ています。" : "As an Amazon Associate, Enludus earns from qualifying purchases."}</p>
     </footer>
   );
 }

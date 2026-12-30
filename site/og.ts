@@ -19,7 +19,7 @@ export type Card = {
   /** One line under the title. */
   kicker: string;
   title: string;
-  /** "name" is the portfolio card: the logo and the name; "title" is a wrapped headline. */
+  /** "name" is the portfolio card: an open book with the logo and the name; "title" is a wrapped headline. */
   variant?: "name" | "title";
   /** The page's world in ink.css, e.g. "t-study". White without one. */
   theme?: string;
@@ -55,13 +55,13 @@ function sticker(css: string, id: StickerId, x: number, y: number, size: number,
     return mix(st, Number(share), other.length === 4 ? "#ffffff" : other);
   };
   const paint: Record<string, string> = { ink: value("ink"), in: value("in"), deep: value("deep"), lat: "Montserrat", jp: "Noto Sans JP" };
-  const rules = [...css.matchAll(/^\.ink [^{]+\{[^}]+\}/gm)].map((m) => m[0].replace(/var\(--(\w+)\)/g, (_, k: string) => paint[k]).replace(/font: (\d+) (\d+px) ([^;]+);/g, "font-weight: $1; font-size: $2; font-family: $3;")).join("");
+  const rules = [...css.matchAll(/^\.ink [^{]+\{[^}]+\}/gm)].map((m) => m[0].replace(/var\(--(\w+)\)/g, (_, k: string) => paint[k]).replace(/font: (\d+) (\d+px) ([^;]+);/g, "font-weight: $1; font-size: $2; font-family: $3;").replace(/\.ink /g, `.ink-${id} `)).join(""); // a style is the whole picture's: each sticker keeps to its own
   const width = /stroke-width: (\d+);/.exec(css.slice(css.indexOf(".cut *")))![1];
   const drawing = renderToStaticMarkup(createElement(STICKERS[id])).replace(/^<svg[^>]*>|<\/svg>$/g, "");
   const body = (fill: string, more = "") => `<g ${more}><g class="body" style="color:${fill}">${drawing}</g></g>`;
   return `<style>${rules} .body * { fill: currentColor; stroke: currentColor; stroke-width: ${width}; stroke-linecap: round; stroke-linejoin: round; } .body text { display: none; }</style>
 <g transform="translate(${x} ${y}) rotate(${turn}) scale(${size / 96}) translate(-48 -48)">
-${body("#000", 'transform="translate(5 8)" opacity=".2" filter="url(#soft)"')}${body(mix(st, 74, "#000000"), 'transform="translate(1.6 2.4)"')}${body(st, 'filter="url(#puff)"')}<g class="ink" filter="url(#puff)">${drawing}</g></g>`;
+${body("#000", 'transform="translate(5 8)" opacity=".2" filter="url(#soft)"')}${body(mix(st, 74, "#000000"), 'transform="translate(1.6 2.4)"')}${body(st, 'filter="url(#puff)"')}<g class="ink-${id}" filter="url(#puff)">${drawing}</g></g>`;
 }
 
 const FILTERS = `<filter id="soft" x="-30%" y="-30%" width="160%" height="160%"><feGaussianBlur stdDeviation="4"/></filter>
@@ -75,8 +75,31 @@ const shot = (root: string, base: string) => {
   return shots.get(base)!;
 };
 
+/** The pages of the open book on the portfolio card. */
+const BOOK = { x: 140, y: 184, w: 920, h: 372 };
+
+/** The portfolio's own opening: a black book, open, with screens looking out over the top. */
+async function book(root: string, css: string, card: Card) {
+  const { x, y, w, h: tall } = BOOK;
+  const [left, front, right] = await Promise.all(card.fan!.map((base) => shot(root, base)));
+  const sw = 176;
+  const sh = (sw * 9) / 5;
+  const screen = (href: string, o: number) =>
+    `<g transform="translate(${600 + o * 196} ${o ? 62 : 38}) rotate(${o * 7})"><rect x="${-sw / 2 + 5}" y="8" width="${sw}" height="${sh}" rx="22" opacity=".16" filter="url(#cast)"/><g transform="translate(${-sw / 2} 0)"><rect x="-1" y="-1" width="${sw + 2}" height="${sh + 2}" rx="23" opacity=".1"/><image width="${sw}" height="${sh}" href="${href}" clip-path="url(#round)"/></g></g>`;
+  const lie: [StickerId, number, number, number][] = [["study", 128, 168, -10], ["map", 1080, 172, 9], ["sound", 104, 410, -8], ["kana", 1110, 446, 8]];
+  const logo = Object.values(LOGO).map((d) => `<path d="${d}"/>`).join("");
+  const [, , bw, bh] = LOGO_BOX.split(" ").map(Number);
+  const scale = 262 / bw;
+  return `<defs><clipPath id="round"><rect width="${sw}" height="${sh}" rx="22"/></clipPath><linearGradient id="gutter"><stop offset="0" stop-opacity="0"/><stop offset=".5" stop-opacity=".17"/><stop offset="1" stop-opacity="0"/></linearGradient></defs>
+${screen(left, -1)}${screen(right, 1)}${screen(front, 0)}
+<rect x="${x}" y="${y + 18}" width="${w + 12}" height="${tall + 8}" rx="12" opacity=".3" filter="url(#cast)"/><rect x="${x - 11}" y="${y - 11}" width="${w + 22}" height="${tall + 22}" rx="12" fill="#141414"/><rect x="${x}" y="${y}" width="${w}" height="${tall}" rx="6" fill="#fff"/><rect x="${x + w / 2 - 64}" y="${y}" width="128" height="${tall}" fill="url(#gutter)"/>
+<g transform="translate(${x + w / 4 + 6 - (bw * scale) / 2} ${y + tall / 2 - (bh * scale) / 2}) scale(${scale})"><g transform="translate(5 8)" opacity=".2" filter="url(#soft)">${logo}</g><g fill="#1c1c1c" filter="url(#puff)">${logo}</g></g>
+${lie.map(([id, sx, sy, turn]) => sticker(css, id, sx, sy, 118, turn)).join("")}`;
+}
+
 /** What lies beside the title: three screens fanned out and melting into the ground, and a sticker. */
 async function art(root: string, css: string, card: Card, ground: string) {
+  if (card.variant === "name") return book(root, css, card);
   if (!card.fan) return card.sticker ? sticker(css, card.sticker, 982, 300, 270, 9) : "";
   const w = 262;
   const h = (w * 9) / 5;
@@ -103,7 +126,7 @@ async function ttf(family: string, weight: number, text?: string) {
 }
 
 async function fonts(cards: Card[]): Promise<Font[]> {
-  const chars = [...new Set(cards.map((c) => c.title + c.kicker).join("") + "長瀬 唯楓enludus.com…あ1")].join("");
+  const chars = [...new Set(cards.map((c) => c.title + c.kicker).join("") + "…あ1")].join("");
   const [latin, japanese] = await Promise.all([ttf("Montserrat", 800), ttf("Noto Sans JP", 700, chars)]);
   return [
     { name: "Montserrat", data: latin, weight: 800, style: "normal" },
@@ -142,15 +165,14 @@ const mark = (width: number, ink = INK): Node => ({
   props: { width, height: (width * 302) / 324, viewBox: LOGO_BOX, children: Object.values(LOGO).map((d) => ({ type: "path", props: { d, fill: ink } })) },
 });
 
-/** The portfolio card: the business-card logo beside the name. */
+/** The words of the portfolio card, on the right page of its book. */
 function nameCard(card: Card): Node {
-  return h("div", { width: W, height: H, display: "flex", alignItems: "center", justifyContent: "center", color: INK }, [
-    mark(350),
-    h("div", { display: "flex", flexDirection: "column", marginLeft: 64 }, [
-      h("div", { display: "flex", flexDirection: "column", fontFamily: "Montserrat", fontWeight: 800, fontSize: 142, lineHeight: 0.95, letterSpacing: -5 }, card.title.split(" ").map((x) => h("div", { display: "flex" }, x))),
-      h("div", { display: "flex", alignItems: "center", marginTop: 34, fontSize: 32 }, [
-        h("div", { display: "flex", fontFamily: "Noto Sans JP", fontWeight: 700 }, "長瀬 唯楓"),
-        h("div", { display: "flex", marginLeft: 28, fontFamily: "Montserrat", fontWeight: 800, fontSize: 28 }, "enludus.com"),
+  const { x, y, w, h: tall } = BOOK;
+  return h("div", { width: W, height: H, display: "flex", color: INK }, [
+    h("div", { position: "absolute", left: x + w / 2, top: y, width: w / 2, height: tall, display: "flex", flexDirection: "column", alignItems: "center", justifyContent: "center" }, [
+      h("div", { display: "flex", flexDirection: "column" }, [
+        h("div", { display: "flex", flexDirection: "column", fontFamily: "Montserrat", fontWeight: 800, fontSize: 98, lineHeight: 0.95, letterSpacing: -4 }, card.title.split(" ").map((x) => h("div", { display: "flex" }, x))),
+        h("div", { display: "flex", marginTop: 28, marginLeft: 6, fontFamily: "Noto Sans JP", fontWeight: 700, fontSize: 32 }, card.kicker),
       ]),
     ]),
   ]);
