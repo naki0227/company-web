@@ -1,6 +1,6 @@
 {
   "note": "Last commit / App Store version that the blog has caught up with. Updated by each daily blog PR (see BLOG_SYNC.md).",
-  "checkedAt": "2027-01-01",
+  "checkedAt": "2027-01-03",
   "repos": {
     "naki0227/StudyReel": {
       "sha": "1f969505c79f5bfbec7a4086007c40b20b689225",
@@ -58,10 +58,11 @@
       ]
     },
     "naki0227/lp-anatomy": {
-      "sha": "032ced255aeadbbb25d3f960a7248f435af10280",
+      "sha": "5eb435dcf84b1a0ad96d6a6c6a4dab4d50042b34",
       "posts": [
         "lp-anatomy",
-        "lp-anatomy-subject-as-layout"
+        "lp-anatomy-subject-as-layout",
+        "lp-anatomy-font-name"
       ]
     },
     "naki0227/world-oriented-programming": {
@@ -158,7 +159,7 @@
       "posts": []
     },
     "naki0227/encura": {
-      "sha": "d9b2a6314ac63a1a1185faa6099834d3557210ac",
+      "sha": "d6c05928b9615d56a6e452fbe6f05350c9a5f6dc",
       "posts": []
     },
     "naki0227/kiro": {
@@ -170,10 +171,11 @@
       "posts": []
     },
     "naki0227/low_polygon": {
-      "sha": "86e88aa9bd46b0d99bcfa2047478284cf74d44b9",
+      "sha": "105d4fc70061eecd4673baf67ab9980738a83527",
       "posts": [
         "low-polygon",
-        "low-polygon-supper"
+        "low-polygon-supper",
+        "low-polygon-firewood"
       ]
     },
     "naki0227/mikka_bouzu": {
