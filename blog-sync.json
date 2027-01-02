@@ -1,9 +1,9 @@
 {
   "note": "Last commit / App Store version that the blog has caught up with. Updated by each daily blog PR (see BLOG_SYNC.md).",
-  "checkedAt": "2026-12-26",
+  "checkedAt": "2027-01-03",
   "repos": {
     "naki0227/StudyReel": {
-      "sha": "92bf63bf40238638d3fbd334763bea7e5f0f0fd7",
+      "sha": "1f969505c79f5bfbec7a4086007c40b20b689225",
       "posts": [
         "studyreel-behind",
         "studyreel-recording-and-backup",
@@ -18,7 +18,8 @@
         "studyreel-2-0-1",
         "studyreel-2-1",
         "studyreel-2-2",
-        "studyreel-2-3"
+        "studyreel-2-3",
+        "studyreel-3-0"
       ]
     },
     "naki0227/useful-map": {
@@ -29,7 +30,7 @@
       ]
     },
     "naki0227/gojuon-minesweeper": {
-      "sha": "80656517643a4537bc84b74fbeab992fc2c84e80",
+      "sha": "9b1eeb44ef3187d7bea49895121b951a1f8e4675",
       "posts": [
         "gojuon-minesweeper",
         "gojuon-minesweeper-tech"
@@ -57,10 +58,11 @@
       ]
     },
     "naki0227/lp-anatomy": {
-      "sha": "d5ffe905666656f3d5c116d72c7d52fb22e14adf",
+      "sha": "5eb435dcf84b1a0ad96d6a6c6a4dab4d50042b34",
       "posts": [
         "lp-anatomy",
-        "lp-anatomy-subject-as-layout"
+        "lp-anatomy-subject-as-layout",
+        "lp-anatomy-font-name"
       ]
     },
     "naki0227/world-oriented-programming": {
@@ -157,7 +159,7 @@
       "posts": []
     },
     "naki0227/encura": {
-      "sha": "8367f57f8576dc5b68db92bf3ab04ca9d97d8023",
+      "sha": "d6c05928b9615d56a6e452fbe6f05350c9a5f6dc",
       "posts": []
     },
     "naki0227/kiro": {
@@ -169,10 +171,11 @@
       "posts": []
     },
     "naki0227/low_polygon": {
-      "sha": "eba82096abe6135405447a66c8ff9308ec7e89cf",
+      "sha": "105d4fc70061eecd4673baf67ab9980738a83527",
       "posts": [
         "low-polygon",
-        "low-polygon-supper"
+        "low-polygon-supper",
+        "low-polygon-firewood"
       ]
     },
     "naki0227/mikka_bouzu": {
@@ -202,7 +205,7 @@
   "appStore": {
     "StudyReel": {
       "id": "6756177589",
-      "version": "2.3"
+      "version": "3.0"
     },
     "UsefulMap": {
       "id": "6801771854",
